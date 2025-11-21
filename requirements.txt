@@ -1,0 +1,7 @@
+# Python dependencies for simple LLM integration
+
+# Anthropic SDK with Vertex AI support
+anthropic[vertex]>=0.18.0
+
+# Environment variables
+python-dotenv>=1.0.0
