@@ -63,10 +63,11 @@ temp/
 .tmp/
 .temp/
 
-# Build outputs
+# Build outputshttps://file+.vscode-resource.vscode-cdn.net/Users/abhishek.kumar.004/.vscode/extensions/anthropic.claude-code-2.0.50-darwin-arm64/resources/welcome-art-dark.svg
 build/
 dist/
-
+.venv/
+finals_updated/data/
 # Logs directory
 logs/
 *.log

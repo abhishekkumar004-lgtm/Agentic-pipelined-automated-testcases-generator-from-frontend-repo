@@ -1,0 +1,13 @@
+# Database Backups
+
+This directory stores automated backups of all databases.
+
+Backup schedule:
+- Daily: Full backup of all databases
+- Weekly: Compressed archives for long-term storage
+- Monthly: Cleanup of old backups (retain 3 months)
+
+Backup naming convention:
+- vector_backup_YYYYMMDD_HHMMSS.tar.gz
+- graph_backup_YYYYMMDD_HHMMSS.dump
+- teststore_backup_YYYYMMDD_HHMMSS.sql

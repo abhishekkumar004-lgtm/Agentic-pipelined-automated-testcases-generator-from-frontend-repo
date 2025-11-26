@@ -1,0 +1,10 @@
+# ChromaDB Vector Database Storage
+
+This directory stores ChromaDB vector embeddings and indexes.
+
+Files that will be created here:
+- chroma.sqlite3 (metadata database)
+- index/ (HNSW vector indexes)
+- collections/ (collection data)
+
+Do not manually edit files in this directory.

@@ -1,0 +1,10 @@
+# PostgreSQL TestStore Database Storage
+
+This directory is used when running PostgreSQL locally.
+
+May contain:
+- postgresql/ (PostgreSQL data files if local instance)
+- dumps/ (database dumps for backup)
+- migrations/ (SQL migration files)
+
+External PostgreSQL instances store data in their own directories.

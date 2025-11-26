@@ -1,0 +1,10 @@
+# Neo4j Graph Database Storage
+
+This directory is used when running Neo4j in embedded mode.
+
+For external Neo4j instances, this directory may contain:
+- backups/ (graph database backups)
+- exports/ (data exports)
+- imports/ (data to import)
+
+External Neo4j typically stores data in its own installation directory.
