@@ -1,44 +1,71 @@
 #!/usr/bin/env python3
 """
-Main entry point for comprehensive test generation
-Accepts module and detailed user flow description
+UNIFIED MAIN PIPELINE
+Combines: Hybrid DB Query Agent + All Pipeline Agents
+
+Architecture:
+1. Hybrid DB Query Agent (Vector + Graph combined)
+2. Test Planning Agent
+3. Flow Generation Agent
+4. Navigation Intelligence Agent
+5. Failure Intelligence Agent
+6. Selector Enhancement Agent
+7. Script Generation Agent
 """
 
 import argparse
 import sys
 from pathlib import Path
+import json
+import logging
+from typing import Dict, List, Any
 
-# Add current directory to path
 sys.path.insert(0, str(Path(__file__).parent))
 
 from core.config import Config
 from core.llm_client import LLMClient
 from improvements.comprehensive_vector_graph_system import ComprehensiveVectorGraphSystem
 from improvements.hybrid_vector_graph_query import HybridVectorGraphQuery
-import json
-import logging
+
+# Import agents
+try:
+    from agents.test_generation.flow_generator import FlowGeneratorAgent
+    from agents.test_generation.selector_generator import SelectorGeneratorAgent
+    from agents.test_generation.script_generator import ScriptGeneratorAgent
+    from agents.test_generation.test_planner import TestPlannerAgent
+    from agents.intelligence.navigation_intelligence import NavigationIntelligenceAgent
+    from agents.intelligence.failure_intelligence import FailureIntelligenceAgent
+    AGENTS_AVAILABLE = True
+except ImportError as e:
+    logger = logging.getLogger(__name__)
+    logger.warning(f"Agents not available, using simplified mode: {e}")
+    AGENTS_AVAILABLE = False
 
 logging.basicConfig(level=logging.INFO, format='%(levelname)s:%(name)s:%(message)s')
 logger = logging.getLogger(__name__)
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Generate comprehensive E2E tests from user flow description')
+    parser = argparse.ArgumentParser(
+        description='Generate E2E tests using Hybrid DB + Agent Pipeline'
+    )
     parser.add_argument('--module', required=True, help='Module name (e.g., PaymentLinks)')
-    parser.add_argument('--summary', required=True, help='Detailed user flow description')
-    parser.add_argument('--vector-db-path', default='./comprehensive_vector_db', help='Path to vector DB')
+    parser.add_argument('--summary', required=True, help='User flow description')
+    parser.add_argument('--vector-db-path', default='./comprehensive_vector_db', help='Vector DB path')
     parser.add_argument('--output', default='./generated_tests', help='Output directory')
-    parser.add_argument('--min-confidence', type=float, default=0.7, help='Minimum selector confidence')
+    parser.add_argument('--min-confidence', type=float, default=0.7, help='Min selector confidence')
+    parser.add_argument('--use-agents', action='store_true', help='Use full agent pipeline (slower but more intelligent)')
 
     args = parser.parse_args()
 
     print("="*80)
-    print("🚀 COMPREHENSIVE TEST GENERATION FROM USER FLOW")
+    print("🚀 UNIFIED TEST GENERATION PIPELINE")
     print("="*80)
     print(f"Module: {args.module}")
     print(f"Vector DB: {args.vector_db_path}")
     print(f"Output: {args.output}")
     print(f"Min Confidence: {args.min_confidence}")
+    print(f"Agent Mode: {'ENABLED' if args.use_agents and AGENTS_AVAILABLE else 'DISABLED (Simple Mode)'}")
     print("="*80)
     print()
     print("📝 User Flow:")
@@ -46,8 +73,12 @@ def main():
     print()
     print("="*80)
 
-    # Initialize hybrid system (Vector DB + Neo4j Graph DB)
-    logger.info("Initializing hybrid vector+graph system...")
+    # Initialize config and LLM
+    config = Config()
+    llm = LLMClient(config)
+
+    # Initialize HYBRID DATABASE (Vector + Graph)
+    logger.info("🗄️ Initializing Hybrid Database System...")
     try:
         hybrid_system = HybridVectorGraphQuery(
             vector_db_path=args.vector_db_path,
@@ -55,22 +86,62 @@ def main():
             neo4j_user="neo4j",
             neo4j_password="password"
         )
-        use_graph = True
-        logger.info("✅ Using Hybrid Vector + Neo4j Graph DB")
+        use_hybrid = True
+        logger.info("✅ Hybrid System Ready (Vector + Neo4j Graph)")
     except Exception as e:
-        logger.warning(f"Neo4j not available, using vector-only: {e}")
+        logger.warning(f"⚠️ Hybrid system not available: {e}")
+        logger.info("   Falling back to vector-only mode")
         vector_system = ComprehensiveVectorGraphSystem(vector_db_path=args.vector_db_path)
-        use_graph = False
+        use_hybrid = False
 
-    # Initialize LLM
-    logger.info("Initializing LLM client...")
-    config = Config()
-    llm = LLMClient(config)
+    # Initialize AGENTS if requested
+    agents = {}
+    if args.use_agents and AGENTS_AVAILABLE:
+        logger.info("🤖 Initializing Agent Pipeline...")
 
-    # Step 1: Parse user flow into steps
-    logger.info("🔍 Analyzing user flow with LLM...")
+        # Create agents
+        navigation_agent = NavigationIntelligenceAgent(
+            graph_db=hybrid_system.graph_db if use_hybrid and hasattr(hybrid_system, 'graph_db') else None
+        )
 
-    flow_analysis_prompt = f"""
+        agents = {
+            'test_planner': TestPlannerAgent(llm_client=llm),
+            'flow_generator': FlowGeneratorAgent(llm_client=llm, navigation_agent=navigation_agent),
+            'navigation_intelligence': navigation_agent,
+            'failure_intelligence': FailureIntelligenceAgent(),
+            'selector_generator': SelectorGeneratorAgent(vector_store=None, graph_store=None),
+            'script_generator': ScriptGeneratorAgent(llm_client=llm)
+        }
+
+        logger.info(f"✅ {len(agents)} agents initialized")
+
+    # ==========================================================================
+    # PHASE 1: FLOW ANALYSIS
+    # ==========================================================================
+    print("\n📋 PHASE 1: FLOW ANALYSIS")
+    print("-" * 80)
+
+    if args.use_agents and AGENTS_AVAILABLE:
+        # Use Test Planner Agent
+        logger.info("🤖 AGENT: Test Planner - Creating test plan...")
+        test_plan = agents['test_planner'].create_test_plan(
+            module_name=args.module,
+            requirements=args.summary
+        )
+        print(f"✅ Test Plan: {test_plan.get('estimated_steps', 0)} steps, {test_plan.get('complexity', 'unknown')} complexity")
+
+        # Use Flow Generator Agent
+        logger.info("🤖 AGENT: Flow Generator - Generating detailed flow...")
+        flow_data = agents['flow_generator'].generate_flow(
+            module_name=args.module,
+            user_flow=args.summary,
+            test_plan=test_plan
+        )
+    else:
+        # Simple LLM-based flow analysis
+        logger.info("🤖 Claude AI - Analyzing flow...")
+
+        flow_analysis_prompt = f"""
 Analyze this user flow for the {args.module} module and break it down into clear, sequential test steps.
 
 User Flow:
@@ -103,58 +174,111 @@ Return a JSON object with:
 Be specific and comprehensive. Extract ALL mentioned fields and actions.
 """
 
-    print("🤖 Analyzing flow with Claude...")
-    flow_analysis = llm.query(flow_analysis_prompt, system="You are an expert test engineer. Analyze user flows and extract precise test steps.")
+        flow_analysis = llm.query(flow_analysis_prompt, system="You are an expert test engineer. Analyze user flows and extract precise test steps.")
 
-    # Parse LLM response
-    try:
-        # Extract JSON from response
+        # Parse JSON
         import re
         json_match = re.search(r'\{.*\}', flow_analysis, re.DOTALL)
         if json_match:
             flow_data = json.loads(json_match.group())
         else:
-            raise ValueError("No JSON found in response")
-    except Exception as e:
-        logger.error(f"Failed to parse flow analysis: {e}")
-        logger.info("LLM Response:")
-        print(flow_analysis)
-        sys.exit(1)
+            logger.error("Failed to parse flow analysis")
+            sys.exit(1)
 
-    print()
-    print("✅ Flow analyzed successfully!")
-    print(f"   Steps identified: {len(flow_data.get('steps', []))}")
-    print(f"   Fields to extract: {len(flow_data.get('fields_to_extract', []))}")
-    print()
+    print(f"✅ Flow: {flow_data.get('flow_name')}")
+    print(f"   Steps: {len(flow_data.get('steps', []))}")
+    print(f"   Fields Mentioned: {len(flow_data.get('fields_to_extract', []))}")
 
-    # Step 2: Query with graph relationships (if available)
-    if use_graph:
-        logger.info(f"🔍 Hybrid query (Vector + Graph) for {args.module} fields...")
-        module_fields = hybrid_system.query_fields_with_relationships(
+    # ==========================================================================
+    # PHASE 2: HYBRID DATABASE QUERY
+    # ==========================================================================
+    print("\n🗄️ PHASE 2: HYBRID DATABASE QUERY (Vector + Graph)")
+    print("-" * 80)
+
+    if use_hybrid:
+        logger.info("🔥 Hybrid Query: Vector Semantic Search + Graph Relationship Traversal")
+        logger.info("   Step 1: Vector search for fields")
+        logger.info("   Step 2: Graph traversal for related components")
+        logger.info("   Step 3: Expand to related component fields")
+        logger.info("   Step 4: Get selectors for all fields")
+        logger.info("   Step 5: Deduplicate and rank")
+
+        # THIS IS THE KEY: Using Hybrid Query Agent
+        all_fields = hybrid_system.query_fields_with_relationships(
             module_name=args.module,
             min_confidence=args.min_confidence
         )
-        logger.info(f"📋 Found {len(module_fields)} fields with graph expansion")
+
+        print(f"✅ Hybrid Query Complete")
     else:
-        logger.info(f"🔍 Querying vector DB for {args.module} fields...")
-        module_fields = vector_system.query_fields_for_module(
+        logger.info("🔍 Vector-only query...")
+        all_fields = vector_system.query_fields_for_module(
             module_name=args.module,
             min_confidence=args.min_confidence
         )
-        logger.info(f"📋 Found {len(module_fields)} fields")
 
-    all_fields = module_fields
-
-    # Deduplicate fields by field name (fields may not have field_id)
+    # Deduplicate
     unique_fields = {f.get('field_name', f.get('field_id', str(i))): f for i, f in enumerate(all_fields)}.values()
+    fields = list(unique_fields)
 
-    print(f"📊 Total unique fields found: {len(unique_fields)}")
-    print()
+    print(f"📊 Total Fields Found: {len(fields)}")
 
-    # Step 3: Generate comprehensive test scenarios
-    logger.info("🎯 Generating test scenarios...")
+    # ==========================================================================
+    # PHASE 3: INTELLIGENCE ENHANCEMENT (if agents enabled)
+    # ==========================================================================
+    navigation_insights = {}
+    failure_scenarios = []
 
-    test_gen_prompt = f"""
+    if args.use_agents and AGENTS_AVAILABLE:
+        print("\n🧠 PHASE 3: INTELLIGENCE ENHANCEMENT")
+        print("-" * 80)
+
+        # Navigation Intelligence
+        logger.info("🤖 AGENT: Navigation Intelligence...")
+        navigation_insights = agents['navigation_intelligence'].analyze_navigation(
+            flow_data=flow_data,
+            module_name=args.module
+        )
+        print(f"✅ Navigation: {navigation_insights.get('navigation_steps', 0)} steps, {navigation_insights.get('transitions', 0)} transitions")
+
+        # Failure Intelligence
+        logger.info("🤖 AGENT: Failure Intelligence...")
+        failure_scenarios = agents['failure_intelligence'].suggest_failure_scenarios(
+            flow_data=flow_data,
+            fields=fields
+        )
+        print(f"✅ Failure Scenarios: {len(failure_scenarios)} added")
+
+        # Selector Enhancement
+        logger.info("🤖 AGENT: Selector Generator...")
+        fields = agents['selector_generator'].enhance_selectors(
+            fields=fields,
+            navigation_context=navigation_insights
+        )
+        print(f"✅ Selectors Enhanced: {len(fields)} fields")
+
+    # ==========================================================================
+    # PHASE 4: TEST CODE GENERATION
+    # ==========================================================================
+    print("\n📝 PHASE 4: TEST CODE GENERATION")
+    print("-" * 80)
+
+    if args.use_agents and AGENTS_AVAILABLE:
+        # Use Script Generator Agent
+        logger.info("🤖 AGENT: Script Generator...")
+        test_code = agents['script_generator'].generate_script(
+            module_name=args.module,
+            flow_data=flow_data,
+            fields=fields[:50],  # Top 50 for LLM
+            framework="playwright",
+            navigation_insights=navigation_insights,
+            failure_scenarios=failure_scenarios
+        )
+    else:
+        # Simple LLM-based generation
+        logger.info("🤖 Claude AI - Generating test code...")
+
+        test_gen_prompt = f"""
 Generate comprehensive Playwright test code for this flow:
 
 Module: {args.module}
@@ -169,7 +293,7 @@ Available Fields (with selectors):
     'type': f.get('field_type'),
     'selector': f.get('primary_selector', {}).get('selector'),
     'confidence': f.get('primary_selector', {}).get('confidence')
-} for f in list(unique_fields)[:50]], indent=2)}
+} for f in fields[:50]], indent=2)}
 
 Generate complete Playwright test code that:
 1. Follows each step in order
@@ -181,10 +305,16 @@ Generate complete Playwright test code that:
 Return ONLY the TypeScript test code, ready to run.
 """
 
-    print("🤖 Generating test code with Claude...")
-    test_code = llm.query(test_gen_prompt, system="You are an expert Playwright test engineer. Generate production-ready, comprehensive E2E tests.")
+        test_code = llm.query(test_gen_prompt, system="You are an expert Playwright test engineer. Generate production-ready, comprehensive E2E tests.")
 
-    # Step 4: Save outputs
+    print(f"✅ Test Code Generated: {len(test_code)} characters")
+
+    # ==========================================================================
+    # PHASE 5: SAVE OUTPUTS
+    # ==========================================================================
+    print("\n💾 PHASE 5: SAVING OUTPUTS")
+    print("-" * 80)
+
     output_dir = Path(args.output)
     output_dir.mkdir(parents=True, exist_ok=True)
 
@@ -195,39 +325,39 @@ Return ONLY the TypeScript test code, ready to run.
             'module': args.module,
             'user_flow': args.summary,
             'analysis': flow_data,
-            'fields_found': len(unique_fields),
-            'min_confidence': args.min_confidence
+            'fields_found': len(fields),
+            'min_confidence': args.min_confidence,
+            'agents_used': args.use_agents and AGENTS_AVAILABLE,
+            'hybrid_query_used': use_hybrid
         }, f, indent=2)
 
-    logger.info(f"💾 Flow analysis saved: {flow_file}")
-
     # Save test code
-    test_file = output_dir / f"{args.module}_comprehensive.spec.ts"
+    test_file = output_dir / f"{args.module}_test.spec.ts"
     with open(test_file, 'w') as f:
-        # Add header
+        mode = "Agent Pipeline + Hybrid DB" if (args.use_agents and AGENTS_AVAILABLE) else "Simple Mode + Hybrid DB"
         f.write(f"""/**
- * {args.module} - Comprehensive E2E Tests
- * Generated from detailed user flow
+ * {args.module} - E2E Tests
+ * Generated using: {mode}
  *
  * User Flow:
  * {args.summary}
  *
- * Steps: {len(flow_data.get('steps', []))}
- * Fields: {len(unique_fields)}
- * Min Confidence: {args.min_confidence}
+ * Pipeline:
+ * - Hybrid DB Query: {'✅' if use_hybrid else '❌'}
+ * - Agent Pipeline: {'✅' if (args.use_agents and AGENTS_AVAILABLE) else '❌'}
+ * - Fields Found: {len(fields)}
+ * - Steps: {len(flow_data.get('steps', []))}
  */
 
+{test_code}
 """)
-        f.write(test_code)
-
-    logger.info(f"💾 Test code saved: {test_file}")
 
     # Save field details
-    fields_file = output_dir / f"{args.module}_fields_detailed.json"
+    fields_file = output_dir / f"{args.module}_fields.json"
     with open(fields_file, 'w') as f:
         json.dump({
             'module': args.module,
-            'total_fields': len(unique_fields),
+            'total_fields': len(fields),
             'fields': [
                 {
                     'name': f.get('field_name'),
@@ -237,29 +367,36 @@ Return ONLY the TypeScript test code, ready to run.
                     'component': f.get('component_name'),
                     'file': f.get('file_path', '').split('/')[-1] if f.get('file_path') else 'N/A'
                 }
-                for f in unique_fields
+                for f in fields
             ]
         }, f, indent=2)
 
-    logger.info(f"💾 Field details saved: {fields_file}")
+    print(f"✅ Saved: {flow_file}")
+    print(f"✅ Saved: {test_file}")
+    print(f"✅ Saved: {fields_file}")
 
-    print()
-    print("="*80)
+    # ==========================================================================
+    # SUMMARY
+    # ==========================================================================
+    print("\n" + "="*80)
     print("✅ TEST GENERATION COMPLETE")
     print("="*80)
-    print(f"Flow steps analyzed: {len(flow_data.get('steps', []))}")
-    print(f"Fields found: {len(unique_fields)}")
-    print(f"Validations: {len(flow_data.get('validations', []))}")
+    print(f"Pipeline Mode: {'Agent + Hybrid DB' if (args.use_agents and AGENTS_AVAILABLE) else 'Simple + Hybrid DB'}")
+    print(f"Hybrid DB: {'✅ Vector + Graph' if use_hybrid else '❌ Vector only'}")
+    print(f"Flow Steps: {len(flow_data.get('steps', []))}")
+    print(f"Fields Found: {len(fields)}")
+    if args.use_agents and AGENTS_AVAILABLE:
+        print(f"Navigation Steps: {navigation_insights.get('navigation_steps', 0)}")
+        print(f"Failure Scenarios: {len(failure_scenarios)}")
     print()
     print("Generated files:")
-    print(f"  📄 {flow_file}")
     print(f"  📄 {test_file}")
+    print(f"  📄 {flow_file}")
     print(f"  📄 {fields_file}")
     print("="*80)
     print()
-    print("🎯 Next steps:")
-    print(f"  1. Review: {test_file}")
-    print(f"  2. Run: npx playwright test {test_file}")
+    print("🎯 Run tests:")
+    print(f"   npx playwright test {test_file}")
     print("="*80)
 
 
