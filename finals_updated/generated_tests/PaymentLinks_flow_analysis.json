@@ -1,0 +1,146 @@
+{
+  "module": "PaymentLinks",
+  "user_flow": "Login to the merchant account, then switch to payment links module, verify the page content, then click on the create payment link button, a modal appears, verify the data, the add data from dropdown or add my text wherever applicable then click the create payment link button in the modal then the page refreshs and pop appears with the link created, verify it gets displayed the table after refresh, then click on that link and verify the contents inside it, are same as were during creation.",
+  "analysis": {
+    "flow_name": "Create and Verify Payment Link",
+    "steps": [
+      {
+        "step_number": 1,
+        "action": "navigate",
+        "description": "Login to the merchant account",
+        "target": "Merchant login page",
+        "data": "Valid merchant credentials",
+        "validation": "Verify successful login and dashboard is displayed"
+      },
+      {
+        "step_number": 2,
+        "action": "navigate",
+        "description": "Switch to Payment Links module",
+        "target": "Payment Links module/menu option",
+        "data": null,
+        "validation": "Verify Payment Links page is loaded"
+      },
+      {
+        "step_number": 3,
+        "action": "verify",
+        "description": "Verify the Payment Links page content",
+        "target": "Payment Links page",
+        "data": null,
+        "validation": "Verify page title, headers, table structure, and existing payment links (if any) are displayed correctly"
+      },
+      {
+        "step_number": 4,
+        "action": "click",
+        "description": "Click on the Create Payment Link button",
+        "target": "Create Payment Link button",
+        "data": null,
+        "validation": "Verify modal/dialog appears"
+      },
+      {
+        "step_number": 5,
+        "action": "verify",
+        "description": "Verify the modal data and structure",
+        "target": "Create Payment Link modal",
+        "data": null,
+        "validation": "Verify all form fields, dropdowns, text inputs, labels, and the Create Payment Link button in modal are present"
+      },
+      {
+        "step_number": 6,
+        "action": "fill",
+        "description": "Select data from dropdown fields",
+        "target": "Dropdown fields in the modal",
+        "data": "Select appropriate options from available dropdowns",
+        "validation": "Verify selected values are displayed correctly in dropdowns"
+      },
+      {
+        "step_number": 7,
+        "action": "fill",
+        "description": "Add custom text in text input fields",
+        "target": "Text input fields in the modal",
+        "data": "Enter custom text data wherever applicable",
+        "validation": "Verify entered text is displayed correctly in input fields"
+      },
+      {
+        "step_number": 8,
+        "action": "click",
+        "description": "Click the Create Payment Link button in the modal",
+        "target": "Create Payment Link button inside modal",
+        "data": null,
+        "validation": "Verify button is clickable and action is triggered"
+      },
+      {
+        "step_number": 9,
+        "action": "wait",
+        "description": "Wait for page refresh",
+        "target": "Payment Links page",
+        "data": null,
+        "validation": "Verify page refreshes successfully"
+      },
+      {
+        "step_number": 10,
+        "action": "verify",
+        "description": "Verify success popup/notification appears with created link",
+        "target": "Success popup/notification",
+        "data": null,
+        "validation": "Verify popup displays with message confirming link creation and shows the generated payment link"
+      },
+      {
+        "step_number": 11,
+        "action": "verify",
+        "description": "Verify the newly created payment link is displayed in the table",
+        "target": "Payment Links table",
+        "data": "Data entered during creation",
+        "validation": "Verify the new payment link entry appears in the table with correct details matching the creation data"
+      },
+      {
+        "step_number": 12,
+        "action": "click",
+        "description": "Click on the newly created payment link in the table",
+        "target": "Newly created payment link row/entry",
+        "data": null,
+        "validation": "Verify link details page/modal opens"
+      },
+      {
+        "step_number": 13,
+        "action": "verify",
+        "description": "Verify the contents inside the payment link match the data entered during creation",
+        "target": "Payment link details view",
+        "data": "Original creation data",
+        "validation": "Verify all fields (dropdown selections, text inputs, and other data) match exactly with what was entered during creation"
+      }
+    ],
+    "fields_to_extract": [
+      "Dropdown fields (specific names not mentioned in flow)",
+      "Text input fields (specific names not mentioned in flow)",
+      "Payment link URL/ID",
+      "Creation timestamp",
+      "Payment link status",
+      "Any other form fields present in the Create Payment Link modal"
+    ],
+    "validations": [
+      "Successful login to merchant account",
+      "Payment Links module page loads correctly",
+      "Page content displays properly (title, headers, table)",
+      "Create Payment Link button is visible and clickable",
+      "Modal appears after clicking Create Payment Link button",
+      "All form fields in modal are present and functional",
+      "Dropdown fields display options and accept selections",
+      "Text input fields accept custom text entry",
+      "Selected dropdown values are retained",
+      "Entered text values are retained",
+      "Create Payment Link button in modal is functional",
+      "Page refreshes after link creation",
+      "Success popup/notification appears",
+      "Generated payment link is displayed in popup",
+      "New payment link entry appears in the table",
+      "Table entry contains correct data matching creation inputs",
+      "Payment link is clickable from the table",
+      "Payment link details view opens successfully",
+      "All data in details view matches original creation data (dropdown selections)",
+      "All data in details view matches original creation data (text inputs)",
+      "Data integrity is maintained throughout the flow"
+    ]
+  },
+  "fields_found": 131,
+  "min_confidence": 0.7
+}

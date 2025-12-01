@@ -33,8 +33,32 @@ class LLMClient:
         self.client_type = None
         self.client = None
 
-        # Priority 1: Try Vertex AI
-        if os.getenv('GOOGLE_CLOUD_PROJECT'):
+        # Priority 1: Try Anthropic API (with optional custom base URL)
+        anthropic_api_key = getattr(config, 'ANTHROPIC_API_KEY', None) or os.getenv('ANTHROPIC_API_KEY')
+        if anthropic_api_key:
+            try:
+                # Check for custom base URL (for Juspay Grid)
+                base_url = getattr(config, 'ANTHROPIC_BASE_URL', None) or os.getenv('ANTHROPIC_BASE_URL')
+
+                if base_url:
+                    self.client = Anthropic(api_key=anthropic_api_key, base_url=base_url)
+                    print(f"✅ Using Anthropic API via custom endpoint: {base_url}")
+                else:
+                    self.client = Anthropic(api_key=anthropic_api_key)
+                    print(f"✅ Using Anthropic API")
+
+                self.client_type = 'anthropic'
+
+                # Use model from env or config
+                anthropic_model = os.getenv('ANTHROPIC_MODEL')
+                if anthropic_model:
+                    self.model = anthropic_model
+
+            except Exception as e:
+                print(f"⚠️  Anthropic API initialization failed: {e}")
+
+        # Priority 2: Fall back to Vertex AI
+        if not self.client and os.getenv('GOOGLE_CLOUD_PROJECT'):
             try:
                 self.client = AnthropicVertex(
                     project_id=os.getenv('GOOGLE_CLOUD_PROJECT'),
@@ -48,23 +72,11 @@ class LLMClient:
             except Exception as e:
                 print(f"⚠️  Vertex AI initialization failed: {e}")
 
-        # Priority 2: Fall back to direct Anthropic API
-        if not self.client and config.ANTHROPIC_API_KEY:
-            try:
-                self.client = Anthropic(api_key=config.ANTHROPIC_API_KEY)
-                self.client_type = 'anthropic'
-                # Use standard model name for direct API
-                if '@' in self.model:
-                    self.model = 'claude-sonnet-4.5'
-                print(f"✅ Using Anthropic API")
-            except Exception as e:
-                print(f"⚠️  Anthropic API initialization failed: {e}")
-
         if not self.client:
             raise ValueError(
                 "No valid LLM client configured. Please set either:\n"
-                "  - GOOGLE_CLOUD_PROJECT for Vertex AI, or\n"
-                "  - ANTHROPIC_API_KEY for direct Anthropic API"
+                "  - ANTHROPIC_API_KEY (and optionally ANTHROPIC_BASE_URL) for Anthropic API, or\n"
+                "  - GOOGLE_CLOUD_PROJECT for Vertex AI"
             )
 
     def create_message(

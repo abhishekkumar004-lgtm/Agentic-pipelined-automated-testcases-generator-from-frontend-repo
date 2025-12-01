@@ -1,0 +1,1578 @@
+{
+  "module": "PaymentLinks",
+  "total_fields": 131,
+  "fields": [
+    {
+      "name": "paymentMethodType",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"paymentMethodType\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "PaymentLinkFields",
+      "file": "PaymentLinkFields.res"
+    },
+    {
+      "name": "nameOnCard",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"nameOnCard\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "PaymentLinkFields",
+      "file": "PaymentLinkFields.res"
+    },
+    {
+      "name": "udf8",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"udf8\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "PaymentLinkFields",
+      "file": "PaymentLinkFields.res"
+    },
+    {
+      "name": "udf7",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"udf7\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "PaymentLinkFields",
+      "file": "PaymentLinkFields.res"
+    },
+    {
+      "name": "udf6",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"udf6\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "PaymentLinkFields",
+      "file": "PaymentLinkFields.res"
+    },
+    {
+      "name": "udf5",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"udf5\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "PaymentLinkFields",
+      "file": "PaymentLinkFields.res"
+    },
+    {
+      "name": "udf9",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"udf9\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "PaymentLinkFields",
+      "file": "PaymentLinkFields.res"
+    },
+    {
+      "name": "udf4",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"udf4\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "PaymentLinkFields",
+      "file": "PaymentLinkFields.res"
+    },
+    {
+      "name": "txnId",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"txnId\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "PaymentLinkFields",
+      "file": "PaymentLinkFields.res"
+    },
+    {
+      "name": "hyperlink",
+      "type": "text",
+      "primary_selector": {
+        "selector": "//input[@name=\"hyperlink\"]",
+        "confidence": 0.88,
+        "type": "xpath_basic"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "DraftJsEditor.res"
+    },
+    {
+      "name": "shouldNotifyInSessionApi",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"shouldNotifyInSessionApi\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "ListResellerMerchant.res"
+    },
+    {
+      "name": "sub_entity_id",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"sub_entity_id\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "ReconConfigUtils.res"
+    },
+    {
+      "name": "udf3",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"udf3\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "PaymentLinkFields",
+      "file": "PaymentLinkFields.res"
+    },
+    {
+      "name": "Payment_Form_Id",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"Payment_Form_Id\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "PFStandardReport.res"
+    },
+    {
+      "name": "payment_entity",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"payment_entity\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "ReconConfigUtils.res"
+    },
+    {
+      "name": "udf2",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"udf2\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "PaymentLinkFields",
+      "file": "PaymentLinkFields.res"
+    },
+    {
+      "name": "cardLastFourDigits",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"cardLastFourDigits\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "PaymentLinkFields",
+      "file": "PaymentLinkFields.res"
+    },
+    {
+      "name": "payment_sub_entity",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"payment_sub_entity\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "ReconConfigUtils.res"
+    },
+    {
+      "name": "payoutMid",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"payoutMid\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "UpdateMerchantConfigs.res"
+    },
+    {
+      "name": "paymentMethod",
+      "type": "select",
+      "primary_selector": {
+        "selector": "input[name=\"paymentMethod\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "PaymentLinkFields",
+      "file": "PaymentLinkFields.res"
+    },
+    {
+      "name": "orderType",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"orderType\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "PaymentLinkFields",
+      "file": "PaymentLinkFields.res"
+    },
+    {
+      "name": "udf10",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"udf10\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "PaymentLinkFields",
+      "file": "PaymentLinkFields.res"
+    },
+    {
+      "name": "udf1",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"udf1\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "PaymentLinkFields",
+      "file": "PaymentLinkFields.res"
+    },
+    {
+      "name": "gatewayPaymentMethodFlowId",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"gatewayPaymentMethodFlowId\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "MerchantGatewayPaymentMethodFlowEntity",
+      "file": "MerchantGatewayPaymentMethodFlowEntity.res"
+    },
+    {
+      "name": "sub_entity",
+      "type": "text",
+      "primary_selector": {
+        "selector": "//input[@name=\"sub_entity\"]",
+        "confidence": 0.88,
+        "type": "xpath_basic"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "ReconConfigUtils.res"
+    },
+    {
+      "name": "mandateId",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"mandateId\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "PaymentLinkFields",
+      "file": "PaymentLinkFields.res"
+    },
+    {
+      "name": "txnUuid",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"txnUuid\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "PaymentLinkFields",
+      "file": "PaymentLinkFields.res"
+    },
+    {
+      "name": "cardFingerprint",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"cardFingerprint\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "PaymentLinkFields",
+      "file": "PaymentLinkFields.res"
+    },
+    {
+      "name": "paymentFlowId",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"paymentFlowId\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "GatewayPaymentFlowEntity",
+      "file": "GatewayPaymentFlowEntity.res"
+    },
+    {
+      "name": "paymentType_",
+      "type": "select",
+      "primary_selector": {
+        "selector": "select[name=\"paymentType_\"]",
+        "confidence": 0.92,
+        "type": "type_name_combo"
+      },
+      "fallback_selectors": [],
+      "component": "RetargetingControlCenterEntity",
+      "file": "RetargetingControlCenterEntity.res"
+    },
+    {
+      "name": "sub_payment_entity_id",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"sub_payment_entity_id\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "ReconConfigUtils.res"
+    },
+    {
+      "name": "merchantTier",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"merchantTier\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "UpdateMerchantConfigs.res"
+    },
+    {
+      "name": "errorInfoLink",
+      "type": "text",
+      "primary_selector": {
+        "selector": "//input[@name=\"errorInfoLink\"]",
+        "confidence": 0.88,
+        "type": "xpath_basic"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "ErrorMapConfig.res"
+    },
+    {
+      "name": "merchantId",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[placeholder=\"Enter Merchant Id \"]",
+        "confidence": 0.75,
+        "type": "placeholder"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "CreateBatchScriptButton.res"
+    },
+    {
+      "name": "merchantCategoryCode",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"merchantCategoryCode\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "CreateMerchantCategoryConfig.res"
+    },
+    {
+      "name": "bankValue",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[placeholder=\"Enter Bank Value\"]",
+        "confidence": 0.75,
+        "type": "placeholder"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "MorpheusBankMappingEntity.res"
+    },
+    {
+      "name": "associateId",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"associateId\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "TokenOnBoardUtils.res"
+    },
+    {
+      "name": "merchantLegalName",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"merchantLegalName\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "CreateMerchantConfig.res"
+    },
+    {
+      "name": "gatewayCode",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"gatewayCode\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "GatewayPaymentMethodConfigsEntity",
+      "file": "GatewayPaymentMethodConfigsEntity.res"
+    },
+    {
+      "name": "bank",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[placeholder=\"Enter Bank\"]",
+        "confidence": 0.75,
+        "type": "placeholder"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "GatewayBankEmiSupportConfig.res"
+    },
+    {
+      "name": "paymentMethods",
+      "type": "checkbox",
+      "primary_selector": {
+        "selector": "input[name=\"paymentMethods\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "Devices.res"
+    },
+    {
+      "name": "buttonLink",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"buttonLink\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "CreateCommunication.res"
+    },
+    {
+      "name": "merchant_id",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"merchant_id\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "BeneDetailsUtils.res"
+    },
+    {
+      "name": "orderStatus",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"orderStatus\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "PaymentLinkFields",
+      "file": "PaymentLinkFields.res"
+    },
+    {
+      "name": "merchant2",
+      "type": "text",
+      "primary_selector": {
+        "selector": "//input[@name=\"merchant2\"]",
+        "confidence": 0.88,
+        "type": "xpath_basic"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "ConfigComparator.res"
+    },
+    {
+      "name": "name",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[placeholder=\"Enter Signatory Full Name\"]",
+        "confidence": 0.75,
+        "type": "placeholder"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "AgreementSigningBanner.res"
+    },
+    {
+      "name": "website",
+      "type": "text",
+      "primary_selector": {
+        "selector": "//input[@name=\"website\"]",
+        "confidence": 0.88,
+        "type": "xpath_basic"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "CreateMerchantConfig.res"
+    },
+    {
+      "name": "schedule",
+      "type": "text",
+      "primary_selector": {
+        "selector": "//input[@name=\"schedule\"]",
+        "confidence": 0.88,
+        "type": "xpath_basic"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "ReconConfigUtils.res"
+    },
+    {
+      "name": "mobile",
+      "type": "tel",
+      "primary_selector": {
+        "selector": "tel[name=\"mobile\"]",
+        "confidence": 0.92,
+        "type": "type_name_combo"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "CreateMerchantConfig.res"
+    },
+    {
+      "name": "ngrok_link",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"ngrok_link\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "QaAutomation.res"
+    },
+    {
+      "name": "settlement_entity",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"settlement_entity\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "ReconConfigUtils.res"
+    },
+    {
+      "name": "cardIssuerCountry",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"cardIssuerCountry\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "CreateCardBinInfo.res"
+    },
+    {
+      "name": "notifyChannels",
+      "type": "email",
+      "primary_selector": {
+        "selector": "input[name=\"notifyChannels\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "CreateMerchantConfig.res"
+    },
+    {
+      "name": "accessLevel",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"accessLevel\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "PaymentFlowEntity",
+      "file": "PaymentFlowEntity.res"
+    },
+    {
+      "name": "merchantName",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"merchantName\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "CreateMerchantConfig.res"
+    },
+    {
+      "name": "id",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[placeholder=\"Micro Payment Flow Id\"]",
+        "confidence": 0.75,
+        "type": "placeholder"
+      },
+      "fallback_selectors": [],
+      "component": "MicroPaymentFlowEntity",
+      "file": "MicroPaymentFlowEntity.res"
+    },
+    {
+      "name": "gatewayPaymentFlowId",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"gatewayPaymentFlowId\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "GatewayPaymentMethodFlowEntity",
+      "file": "GatewayPaymentMethodFlowEntity.res"
+    },
+    {
+      "name": "rule_dsl.payment_instrument",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"rule_dsl.payment_instrument\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "OfferEntityFields.res"
+    },
+    {
+      "name": "selectedMerchant",
+      "type": "select",
+      "primary_selector": {
+        "selector": "select[name=\"selectedMerchant\"]",
+        "confidence": 0.92,
+        "type": "type_name_combo"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "OrderManagement.res"
+    },
+    {
+      "name": "should_retarget_mandate_payment",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"should_retarget_mandate_payment\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "UpdateMerchantConfigs.res"
+    },
+    {
+      "name": "linkStatus",
+      "type": "text",
+      "primary_selector": {
+        "selector": "//input[@name=\"linkStatus\"]",
+        "confidence": 0.88,
+        "type": "xpath_basic"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "InvoicePaymentLink_Entity.res"
+    },
+    {
+      "name": "gatewayCardInfoId",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"gatewayCardInfoId\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "MerchantGatewayCardInfoEntity",
+      "file": "MerchantGatewayCardInfoEntity.res"
+    },
+    {
+      "name": "should_retarget_one_shot_payment",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"should_retarget_one_shot_payment\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "UpdateMerchantConfigs.res"
+    },
+    {
+      "name": "microPaymentFlowName",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"microPaymentFlowName\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "MicroPaymentFlowEntity",
+      "file": "MicroPaymentFlowEntity.res"
+    },
+    {
+      "name": "configCategory",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"configCategory\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "MerchantConfigurationEntity.res"
+    },
+    {
+      "name": "bankCode",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"bankCode\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "EmiPlansEntity",
+      "file": "EmiPlansEntity.res"
+    },
+    {
+      "name": "payoutCheck",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"payoutCheck\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "CreateMerchantConfig.res"
+    },
+    {
+      "name": "cardType",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"cardType\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "GatewayBankEmiSupportV2Config.res"
+    },
+    {
+      "name": "is80G",
+      "type": "text",
+      "primary_selector": {
+        "selector": "//input[@name=\"is80G\"]",
+        "confidence": 0.88,
+        "type": "xpath_basic"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "PFComponents.res"
+    },
+    {
+      "name": "mid",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"mid\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "CreateCommunication.res"
+    },
+    {
+      "name": "merchant_name",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"merchant_name\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "DashboardKYCForm.res"
+    },
+    {
+      "name": "controlLevel",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"controlLevel\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "PaymentFlowEntity",
+      "file": "PaymentFlowEntity.res"
+    },
+    {
+      "name": "connector_partner_id",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"connector_partner_id\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "OfferPartnerCredentialForm.res"
+    },
+    {
+      "name": "minimum_charge_val",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"minimum_charge_val\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "CreateCommercials.res"
+    },
+    {
+      "name": "juspayBankCodeId",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[placeholder=\"Juspay Bank Code Id\"]",
+        "confidence": 0.75,
+        "type": "placeholder"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "PaymentMethodEntity.res"
+    },
+    {
+      "name": "expectedGMV",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"expectedGMV\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "LeadEditor.res"
+    },
+    {
+      "name": "resellerId",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"resellerId\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "UpdateMerchantConfigs.res"
+    },
+    {
+      "name": "merchant_ids",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"merchant_ids\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "OfferPartnerForm.res"
+    },
+    {
+      "name": "httpCode",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"httpCode\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "ErrorMapConfig.res"
+    },
+    {
+      "name": "integrationType",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"integrationType\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "CreateMerchantConfig.res"
+    },
+    {
+      "name": "cardIsin",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[placeholder=\"Enter Card Isin\"]",
+        "confidence": 0.75,
+        "type": "placeholder"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "CreateCardBinInfo.res"
+    },
+    {
+      "name": "track",
+      "type": "text",
+      "primary_selector": {
+        "selector": "//input[@name=\"track\"]",
+        "confidence": 0.88,
+        "type": "xpath_basic"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "CreateMerchantConfig.res"
+    },
+    {
+      "name": "org_billing_currency",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"org_billing_currency\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "CreateCommercials.res"
+    },
+    {
+      "name": "type",
+      "type": "text",
+      "primary_selector": {
+        "selector": "//input[@name=\"type\"]",
+        "confidence": 0.88,
+        "type": "xpath_basic"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "PaymentMethodEntity.res"
+    },
+    {
+      "name": "merchantTrack",
+      "type": "select",
+      "primary_selector": {
+        "selector": "select[name=\"merchantTrack\"]",
+        "confidence": 0.92,
+        "type": "type_name_combo"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "LeadEditor.res"
+    },
+    {
+      "name": "ifsc",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"ifsc\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "BankInfoEntity",
+      "file": "BankInfoEntity.res"
+    },
+    {
+      "name": "merchant1",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"merchant1\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "ConfigComparator.res"
+    },
+    {
+      "name": "agreement_pdf",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"agreement_pdf\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "CreateCommercials.res"
+    },
+    {
+      "name": "purpose",
+      "type": "text",
+      "primary_selector": {
+        "selector": "//input[@name=\"purpose\"]",
+        "confidence": 0.88,
+        "type": "xpath_basic"
+      },
+      "fallback_selectors": [],
+      "component": "PaymentFlowEntity",
+      "file": "PaymentFlowEntity.res"
+    },
+    {
+      "name": "legalName",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"legalName\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "AgreementSigningBanner.res"
+    },
+    {
+      "name": "txnIdCustomPrefix",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"txnIdCustomPrefix\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "UpdateMerchantConfigs.res"
+    },
+    {
+      "name": "domain",
+      "type": "select",
+      "primary_selector": {
+        "selector": "select[name=\"domain\"]",
+        "confidence": 0.92,
+        "type": "type_name_combo"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "InvoiceLinkStandardReport.res"
+    },
+    {
+      "name": "enablePaymentResponseHash",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"enablePaymentResponseHash\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "UpdateMerchantConfigs.res"
+    },
+    {
+      "name": "ifsc_code",
+      "type": "text",
+      "primary_selector": {
+        "selector": "//input[@name=\"ifsc_code\"]",
+        "confidence": 0.88,
+        "type": "xpath_basic"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "BeneDetailsUtils.res"
+    },
+    {
+      "name": "skipCAC",
+      "type": "text",
+      "primary_selector": {
+        "selector": "//input[@name=\"skipCAC\"]",
+        "confidence": 0.88,
+        "type": "xpath_basic"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "QaAutomation.res"
+    },
+    {
+      "name": "fetchCardsFromPayu",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"fetchCardsFromPayu\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "UpdateMerchantConfigs.res"
+    },
+    {
+      "name": "planType",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"planType\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "BillingEntity",
+      "file": "BillingEntity.res"
+    },
+    {
+      "name": "internal_team_emails",
+      "type": "email",
+      "primary_selector": {
+        "selector": "email[name=\"internal_team_emails\"]",
+        "confidence": 0.92,
+        "type": "type_name_combo"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "AddNewTemplateScopeForm.res"
+    },
+    {
+      "name": "gatewayPlanId",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"gatewayPlanId\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "GatewayBankEmiSupportV2Config.res"
+    },
+    {
+      "name": "merchantConfigs",
+      "type": "select",
+      "primary_selector": {
+        "selector": "select[name=\"merchantConfigs\"]",
+        "confidence": 0.92,
+        "type": "type_name_combo"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "ShowMorpheusMerchantConfigs.res"
+    },
+    {
+      "name": "enableSaveCardBeforeAuth",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"enableSaveCardBeforeAuth\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "UpdateMerchantConfigs.res"
+    },
+    {
+      "name": "cardNumber",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"cardNumber\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "Checkout.res"
+    },
+    {
+      "name": "merchantIdType",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"merchantIdType\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "LeadEditor.res"
+    },
+    {
+      "name": "rule_dsl.filters.whitelist",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"rule_dsl.filters.whitelist\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "OfferEntityFields.res"
+    },
+    {
+      "name": "resellerName",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"resellerName\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "CreateAdminResellerButton.res"
+    },
+    {
+      "name": "category",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[placeholder=\"Category\"]",
+        "confidence": 0.75,
+        "type": "placeholder"
+      },
+      "fallback_selectors": [],
+      "component": "PaymentFlowEntity",
+      "file": "PaymentFlowEntity.res"
+    },
+    {
+      "name": "config",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"config\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "ReconCreateConfig.res"
+    },
+    {
+      "name": "ui_configs.auto_apply",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"ui_configs.auto_apply\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "OfferEntityFields.res"
+    },
+    {
+      "name": "selectedDevice",
+      "type": "select",
+      "primary_selector": {
+        "selector": "select[name=\"selectedDevice\"]",
+        "confidence": 0.92,
+        "type": "type_name_combo"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "OrderManagement.res"
+    },
+    {
+      "name": "sendOfferCodeGateways",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"sendOfferCodeGateways\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "OfferEntityFields.res"
+    },
+    {
+      "name": "buttonText",
+      "type": "text",
+      "primary_selector": {
+        "selector": "//input[@name=\"buttonText\"]",
+        "confidence": 0.88,
+        "type": "xpath_basic"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "CreateCommunication.res"
+    },
+    {
+      "name": "juspayBankCode",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[placeholder=\"Juspay Bank Code\"]",
+        "confidence": 0.75,
+        "type": "placeholder"
+      },
+      "fallback_selectors": [],
+      "component": "GatewayCardInfoEntity",
+      "file": "GatewayCardInfoEntity.res"
+    },
+    {
+      "name": "assignee_email",
+      "type": "email",
+      "primary_selector": {
+        "selector": "email[name=\"assignee_email\"]",
+        "confidence": 0.92,
+        "type": "type_name_combo"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "ReconExceptionManagementEntity.res"
+    },
+    {
+      "name": "visibility",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"visibility\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "PaymentFlowEntity",
+      "file": "PaymentFlowEntity.res"
+    },
+    {
+      "name": "prdMerchantId",
+      "type": "select",
+      "primary_selector": {
+        "selector": "input[name=\"prdMerchantId\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "LeadEditor.res"
+    },
+    {
+      "name": "rule_dsl.filters.blacklist",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"rule_dsl.filters.blacklist\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "OfferEntityFields.res"
+    },
+    {
+      "name": "planName",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"planName\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "BillingEntity",
+      "file": "BillingEntity.res"
+    },
+    {
+      "name": "cardSwitchProvider",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"cardSwitchProvider\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "CreateCardBinInfo.res"
+    },
+    {
+      "name": "scope",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"scope\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "GatewayBankEmiSupportV2Config.res"
+    },
+    {
+      "name": "plan_currency",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"plan_currency\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "CreateCommercials.res"
+    },
+    {
+      "name": "merchantsInput",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"merchantsInput\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "OfferEntityFields.res"
+    },
+    {
+      "name": "tradeName",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"tradeName\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "AgreementSigningBanner.res"
+    },
+    {
+      "name": "new_scenario_name",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"new_scenario_name\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "CreateMerchantScopeForm.res"
+    },
+    {
+      "name": "isSmartConvert",
+      "type": "text",
+      "primary_selector": {
+        "selector": "//input[@name=\"isSmartConvert\"]",
+        "confidence": 0.88,
+        "type": "xpath_basic"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "CreateAdminResellerButton.res"
+    },
+    {
+      "name": "products",
+      "type": "text",
+      "primary_selector": {
+        "selector": "//input[@name=\"products\"]",
+        "confidence": 0.88,
+        "type": "xpath_basic"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "CreateCommercials.res"
+    },
+    {
+      "name": "gatewayBankCode",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"gatewayBankCode\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "GatewayCardInfoEntity",
+      "file": "GatewayCardInfoEntity.res"
+    },
+    {
+      "name": "cardIssuerBankName",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"cardIssuerBankName\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "CreateCardBinInfo.res"
+    },
+    {
+      "name": "email_link_timeout",
+      "type": "email",
+      "primary_selector": {
+        "selector": "email[name=\"email_link_timeout\"]",
+        "confidence": 0.92,
+        "type": "type_name_combo"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "UpdateMerchantConfigs.res"
+    },
+    {
+      "name": "isRefundDisabled",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"isRefundDisabled\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "ListResellerMerchant.res"
+    },
+    {
+      "name": "tenure",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"tenure\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "GatewayBankEmiSupportV2Config.res"
+    },
+    {
+      "name": "gatewaySuccessRateBasedDeciderInput",
+      "type": "text",
+      "primary_selector": {
+        "selector": "input[name=\"gatewaySuccessRateBasedDeciderInput\"]",
+        "confidence": 0.95,
+        "type": "name_attribute"
+      },
+      "fallback_selectors": [],
+      "component": "make",
+      "file": "UpdateMerchantConfigs.res"
+    }
+  ]
+}

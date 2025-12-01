@@ -68,6 +68,23 @@ build/
 dist/
 .venv/
 finals_updated/data/
+final/chroma_db/
+finals_updated/enhanced_chroma_unified/
+finals_updated/comprehensive_vector_db/
+
+# Large database files
+*.sqlite3
+*.db
+*.bin
+*.pickle
+chroma.sqlite3
+
+# All binary files
+**/*.bin
+**/*.pickle
+**/*.sqlite3
+**/*.db
+
 # Logs directory
 logs/
 *.log
@@ -78,4 +95,4 @@ cache/
 output/
 config.yaml
 
-final/chroma_db
+
