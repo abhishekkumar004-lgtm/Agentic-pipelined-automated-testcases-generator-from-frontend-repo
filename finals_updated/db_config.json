@@ -1,0 +1,18 @@
+{
+  "vector_db": {
+    "type": "chromadb",
+    "path": "./comprehensive_vector_db",
+    "collections": 18,
+    "status": "ready"
+  },
+  "graph_db": {
+    "type": "in_memory",
+    "status": "ready"
+  },
+  "repository": {
+    "path": "/Users/abhishek.kumar.004/Desktop/text-to-sql-powerhouse",
+    "indexed": false
+  },
+  "created_at": "2025-12-01T11:53:39.896758",
+  "version": "2.0"
+}

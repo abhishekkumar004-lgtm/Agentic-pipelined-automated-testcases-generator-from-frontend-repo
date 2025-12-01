@@ -36,17 +36,19 @@ class Config:
         self.LOGS_DIR = Path(os.getenv('LOGS_DIR', './finals_updated/logs'))
 
         # AI Configuration
-        # Vertex AI
+        # Anthropic API (Primary - via Juspay Grid)
+        self.ANTHROPIC_API_KEY = os.getenv('ANTHROPIC_API_KEY', '')
+        self.ANTHROPIC_BASE_URL = os.getenv('ANTHROPIC_BASE_URL', '')
+        self.ANTHROPIC_MODEL = os.getenv('ANTHROPIC_MODEL', '')
+
+        # Vertex AI (Fallback)
         self.GOOGLE_CLOUD_PROJECT = os.getenv('GOOGLE_CLOUD_PROJECT', '')
         self.GOOGLE_CLOUD_REGION = os.getenv('GOOGLE_CLOUD_REGION', 'us-east5')
 
-        # Direct Anthropic API (fallback)
-        self.ANTHROPIC_API_KEY = os.getenv('ANTHROPIC_API_KEY', '')
-
         # Model settings
-        self.AI_MODEL = os.getenv('AI_MODEL', 'claude-sonnet-4@20250514')
-        self.AI_TEMPERATURE = float(os.getenv('AI_TEMPERATURE', '0.7'))
-        self.AI_MAX_TOKENS = int(os.getenv('AI_MAX_TOKENS', '4000'))
+        self.AI_MODEL = os.getenv('AI_MODEL', 'claude-sonnet-4-5')
+        self.AI_TEMPERATURE = float(os.getenv('AI_TEMPERATURE', '0.3'))
+        self.AI_MAX_TOKENS = int(os.getenv('AI_MAX_TOKENS', '64000'))
 
         # Agent Configuration
         self.AGENT3_SELF_LOOP_ITERATIONS = int(os.getenv('AGENT3_SELF_LOOP_ITERATIONS', '2'))
