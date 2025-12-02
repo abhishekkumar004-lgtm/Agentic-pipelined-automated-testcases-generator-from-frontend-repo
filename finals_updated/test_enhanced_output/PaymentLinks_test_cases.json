@@ -1,0 +1,913 @@
+{
+  "module": "PaymentLinks",
+  "user_flow": "Click Create Link button and fill amount with 100",
+  "total_test_cases": 15,
+  "coverage_percentage": 78,
+  "quality_features_enabled": {
+    "backfeeding": true,
+    "selector_verification": true,
+    "dynamic_xpath": true
+  },
+  "test_cases": [
+    {
+      "testCaseId": "TC001",
+      "testType": "functional",
+      "priority": "critical",
+      "description": "Verify successful payment link creation with valid amount of 100",
+      "preconditions": [
+        "User is logged into the PaymentLinks module",
+        "User has permission to create payment links",
+        "Payment link creation form is accessible"
+      ],
+      "stepsToReproduce": [
+        "Navigate to PaymentLinks module",
+        "Click on 'Create Link' button using selector [data-testid='create-payment-link-btn']",
+        "Wait for payment link creation form to appear",
+        "Locate amount field using selector input[name='PaymentAmount']",
+        "Enter '100' in the amount field",
+        "Verify amount field displays '100' using selector input[name='PaymentAmount']",
+        "Click submit/create button using selector [data-testid='submit-payment-link-btn']",
+        "Wait for confirmation message"
+      ],
+      "expectedResult": "Payment link is created successfully with amount 100, confirmation message is displayed, and link is visible in the list",
+      "dataRequirements": [
+        "Valid user credentials",
+        "Amount: 100"
+      ],
+      "selectors": [
+        {
+          "element": "Create Link Button",
+          "selector": "[data-testid='create-payment-link-btn']",
+          "needs_generation": false
+        },
+        {
+          "element": "Payment Amount Field",
+          "selector": "input[name='PaymentAmount']",
+          "needs_generation": false,
+          "verified_in_repo": true
+        },
+        {
+          "element": "Submit/Create Button",
+          "selector": "[data-testid='submit-payment-link-btn']",
+          "needs_generation": false
+        }
+      ]
+    },
+    {
+      "testCaseId": "TC002",
+      "testType": "ui",
+      "priority": "high",
+      "description": "Verify Create Link button is visible and clickable on page load",
+      "preconditions": [
+        "User is logged into the PaymentLinks module",
+        "PaymentLinks page is fully loaded"
+      ],
+      "stepsToReproduce": [
+        "Navigate to PaymentLinks module",
+        "Wait for page to fully load",
+        "Locate 'Create Link' button using selector [data-testid='create-payment-link-btn']",
+        "Verify button is visible using isVisible() assertion",
+        "Verify button is enabled using isEnabled() assertion",
+        "Hover over the button to check hover state",
+        "Verify button styling changes on hover"
+      ],
+      "expectedResult": "Create Link button is visible, enabled, properly styled, and shows hover effect when mouse is over it",
+      "dataRequirements": [],
+      "selectors": [
+        {
+          "element": "Create Link Button",
+          "selector": "[data-testid='create-payment-link-btn']",
+          "needs_generation": false
+        }
+      ]
+    },
+    {
+      "testCaseId": "TC003",
+      "testType": "functional",
+      "priority": "high",
+      "description": "Verify payment link form opens when Create Link button is clicked",
+      "preconditions": [
+        "User is on PaymentLinks module page",
+        "Create Link button is visible"
+      ],
+      "stepsToReproduce": [
+        "Locate 'Create Link' button using selector [data-testid='create-payment-link-btn']",
+        "Click on 'Create Link' button",
+        "Wait for form/modal to appear using selector [data-testid='payment-link-form-modal']",
+        "Verify modal is visible",
+        "Verify amount field is present using selector input[name='PaymentAmount']",
+        "Verify all required form fields are visible"
+      ],
+      "expectedResult": "Payment link creation form or modal opens, amount field is visible and ready for input, form contains all necessary fields",
+      "dataRequirements": [],
+      "selectors": [
+        {
+          "element": "Create Link Button",
+          "selector": "[data-testid='create-payment-link-btn']",
+          "needs_generation": false
+        },
+        {
+          "element": "Payment Link Form Modal",
+          "selector": "[data-testid='payment-link-form-modal']",
+          "needs_generation": false
+        },
+        {
+          "element": "Payment Amount Field",
+          "selector": "input[name='PaymentAmount']",
+          "needs_generation": false,
+          "verified_in_repo": true
+        }
+      ]
+    },
+    {
+      "testCaseId": "TC004",
+      "testType": "functional",
+      "priority": "critical",
+      "description": "Verify amount field accepts numeric input of 100",
+      "preconditions": [
+        "Payment link creation form is open",
+        "Amount field is visible and enabled"
+      ],
+      "stepsToReproduce": [
+        "Click on 'Create Link' button using selector [data-testid='create-payment-link-btn']",
+        "Wait for form to appear",
+        "Click on amount input field using selector input[name='PaymentAmount']",
+        "Clear any existing value in the field",
+        "Type '100' in the amount field",
+        "Click outside the field or press Tab",
+        "Verify the field value equals '100' using getValue() assertion"
+      ],
+      "expectedResult": "Amount field accepts the value 100, displays it correctly, and maintains focus/blur states properly",
+      "dataRequirements": [
+        "Amount: 100"
+      ],
+      "selectors": [
+        {
+          "element": "Create Link Button",
+          "selector": "[data-testid='create-payment-link-btn']",
+          "needs_generation": false
+        },
+        {
+          "element": "Payment Amount Field",
+          "selector": "input[name='PaymentAmount']",
+          "needs_generation": false,
+          "verified_in_repo": true
+        }
+      ]
+    },
+    {
+      "testCaseId": "TC005",
+      "testType": "edge_case",
+      "priority": "high",
+      "description": "Verify amount field rejects non-numeric characters",
+      "preconditions": [
+        "Payment link creation form is open",
+        "Amount field is empty"
+      ],
+      "stepsToReproduce": [
+        "Click on 'Create Link' button using selector [data-testid='create-payment-link-btn']",
+        "Wait for form to appear",
+        "Click on amount input field using selector input[name='PaymentAmount']",
+        "Attempt to type 'abc' in the amount field",
+        "Verify field value using selector input[name='PaymentAmount']",
+        "Clear the field",
+        "Attempt to type special characters '@#$'",
+        "Verify field value remains empty or shows validation error using selector [data-testid='amount-validation-error']"
+      ],
+      "expectedResult": "Amount field rejects non-numeric input, shows validation error message, or prevents non-numeric characters from being entered",
+      "dataRequirements": [
+        "Invalid inputs: 'abc', '@#$', '!@#'"
+      ],
+      "selectors": [
+        {
+          "element": "Create Link Button",
+          "selector": "[data-testid='create-payment-link-btn']",
+          "needs_generation": false
+        },
+        {
+          "element": "Payment Amount Field",
+          "selector": "input[name='PaymentAmount']",
+          "needs_generation": false,
+          "verified_in_repo": true
+        },
+        {
+          "element": "Validation Error Message",
+          "selector": "[data-testid='amount-validation-error']",
+          "needs_generation": false
+        }
+      ]
+    },
+    {
+      "testCaseId": "TC006",
+      "testType": "functional",
+      "priority": "high",
+      "description": "Verify payment link creation with minimum valid amount",
+      "preconditions": [
+        "User is logged into the PaymentLinks module",
+        "Payment link creation form is accessible"
+      ],
+      "stepsToReproduce": [
+        "Navigate to PaymentLinks module",
+        "Click on 'Create Link' button using selector [data-testid='create-payment-link-btn']",
+        "Wait for payment link creation form to appear",
+        "Enter '1' in the amount field using selector input[name='PaymentAmount']",
+        "Verify amount field displays '1'",
+        "Click submit/create button using selector [data-testid='submit-payment-link-btn']",
+        "Wait for confirmation or validation message"
+      ],
+      "expectedResult": "Payment link is created successfully with minimum amount or appropriate validation message is displayed",
+      "dataRequirements": [
+        "Amount: 1"
+      ],
+      "selectors": [
+        {
+          "element": "Create Link Button",
+          "selector": "[data-testid='create-payment-link-btn']",
+          "needs_generation": false
+        },
+        {
+          "element": "Payment Amount Field",
+          "selector": "input[name='PaymentAmount']",
+          "needs_generation": false,
+          "verified_in_repo": true
+        },
+        {
+          "element": "Submit Button",
+          "selector": "[data-testid='submit-payment-link-btn']",
+          "needs_generation": false
+        }
+      ]
+    },
+    {
+      "testCaseId": "TC007",
+      "testType": "edge_case",
+      "priority": "high",
+      "description": "Verify payment link creation with maximum valid amount",
+      "preconditions": [
+        "User is logged into the PaymentLinks module",
+        "Payment link creation form is accessible"
+      ],
+      "stepsToReproduce": [
+        "Navigate to PaymentLinks module",
+        "Click on 'Create Link' button using selector [data-testid='create-payment-link-btn']",
+        "Wait for payment link creation form to appear",
+        "Enter '999999999' in the amount field using selector input[name='PaymentAmount']",
+        "Verify amount field displays the value",
+        "Click submit/create button using selector [data-testid='submit-payment-link-btn']",
+        "Wait for confirmation or validation message"
+      ],
+      "expectedResult": "Payment link is created successfully with maximum amount or appropriate validation message is displayed if amount exceeds limit",
+      "dataRequirements": [
+        "Amount: 999999999"
+      ],
+      "selectors": [
+        {
+          "element": "Create Link Button",
+          "selector": "[data-testid='create-payment-link-btn']",
+          "needs_generation": false
+        },
+        {
+          "element": "Payment Amount Field",
+          "selector": "input[name='PaymentAmount']",
+          "needs_generation": false,
+          "verified_in_repo": true
+        },
+        {
+          "element": "Submit Button",
+          "selector": "[data-testid='submit-payment-link-btn']",
+          "needs_generation": false
+        }
+      ]
+    },
+    {
+      "testCaseId": "TC008",
+      "testType": "edge_case",
+      "priority": "medium",
+      "description": "Verify amount field behavior with negative values",
+      "preconditions": [
+        "Payment link creation form is open",
+        "Amount field is empty"
+      ],
+      "stepsToReproduce": [
+        "Click on 'Create Link' button using selector [data-testid='create-payment-link-btn']",
+        "Wait for form to appear",
+        "Click on amount input field using selector input[name='PaymentAmount']",
+        "Attempt to type '-100' in the amount field",
+        "Verify field value using selector input[name='PaymentAmount']",
+        "Check for validation error message using selector [data-testid='amount-validation-error']",
+        "Verify submit button state using selector [data-testid='submit-payment-link-btn']"
+      ],
+      "expectedResult": "Amount field rejects negative values, shows validation error, or prevents negative sign from being entered",
+      "dataRequirements": [
+        "Invalid amount: -100"
+      ],
+      "selectors": [
+        {
+          "element": "Create Link Button",
+          "selector": "[data-testid='create-payment-link-btn']",
+          "needs_generation": false
+        },
+        {
+          "element": "Payment Amount Field",
+          "selector": "input[name='PaymentAmount']",
+          "needs_generation": false,
+          "verified_in_repo": true
+        },
+        {
+          "element": "Validation Error Message",
+          "selector": "[data-testid='amount-validation-error']",
+          "needs_generation": false
+        },
+        {
+          "element": "Submit Button",
+          "selector": "[data-testid='submit-payment-link-btn']",
+          "needs_generation": false
+        }
+      ]
+    },
+    {
+      "testCaseId": "TC009",
+      "testType": "functional",
+      "priority": "medium",
+      "description": "Verify amount field accepts decimal values",
+      "preconditions": [
+        "Payment link creation form is open",
+        "Amount field is empty"
+      ],
+      "stepsToReproduce": [
+        "Click on 'Create Link' button using selector [data-testid='create-payment-link-btn']",
+        "Wait for form to appear",
+        "Click on amount input field using selector input[name='PaymentAmount']",
+        "Type '100.50' in the amount field",
+        "Verify field displays '100.50' using selector input[name='PaymentAmount']",
+        "Click submit/create button using selector [data-testid='submit-payment-link-btn']",
+        "Verify payment link is created or validation message appears"
+      ],
+      "expectedResult": "Amount field accepts decimal values correctly and payment link is created with the decimal amount",
+      "dataRequirements": [
+        "Amount: 100.50"
+      ],
+      "selectors": [
+        {
+          "element": "Create Link Button",
+          "selector": "[data-testid='create-payment-link-btn']",
+          "needs_generation": false
+        },
+        {
+          "element": "Payment Amount Field",
+          "selector": "input[name='PaymentAmount']",
+          "needs_generation": false,
+          "verified_in_repo": true
+        },
+        {
+          "element": "Submit Button",
+          "selector": "[data-testid='submit-payment-link-btn']",
+          "needs_generation": false
+        }
+      ]
+    },
+    {
+      "testCaseId": "TC010",
+      "testType": "functional",
+      "priority": "medium",
+      "description": "Verify payment link form can be closed without creating a link",
+      "preconditions": [
+        "User is on PaymentLinks module page",
+        "Payment link creation form is not open"
+      ],
+      "stepsToReproduce": [
+        "Click on 'Create Link' button using selector [data-testid='create-payment-link-btn']",
+        "Wait for form/modal to appear using selector [data-testid='payment-link-form-modal']",
+        "Verify modal is visible",
+        "Click close button using selector [data-testid='close-modal-btn']",
+        "Verify modal is no longer visible using selector [data-testid='payment-link-form-modal']",
+        "Verify user is back on the main PaymentLinks page"
+      ],
+      "expectedResult": "Payment link form/modal closes successfully without creating a link, user returns to main page",
+      "dataRequirements": [],
+      "selectors": [
+        {
+          "element": "Create Link Button",
+          "selector": "[data-testid='create-payment-link-btn']",
+          "needs_generation": false
+        },
+        {
+          "element": "Payment Link Form Modal",
+          "selector": "[data-testid='payment-link-form-modal']",
+          "needs_generation": false
+        },
+        {
+          "element": "Close Modal Button",
+          "selector": "[data-testid='close-modal-btn']",
+          "needs_generation": false
+        }
+      ]
+    },
+    {
+      "testCaseId": "TC011",
+      "testType": "functional",
+      "priority": "medium",
+      "description": "Verify amount field retains value when form loses and regains focus",
+      "preconditions": [
+        "Payment link creation form is open",
+        "Amount field contains a value"
+      ],
+      "stepsToReproduce": [
+        "Click on 'Create Link' button using selector [data-testid='create-payment-link-btn']",
+        "Wait for form to appear",
+        "Enter '100' in amount field using selector input[name='PaymentAmount']",
+        "Click on another field in the form",
+        "Click back on the amount field using selector input[name='PaymentAmount']",
+        "Verify value '100' is still present in the field using getValue() assertion"
+      ],
+      "expectedResult": "Amount field retains the entered value when focus is moved to other fields and back",
+      "dataRequirements": [
+        "Amount: 100"
+      ],
+      "selectors": [
+        {
+          "element": "Create Link Button",
+          "selector": "[data-testid='create-payment-link-btn']",
+          "needs_generation": false
+        },
+        {
+          "element": "Payment Amount Field",
+          "selector": "input[name='PaymentAmount']",
+          "needs_generation": false,
+          "verified_in_repo": true
+        }
+      ]
+    },
+    {
+      "testCaseId": "TC012",
+      "testType": "functional",
+      "priority": "low",
+      "description": "Verify multiple payment links can be created sequentially",
+      "preconditions": [
+        "User is logged into the PaymentLinks module",
+        "User has permission to create multiple payment links"
+      ],
+      "stepsToReproduce": [
+        "Click on 'Create Link' button using selector [data-testid='create-payment-link-btn']",
+        "Enter '100' in amount field using selector input[name='PaymentAmount']",
+        "Click submit button using selector [data-testid='submit-payment-link-btn']",
+        "Wait for confirmation and return to main page",
+        "Click on 'Create Link' button again using selector [data-testid='create-payment-link-btn']",
+        "Enter '200' in amount field using selector input[name='PaymentAmount']",
+        "Click submit button using selector [data-testid='submit-payment-link-btn']",
+        "Verify both payment links appear in the list"
+      ],
+      "expectedResult": "Multiple payment links can be created sequentially, each with correct amounts, and all appear in the payment links list",
+      "dataRequirements": [
+        "First Amount: 100",
+        "Second Amount: 200"
+      ],
+      "selectors": [
+        {
+          "element": "Create Link Button",
+          "selector": "[data-testid='create-payment-link-btn']",
+          "needs_generation": false
+        },
+        {
+          "element": "Payment Amount Field",
+          "selector": "input[name='PaymentAmount']",
+          "needs_generation": false,
+          "verified_in_repo": true
+        },
+        {
+          "element": "Submit Button",
+          "selector": "[data-testid='submit-payment-link-btn']",
+          "needs_generation": false
+        }
+      ]
+    },
+    {
+      "testCaseId": "TC013",
+      "testType": "functional",
+      "priority": "medium",
+      "description": "Verify amount field accepts pasted values",
+      "preconditions": [
+        "Payment link creation form is open",
+        "Amount field is empty",
+        "Value '100' is copied to clipboard"
+      ],
+      "stepsToReproduce": [
+        "Click on 'Create Link' button using selector [data-testid='create-payment-link-btn']",
+        "Wait for form to appear",
+        "Click on amount input field using selector input[name='PaymentAmount']",
+        "Paste value '100' using Ctrl+V or Cmd+V",
+        "Verify pasted value appears in field using selector input[name='PaymentAmount']",
+        "Verify field value equals '100' using getValue() assertion"
+      ],
+      "expectedResult": "Amount field accepts pasted numeric values and displays them correctly",
+      "dataRequirements": [
+        "Clipboard value: 100"
+      ],
+      "selectors": [
+        {
+          "element": "Create Link Button",
+          "selector": "[data-testid='create-payment-link-btn']",
+          "needs_generation": false
+        },
+        {
+          "element": "Payment Amount Field",
+          "selector": "input[name='PaymentAmount']",
+          "needs_generation": false,
+          "verified_in_repo": true
+        }
+      ]
+    },
+    {
+      "testCaseId": "TC014",
+      "testType": "edge_case",
+      "priority": "medium",
+      "description": "Verify amount field behavior with zero value",
+      "preconditions": [
+        "Payment link creation form is open",
+        "Amount field is empty"
+      ],
+      "stepsToReproduce": [
+        "Click on 'Create Link' button using selector [data-testid='create-payment-link-btn']",
+        "Wait for form to appear",
+        "Enter '0' in amount field using selector input[name='PaymentAmount']",
+        "Click submit button using selector [data-testid='submit-payment-link-btn']",
+        "Verify validation error appears using selector [data-testid='amount-validation-error']",
+        "Verify submit button is disabled or error prevents submission"
+      ],
+      "expectedResult": "Amount field rejects zero value with appropriate validation error message",
+      "dataRequirements": [
+        "Amount: 0"
+      ],
+      "selectors": [
+        {
+          "element": "Create Link Button",
+          "selector": "[data-testid='create-payment-link-btn']",
+          "needs_generation": false
+        },
+        {
+          "element": "Payment Amount Field",
+          "selector": "input[name='PaymentAmount']",
+          "needs_generation": false,
+          "verified_in_repo": true
+        },
+        {
+          "element": "Submit Button",
+          "selector": "[data-testid='submit-payment-link-btn']",
+          "needs_generation": false
+        },
+        {
+          "element": "Validation Error Message",
+          "selector": "[data-testid='amount-validation-error']",
+          "needs_generation": false
+        }
+      ]
+    },
+    {
+      "testCaseId": "TC015",
+      "testType": "functional",
+      "priority": "high",
+      "description": "Verify amount field is empty on initial form load",
+      "preconditions": [
+        "User is on PaymentLinks module page",
+        "Payment link creation form is not open"
+      ],
+      "stepsToReproduce": [
+        "Click on 'Create Link' button using selector [data-testid='create-payment-link-btn']",
+        "Wait for form/modal to appear using selector [data-testid='payment-link-form-modal']",
+        "Locate amount field using selector input[name='PaymentAmount']",
+        "Verify field is empty using getValue() assertion",
+        "Verify field placeholder text is visible if present"
+      ],
+      "expectedResult": "Amount field is empty on initial form load with appropriate placeholder text",
+      "dataRequirements": [],
+      "selectors": [
+        {
+          "element": "Create Link Button",
+          "selector": "[data-testid='create-payment-link-btn']",
+          "needs_generation": false
+        },
+        {
+          "element": "Payment Link Form Modal",
+          "selector": "[data-testid='payment-link-form-modal']",
+          "needs_generation": false
+        },
+        {
+          "element": "Payment Amount Field",
+          "selector": "input[name='PaymentAmount']",
+          "needs_generation": false,
+          "verified_in_repo": true
+        }
+      ]
+    }
+  ],
+  "validation_result": {
+    "coverage_percentage": 78,
+    "missing_scenarios": [
+      "Verify that the payment link creation form/modal is actually displayed after clicking Create Link button (explicit validation check)",
+      "Verify the exact value '100' is present in the amount field after filling (explicit verification as per step 3 of expected flow)",
+      "Test keyboard navigation to Create Link button and activation via Enter/Space key",
+      "Verify amount field behavior with leading zeros (e.g., '0100')",
+      "Test amount field with whitespace characters",
+      "Verify currency symbol handling if applicable",
+      "Test form behavior when Create Link button is clicked multiple times rapidly",
+      "Verify amount field character limit/maximum length",
+      "Test browser autofill behavior on amount field",
+      "Verify screen reader accessibility for Create Link button and amount field",
+      "Test amount field with different decimal separators (comma vs period) for internationalization"
+    ],
+    "missing_steps": [
+      "Explicit validation step confirming 'Payment link creation form or modal should be displayed' after clicking Create Link button (Expected Flow Step 1 validation)",
+      "Dedicated verification step that 'Amount field value should be 100' as a separate assertion (Expected Flow Step 3)",
+      "Verification that amount field accepts exactly the value '100' without modification or formatting changes",
+      "Check for any error messages or validation warnings during amount entry",
+      "Verify the state of the submit/create button after entering amount (enabled/disabled)",
+      "Validation of form field focus state after clicking Create Link button",
+      "Verification of any real-time validation feedback while typing in amount field"
+    ],
+    "recommendations": [
+      "TC001 should explicitly include a validation step after clicking 'Create Link' to verify the form/modal appears, matching Expected Flow Step 1 validation requirement",
+      "Create a dedicated test case that strictly follows the 3-step expected flow: Click Create Link \u2192 Fill amount with 100 \u2192 Verify amount is 100, without additional steps like submission",
+      "TC004 lacks explicit verification that the value '100' is correctly displayed after entry - add assertion step",
+      "Add test cases for boundary value analysis: minimum valid amount, maximum valid amount, and values just outside these boundaries",
+      "Include accessibility testing scenarios (WCAG compliance) for both Create Link button and amount field",
+      "Add performance test case to verify form load time after clicking Create Link button",
+      "Create test case for concurrent user scenarios if multiple users can create payment links simultaneously",
+      "Add test cases for different browser compatibility (Chrome, Firefox, Safari, Edge)",
+      "Include mobile responsiveness test cases for Create Link button and amount field interaction",
+      "Add test case to verify amount field behavior when form is pre-populated or edited from existing draft",
+      "Create security test case to verify amount field sanitizes input to prevent injection attacks",
+      "Add test case for session timeout scenario - verify behavior if user delays between clicking Create Link and filling amount",
+      "Consolidate edge cases (TC005-TC009, TC013) into a comprehensive data-driven test suite for better maintainability",
+      "TC003 should include explicit validation criteria for what constitutes successful form opening (visibility, specific elements present)",
+      "Add explicit expected results and pass/fail criteria to all test cases for clearer validation"
+    ],
+    "additional_cases": [
+      {
+        "test_case_id": "TC_PAYMENT_LINK_001",
+        "title": "Verify payment link form is displayed after clicking Create Link button",
+        "priority": "High",
+        "steps": [
+          {
+            "step_number": 1,
+            "action": "click",
+            "description": "Click on the Create Link button",
+            "target": "Create Link button",
+            "validation": "Button click is registered"
+          },
+          {
+            "step_number": 2,
+            "action": "verify",
+            "description": "Explicitly verify that the payment link creation form/modal is visible on the page",
+            "target": "payment link creation form/modal",
+            "validation": "Form/modal element should be present in DOM and visible (display: not 'none', visibility: 'visible', opacity > 0)"
+          },
+          {
+            "step_number": 3,
+            "action": "verify",
+            "description": "Verify amount field is present and interactable within the form",
+            "target": "amount field",
+            "validation": "Amount field should be visible and enabled for input"
+          }
+        ],
+        "expected_result": "Payment link creation form/modal is displayed with all required fields including amount field",
+        "test_data": {},
+        "selectors": []
+      },
+      {
+        "test_case_id": "TC_PAYMENT_LINK_002",
+        "title": "Verify exact amount value '100' is displayed after filling amount field",
+        "priority": "High",
+        "steps": [
+          {
+            "step_number": 1,
+            "action": "click",
+            "description": "Click on the Create Link button to open the payment link creation form",
+            "target": "Create Link button",
+            "validation": "Payment link creation form or modal should be displayed"
+          },
+          {
+            "step_number": 2,
+            "action": "fill",
+            "description": "Enter the amount value of 100 in the amount field",
+            "target": "amount field",
+            "validation": "Amount field accepts the input"
+          },
+          {
+            "step_number": 3,
+            "action": "verify",
+            "description": "Explicitly verify the exact string value '100' is present in the amount field",
+            "target": "amount field",
+            "validation": "Amount field value should be exactly '100' (strict equality check, not '100.00' or '$100')"
+          },
+          {
+            "step_number": 4,
+            "action": "verify",
+            "description": "Verify the amount field attribute value matches expected value",
+            "target": "amount field",
+            "validation": "Amount field 'value' attribute should equal '100'"
+          }
+        ],
+        "expected_result": "Amount field displays and contains the exact value '100' without formatting modifications",
+        "test_data": {
+          "amount": "100"
+        },
+        "selectors": []
+      },
+      {
+        "test_case_id": "TC_PAYMENT_LINK_003",
+        "title": "Test keyboard navigation and activation of Create Link button",
+        "priority": "Medium",
+        "steps": [
+          {
+            "step_number": 1,
+            "action": "navigate",
+            "description": "Use Tab key to navigate to the Create Link button",
+            "target": "Create Link button",
+            "validation": "Create Link button should receive keyboard focus (visible focus indicator)"
+          },
+          {
+            "step_number": 2,
+            "action": "verify",
+            "description": "Verify the button has proper focus styling",
+            "target": "Create Link button",
+            "validation": "Button should have visible focus outline or focus ring"
+          },
+          {
+            "step_number": 3,
+            "action": "keypress",
+            "description": "Press Enter key while Create Link button is focused",
+            "target": "Create Link button",
+            "validation": "Payment link creation form/modal should be displayed"
+          },
+          {
+            "step_number": 4,
+            "action": "close",
+            "description": "Close the form/modal if opened",
+            "target": "payment link creation form/modal",
+            "validation": "Form/modal is closed"
+          },
+          {
+            "step_number": 5,
+            "action": "navigate",
+            "description": "Navigate back to Create Link button using Tab key",
+            "target": "Create Link button",
+            "validation": "Create Link button receives focus again"
+          },
+          {
+            "step_number": 6,
+            "action": "keypress",
+            "description": "Press Space key while Create Link button is focused",
+            "target": "Create Link button",
+            "validation": "Payment link creation form/modal should be displayed"
+          }
+        ],
+        "expected_result": "Create Link button is keyboard accessible and can be activated using both Enter and Space keys",
+        "test_data": {},
+        "selectors": []
+      },
+      {
+        "test_case_id": "TC_PAYMENT_LINK_004",
+        "title": "Verify amount field behavior with edge case inputs (leading zeros, whitespace, special characters)",
+        "priority": "Medium",
+        "steps": [
+          {
+            "step_number": 1,
+            "action": "click",
+            "description": "Click on the Create Link button to open the payment link creation form",
+            "target": "Create Link button",
+            "validation": "Payment link creation form or modal should be displayed"
+          },
+          {
+            "step_number": 2,
+            "action": "fill",
+            "description": "Enter amount with leading zeros '0100'",
+            "target": "amount field",
+            "validation": "Amount field accepts the input"
+          },
+          {
+            "step_number": 3,
+            "action": "verify",
+            "description": "Verify how the field handles leading zeros",
+            "target": "amount field",
+            "validation": "Amount field should either strip leading zeros to show '100' or preserve '0100' based on business rules"
+          },
+          {
+            "step_number": 4,
+            "action": "clear",
+            "description": "Clear the amount field",
+            "target": "amount field",
+            "validation": "Amount field is empty"
+          },
+          {
+            "step_number": 5,
+            "action": "fill",
+            "description": "Enter amount with whitespace ' 100 '",
+            "target": "amount field",
+            "validation": "Amount field accepts or rejects the input"
+          },
+          {
+            "step_number": 6,
+            "action": "verify",
+            "description": "Verify whitespace handling",
+            "target": "amount field",
+            "validation": "Amount field should either trim whitespace to show '100' or reject input with validation error"
+          },
+          {
+            "step_number": 7,
+            "action": "clear",
+            "description": "Clear the amount field",
+            "target": "amount field",
+            "validation": "Amount field is empty"
+          },
+          {
+            "step_number": 8,
+            "action": "fill",
+            "description": "Enter amount with currency symbol '$100'",
+            "target": "amount field",
+            "validation": "Amount field accepts or rejects the input"
+          },
+          {
+            "step_number": 9,
+            "action": "verify",
+            "description": "Verify currency symbol handling",
+            "target": "amount field",
+            "validation": "Amount field should either strip currency symbol to show '100' or reject input with validation error"
+          }
+        ],
+        "expected_result": "Amount field properly handles edge cases: leading zeros are normalized, whitespace is trimmed or rejected, and currency symbols are handled appropriately",
+        "test_data": {
+          "test_inputs": [
+            {
+              "value": "0100",
+              "expected_behavior": "normalized to '100' or preserved as '0100'"
+            },
+            {
+              "value": " 100 ",
+              "expected_behavior": "trimmed to '100' or validation error"
+            },
+            {
+              "value": "$100",
+              "expected_behavior": "stripped to '100' or validation error"
+            }
+          ]
+        },
+        "selectors": []
+      },
+      {
+        "test_case_id": "TC_PAYMENT_LINK_005",
+        "title": "Verify amount field character limit and rapid button click handling",
+        "priority": "Medium",
+        "steps": [
+          {
+            "step_number": 1,
+            "action": "click",
+            "description": "Click on the Create Link button to open the payment link creation form",
+            "target": "Create Link button",
+            "validation": "Payment link creation form or modal should be displayed"
+          },
+          {
+            "step_number": 2,
+            "action": "fill",
+            "description": "Attempt to enter a very long number exceeding typical limits (e.g., 20 digits)",
+            "target": "amount field",
+            "validation": "Amount field should enforce maximum length constraint"
+          },
+          {
+            "step_number": 3,
+            "action": "verify",
+            "description": "Verify the maximum length is enforced",
+            "target": "amount field",
+            "validation": "Amount field should contain only the allowed maximum number of characters or show validation error"
+          },
+          {
+            "step_number": 4,
+            "action": "close",
+            "description": "Close the payment link form/modal",
+            "target": "payment link creation form/modal",
+            "validation": "Form/modal is closed"
+          },
+          {
+            "step_number": 5,
+            "action": "click_multiple",
+            "description": "Rapidly click the Create Link button 5 times in quick succession",
+            "target": "Create Link button",
+            "validation": "Button clicks are registered"
+          },
+          {
+            "step_number": 6,
+            "action": "verify",
+            "description": "Verify only one form/modal instance is displayed",
+            "target": "payment link creation form/modal",
+            "validation": "Only one form/modal should be visible (no duplicate modals, button should be disabled during processing)"
+          }
+        ],
+        "expected_result": "Amount field enforces character limits, and Create Link button prevents duplicate form submissions through debouncing or disabling",
+        "test_data": {
+          "long_amount": "12345678901234567890",
+          "click_count": 5
+        },
+        "selectors": []
+      }
+    ]
+  }
+}

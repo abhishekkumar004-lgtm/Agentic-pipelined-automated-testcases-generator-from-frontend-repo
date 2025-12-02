@@ -1,0 +1,44 @@
+{
+  "module": "PaymentLinks",
+  "user_flow": "Click Create Link button and fill amount with 100",
+  "analysis": {
+    "flow_name": "PaymentLinks Complete Flow",
+    "steps": [
+      {
+        "step_number": 1,
+        "action": "click",
+        "description": "Click on the Create Link button to open the payment link creation form",
+        "target": "Create Link button",
+        "validation": "Payment link creation form or modal should be displayed"
+      },
+      {
+        "step_number": 2,
+        "action": "fill",
+        "description": "Enter the amount value of 100 in the amount field",
+        "target": "amount",
+        "validation": "Amount field should display the value 100"
+      },
+      {
+        "step_number": 3,
+        "action": "verify",
+        "description": "Verify that the amount field contains the correct value",
+        "target": "amount",
+        "validation": "Amount field value should be 100"
+      }
+    ],
+    "fields_to_extract": [
+      "amount"
+    ],
+    "validations": [
+      "Payment link creation form is displayed after clicking Create Link button",
+      "Amount field accepts numeric input",
+      "Amount field displays the entered value 100 correctly"
+    ],
+    "jsx_elements_found": 30,
+    "buttons_found": 0
+  },
+  "fields_found": 154,
+  "min_confidence": 0.7,
+  "agents_used": true,
+  "hybrid_query_used": true
+}
