@@ -1,1 +1,0 @@
-# Knowledge Store Layer Agents

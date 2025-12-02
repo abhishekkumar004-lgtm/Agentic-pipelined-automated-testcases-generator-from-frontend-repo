@@ -192,3 +192,47 @@ python3 main.py --module MODULE --summary "FLOW" --use-agents
 **Choose based on**:
 - ⚡ Speed → Simple mode
 - 🎯 Quality → Agent mode
+
+---
+
+## 📚 Documentation
+
+### **Essential Docs**
+1. **[PIPELINE_FLOW_EXPLANATION.md](./PIPELINE_FLOW_EXPLANATION.md)** - Complete visual flow of agents and data
+2. **[DATABASE_STORAGE_AND_RETRIEVAL.md](./DATABASE_STORAGE_AND_RETRIEVAL.md)** - How Vector DB & Graph DB work
+3. **[STATUS.md](./STATUS.md)** - Current status and configuration guide
+
+### **Quick Reference**
+- **Enhanced Features**: Backfeeding (3 iterations), Selector Verification, Dynamic XPath Generation
+- **Environment Variables**: See `.env` for FRONTEND_REPO_PATH and MAX_BACKFEED_ITERATIONS
+- **Test Script**: `./test_enhanced_pipeline.sh` for quick testing
+
+---
+
+## 📂 Project Structure
+
+```
+finals_updated/
+├── main.py                              # Main pipeline (use this!)
+├── pr_test_generator_simple.py          # PR-based test generation
+├── verify_tests.py                      # Test verification utility
+├── .env                                 # Configuration (repo path, iterations)
+├── test_enhanced_pipeline.sh            # Quick test script
+│
+├── agents/                              # 6 specialized agents
+│   ├── test_generation/                 # Test generation agents
+│   └── intelligence/                    # Intelligence agents
+│
+├── improvements/                        # Database systems
+│   ├── comprehensive_vector_graph_system.py
+│   └── hybrid_vector_graph_query.py
+│
+├── integrations/                        # PR ingestion & BitBucket
+│
+├── databases/                           # DB managers (Neo4j, PostgreSQL)
+│
+└── docs/                                # Documentation
+    ├── PIPELINE_FLOW_EXPLANATION.md     # Flow diagrams
+    ├── DATABASE_STORAGE_AND_RETRIEVAL.md # DB architecture
+    └── STATUS.md                         # Current status
+```
