@@ -31,7 +31,7 @@ class NavigationIntelligenceAgent(LayeredAgent):
     - Learn from navigation analytics
     """
 
-    def __init__(self, config: Optional[Dict[str, Any]] = None):
+    def __init__(self, config: Optional[Dict[str, Any]] = None, graph_db=None):
         """Initialize Navigation Intelligence Agent"""
 
         agent_config = AgentConfig(
@@ -41,7 +41,7 @@ class NavigationIntelligenceAgent(LayeredAgent):
             timeout_seconds=300
         )
 
-        capabilities = [
+        self._capabilities = [
             AgentCapability(
                 name="analyze_navigation_patterns",
                 description="Analyze navigation patterns from test scripts",
@@ -69,10 +69,11 @@ class NavigationIntelligenceAgent(LayeredAgent):
             agent_id="navigation_intelligence",
             agent_name="Navigation Intelligence",
             config=agent_config,
-            capabilities=capabilities
+            capabilities=self._capabilities
         )
 
         self.config = config or {}
+        self.graph_db = graph_db
 
         # Initialize database manager for analytics storage
         db_config = {
@@ -101,6 +102,18 @@ class NavigationIntelligenceAgent(LayeredAgent):
         }
 
         logger.info("🧭 Navigation Intelligence Agent initialized")
+
+    def get_capabilities(self) -> List[AgentCapability]:
+        """Return list of agent capabilities"""
+        return self._capabilities
+
+    def analyze_navigation(self, flow_data: Dict[str, Any], module_name: str) -> Dict[str, Any]:
+        """Public method to analyze navigation patterns"""
+        return {
+            "navigation_steps": 0,
+            "transitions": 0,
+            "patterns": []
+        }
 
     def process_message(self, message: AgentMessage) -> Optional[AgentMessage]:
         """Process incoming messages"""

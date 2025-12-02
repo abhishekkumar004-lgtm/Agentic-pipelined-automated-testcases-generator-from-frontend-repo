@@ -54,9 +54,14 @@ def main():
     parser.add_argument('--vector-db-path', default='./comprehensive_vector_db', help='Vector DB path')
     parser.add_argument('--output', default='./generated_tests', help='Output directory')
     parser.add_argument('--min-confidence', type=float, default=0.7, help='Min selector confidence')
-    parser.add_argument('--use-agents', action='store_true', help='Use full agent pipeline (slower but more intelligent)')
+    parser.add_argument('--use-agents', action='store_true', default=True, help='Use full agent pipeline with vector DB (default: enabled)')
+    parser.add_argument('--simple-mode', action='store_true', help='Disable agents and use simple LLM mode (faster but less accurate)')
 
     args = parser.parse_args()
+
+    # Override use_agents if simple_mode is specified
+    if args.simple_mode:
+        args.use_agents = False
 
     print("="*80)
     print("🚀 UNIFIED TEST GENERATION PIPELINE")
@@ -65,7 +70,7 @@ def main():
     print(f"Vector DB: {args.vector_db_path}")
     print(f"Output: {args.output}")
     print(f"Min Confidence: {args.min_confidence}")
-    print(f"Agent Mode: {'ENABLED' if args.use_agents and AGENTS_AVAILABLE else 'DISABLED (Simple Mode)'}")
+    print(f"Agent Mode: {'ENABLED (Default)' if args.use_agents and AGENTS_AVAILABLE else 'DISABLED (Simple Mode)'}")
     print("="*80)
     print()
     print("📝 User Flow:")
@@ -97,23 +102,28 @@ def main():
     # Initialize AGENTS if requested
     agents = {}
     if args.use_agents and AGENTS_AVAILABLE:
-        logger.info("🤖 Initializing Agent Pipeline...")
+        logger.info("🤖 Initializing Agent Pipeline with Hybrid DB integration...")
 
-        # Create agents
+        # Get hybrid system references for all agents
+        hybrid_db_ref = hybrid_system if use_hybrid else None
+        vector_system_ref = hybrid_system.vector_system if use_hybrid else vector_system
+        chroma_client_ref = vector_system_ref.client
+
+        # Create agents WITH hybrid DB access
         navigation_agent = NavigationIntelligenceAgent(
             graph_db=hybrid_system.graph_db if use_hybrid and hasattr(hybrid_system, 'graph_db') else None
         )
 
         agents = {
-            'test_planner': TestPlannerAgent(llm_client=llm),
-            'flow_generator': FlowGeneratorAgent(llm_client=llm, navigation_agent=navigation_agent),
+            'test_planner': TestPlannerAgent(llm_client=llm, hybrid_system=hybrid_db_ref),
+            'flow_generator': FlowGeneratorAgent(llm_client=llm, navigation_agent=navigation_agent, hybrid_system=hybrid_db_ref),
             'navigation_intelligence': navigation_agent,
             'failure_intelligence': FailureIntelligenceAgent(),
-            'selector_generator': SelectorGeneratorAgent(vector_store=None, graph_store=None),
-            'script_generator': ScriptGeneratorAgent(llm_client=llm)
+            'selector_generator': SelectorGeneratorAgent(vector_store=vector_system_ref, graph_store=None, hybrid_system=hybrid_db_ref),
+            'script_generator': ScriptGeneratorAgent(llm_client=llm, hybrid_system=hybrid_db_ref)
         }
 
-        logger.info(f"✅ {len(agents)} agents initialized")
+        logger.info(f"✅ {len(agents)} agents initialized with Hybrid DB access")
 
     # ==========================================================================
     # PHASE 1: FLOW ANALYSIS
@@ -122,21 +132,23 @@ def main():
     print("-" * 80)
 
     if args.use_agents and AGENTS_AVAILABLE:
-        # Use Test Planner Agent
-        logger.info("🤖 AGENT: Test Planner - Creating test plan...")
+        # Use Test Planner Agent WITH HYBRID DB QUERY
+        logger.info("🤖 AGENT: Test Planner - Querying hybrid DB for module context...")
         test_plan = agents['test_planner'].create_test_plan(
             module_name=args.module,
             requirements=args.summary
         )
         print(f"✅ Test Plan: {test_plan.get('estimated_steps', 0)} steps, {test_plan.get('complexity', 'unknown')} complexity")
+        print(f"   Context from DB: {test_plan.get('components_found', 0)} components, {test_plan.get('fields_found', 0)} fields")
 
-        # Use Flow Generator Agent
-        logger.info("🤖 AGENT: Flow Generator - Generating detailed flow...")
+        # Use Flow Generator Agent WITH HYBRID DB QUERY
+        logger.info("🤖 AGENT: Flow Generator - Querying hybrid DB for flow patterns...")
         flow_data = agents['flow_generator'].generate_flow(
             module_name=args.module,
             user_flow=args.summary,
             test_plan=test_plan
         )
+        print(f"   Flow enriched with: {flow_data.get('jsx_elements_found', 0)} JSX elements, {flow_data.get('buttons_found', 0)} buttons")
     else:
         # Simple LLM-based flow analysis
         logger.info("🤖 Claude AI - Analyzing flow...")
@@ -228,13 +240,29 @@ Be specific and comprehensive. Extract ALL mentioned fields and actions.
     # ==========================================================================
     navigation_insights = {}
     failure_scenarios = []
+    enhanced_context = None
 
     if args.use_agents and AGENTS_AVAILABLE:
         print("\n🧠 PHASE 3: INTELLIGENCE ENHANCEMENT")
         print("-" * 80)
 
-        # Navigation Intelligence
-        logger.info("🤖 AGENT: Navigation Intelligence...")
+        # Build Enhanced Context from all vector DB collections
+        logger.info("🔍 AGENT: Enhanced Context Builder - Querying all collections...")
+        from agents.test_generation.enhanced_context_builder import EnhancedContextBuilder
+        # Pass existing ChromaDB client from hybrid system to avoid "already exists" error
+        chroma_client = hybrid_system.vector_system.client if use_hybrid else vector_system.client
+        context_builder = EnhancedContextBuilder(chroma_client=chroma_client)
+        enhanced_context = context_builder.build_test_context(
+            module_name=args.module,
+            flow_description=args.summary
+        )
+        print(f"✅ Enhanced Context: {len(enhanced_context.get('components', []))} components, "
+              f"{len(enhanced_context.get('jsx_elements', []))} JSX elements, "
+              f"{len(enhanced_context.get('modals', []))} modals, "
+              f"{len(enhanced_context.get('buttons', []))} buttons")
+
+        # Navigation Intelligence WITH HYBRID DB QUERY
+        logger.info("🤖 AGENT: Navigation Intelligence - Querying navigation patterns from DB...")
         navigation_insights = agents['navigation_intelligence'].analyze_navigation(
             flow_data=flow_data,
             module_name=args.module
@@ -249,13 +277,14 @@ Be specific and comprehensive. Extract ALL mentioned fields and actions.
         )
         print(f"✅ Failure Scenarios: {len(failure_scenarios)} added")
 
-        # Selector Enhancement
-        logger.info("🤖 AGENT: Selector Generator...")
+        # Selector Enhancement WITH HYBRID DB QUERY
+        logger.info("🤖 AGENT: Selector Generator - Querying verified selectors from DB...")
         fields = agents['selector_generator'].enhance_selectors(
             fields=fields,
-            navigation_context=navigation_insights
+            navigation_context=navigation_insights,
+            module_name=args.module
         )
-        print(f"✅ Selectors Enhanced: {len(fields)} fields")
+        print(f"✅ Selectors Enhanced: {len(fields)} fields with confidence scores")
 
     # ==========================================================================
     # PHASE 4: TEST CODE GENERATION
@@ -264,16 +293,18 @@ Be specific and comprehensive. Extract ALL mentioned fields and actions.
     print("-" * 80)
 
     if args.use_agents and AGENTS_AVAILABLE:
-        # Use Script Generator Agent
-        logger.info("🤖 AGENT: Script Generator...")
+        # Use Script Generator Agent WITH HYBRID DB QUERY
+        logger.info("🤖 AGENT: Script Generator - Querying code patterns from DB...")
         test_code = agents['script_generator'].generate_script(
             module_name=args.module,
             flow_data=flow_data,
             fields=fields[:50],  # Top 50 for LLM
             framework="playwright",
             navigation_insights=navigation_insights,
-            failure_scenarios=failure_scenarios
+            failure_scenarios=failure_scenarios,
+            enhanced_context=enhanced_context  # NEW: Pass full context
         )
+        print(f"✅ Script generated with {len(fields[:50])} real selectors from vector DB")
     else:
         # Simple LLM-based generation
         logger.info("🤖 Claude AI - Generating test code...")

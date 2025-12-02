@@ -33,8 +33,11 @@ class ScriptGeneratorAgent(LayeredAgent):
     - Generate test data and fixtures
     """
 
-    def __init__(self, config: Optional[Dict[str, Any]] = None):
+    def __init__(self, config: Optional[Dict[str, Any]] = None, llm_client=None, hybrid_system=None, **kwargs):
         """Initialize Script Generator Agent"""
+
+        self.llm_client = llm_client
+        self.hybrid_system = hybrid_system  # Store hybrid DB reference
 
         agent_config = AgentConfig(
             layer=AgentLayer.TEST_GENERATION,
@@ -149,6 +152,134 @@ class ScriptGeneratorAgent(LayeredAgent):
         }
 
         logger.info("📜 Script Generator Agent initialized")
+
+    def get_capabilities(self) -> List[AgentCapability]:
+        """Return list of agent capabilities"""
+        return self._capabilities if hasattr(self, '_capabilities') else self.capabilities
+
+    def generate_script(self, module_name: str, flow_data: Dict[str, Any], fields: list, framework: str, navigation_insights: Dict[str, Any], failure_scenarios: list, enhanced_context: Dict[str, Any] = None) -> str:
+        """Public method to generate test script WITH HYBRID DB QUERY"""
+
+        # Query Hybrid DB for code patterns if not already provided in enhanced_context
+        if self.hybrid_system and not enhanced_context:
+            try:
+                logger.info(f"🔍 Script Generator querying code patterns from DB for {module_name}...")
+                from agents.test_generation.enhanced_context_builder import EnhancedContextBuilder
+                context_builder = EnhancedContextBuilder(chroma_client=self.hybrid_system.vector_system.client)
+                enhanced_context = context_builder.build_test_context(module_name, flow_data.get('flow_name', ''))
+                logger.info(f"✅ Loaded context: {len(enhanced_context.get('components', []))} components, {len(enhanced_context.get('jsx_elements', []))} JSX elements")
+            except Exception as e:
+                logger.warning(f"⚠️ Could not query hybrid DB for code patterns: {e}")
+        if not hasattr(self, 'llm_client') or not self.llm_client:
+            return f"// Test script for {module_name}\n// Generated using agent pipeline\n// No LLM client available"
+
+        # Build comprehensive field list with proper selectors + XPath alternatives
+        field_info = []
+        for f in fields[:50]:  # Use top 50 fields instead of 20
+            selector_info = f.get('primary_selector', {})
+            xpath_selectors = f.get('xpath_selectors', [])
+
+            field_entry = {
+                'name': f.get('field_name'),
+                'type': f.get('field_type'),
+                'selector': selector_info.get('selector'),
+                'selector_type': selector_info.get('selector_type'),
+                'component': f.get('component_name'),
+                'file': f.get('file_path', '').split('/')[-1] if f.get('file_path') else ''
+            }
+
+            # NEW: Add XPath alternatives if available
+            if xpath_selectors:
+                field_entry['xpath_alternatives'] = [x.get('selector') for x in xpath_selectors[:3] if x.get('selector')]
+
+            field_info.append(field_entry)
+
+        # Extract enhanced context information
+        context_info = ""
+        if enhanced_context:
+            context_info = f"""
+ACTUAL CODEBASE STRUCTURE (from vector DB):
+
+Components Found:
+{json.dumps([{'name': c['name'], 'file': c['file'], 'type': c['type']} for c in enhanced_context.get('components', [])[:5]], indent=2)}
+
+Modals Found:
+{json.dumps([{'name': m['name'], 'file': m['file']} for m in enhanced_context.get('modals', [])[:5]], indent=2)}
+
+Forms Found:
+{json.dumps([{'name': f['name'], 'file': f['file']} for f in enhanced_context.get('forms', [])[:5]], indent=2)}
+
+Buttons/Actions (sample):
+{json.dumps([{'text': b.get('text', 'N/A'), 'file': b['file']} for b in enhanced_context.get('buttons', [])[:10] if b.get('text')], indent=2)}
+
+JSX Elements (sample):
+{json.dumps([{'type': e['type'], 'text': e.get('text', '')[:30], 'file': e['file']} for e in enhanced_context.get('jsx_elements', [])[:10]], indent=2)}
+"""
+
+        # Build comprehensive prompt for script generation
+        prompt = f"""Generate complete, comprehensive {framework} test code for the {module_name} module.
+
+{context_info}
+
+USER FLOW (follow these steps exactly):
+{flow_data.get('flow_name', '')}
+
+DETAILED STEPS TO IMPLEMENT:
+{json.dumps(flow_data.get('steps', []), indent=2)}
+
+AVAILABLE FIELDS FROM CODEBASE ({len(fields)} total, top {len(field_info)} shown):
+{json.dumps(field_info, indent=2)}
+
+NAVIGATION INSIGHTS:
+{json.dumps(navigation_insights, indent=2)}
+
+FAILURE SCENARIOS TO HANDLE:
+{json.dumps(failure_scenarios, indent=2)}
+
+CRITICAL REQUIREMENTS:
+1. Follow the flow steps EXACTLY as described
+2. Use ONLY the field names and selectors from the "Available Fields" list above
+3. Do NOT hallucinate field names - only use fields from the list
+4. Implement ALL steps from the flow (login, navigation, modal interactions, etc.)
+5. Use proper Playwright selectors based on the selector_type:
+   - For 'name' type: input[name="fieldName"]
+   - For 'id' type: #fieldId
+   - For 'class' type: .className
+   - For 'data-testid' type: [data-testid="value"]
+   - For checkbox: input[type="checkbox"][name="fieldName"]
+6. Add XPath alternatives as comments when available (from xpath_alternatives field)
+7. Handle modals with proper waits: await page.waitForSelector('[role="dialog"]')
+8. Handle dropdowns with: await page.selectOption('selector', 'value')
+9. Add proper waits after navigation and modal interactions
+10. Verify table data after creation
+11. Compare created data with original input
+
+STRUCTURE:
+- Import Playwright test and expect
+- Setup beforeEach with page initialization
+- Main test implementing the complete flow step by step
+- Validation tests for error cases
+- Cleanup in afterEach
+
+Return ONLY the complete TypeScript test code (no markdown, no explanations).
+"""
+
+        try:
+            logger.info(f"🤖 Generating {framework} script with {len(fields)} fields and {len(flow_data.get('steps', []))} steps")
+            script = self.llm_client.query(prompt, system="You are an expert Playwright test engineer. Generate production-ready, comprehensive E2E tests that follow the exact flow steps provided. Use only the fields from the provided list. Do not hallucinate field names.")
+
+            # NEW: Remove markdown code fences if present
+            import re
+            script = re.sub(r'```typescript\s*\n', '', script)
+            script = re.sub(r'```\s*$', '', script)
+            script = re.sub(r'```\s*\n', '', script)
+            script = script.strip()
+
+            logger.info(f"✅ Generated script: {len(script)} characters")
+            return script
+        except Exception as e:
+            logger.error(f"Script generation failed: {e}")
+            return f"// Test script for {module_name}\n// Error: {str(e)}"
 
     def process_message(self, message: AgentMessage) -> Optional[AgentMessage]:
         """Process incoming messages"""
