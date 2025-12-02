@@ -1173,38 +1173,816 @@ class ComprehensiveVectorGraphSystem:
         if results.get("metadatas"):
             for metadata in results["metadatas"][0]:
                 field_id = metadata.get("field_id")
+                field_name = metadata.get("field_name")
 
-                # Get selectors for this field
+                # Get selectors for this field - USE SEMANTIC SEARCH, not exact field_id filter
                 selector_results = self.selectors_verified.query(
-                    query_texts=[f"selector for {metadata.get('field_name')}"],
+                    query_texts=[f"selector for {field_name} input field"],
                     n_results=10,
-                    where={"field_id": field_id}
+                    where=None  # REMOVED EXACT FILTER - use semantic search only!
                 )
 
                 selectors = []
                 if selector_results.get("metadatas"):
                     for sel_meta in selector_results["metadatas"][0]:
-                        if sel_meta.get("confidence", 0) >= min_confidence:
-                            selectors.append({
-                                "selector": sel_meta.get("selector"),
-                                "confidence": sel_meta.get("confidence"),
-                                "type": sel_meta.get("selector_type")
-                            })
+                        # Match selectors that mention this field name
+                        selector_str = sel_meta.get("selector", "")
+                        if field_name and (field_name.lower() in selector_str.lower() or
+                                          selector_str.replace('"', '').replace("'", "").split('[name="')[-1].split('"]')[0] == field_name):
+                            if sel_meta.get("confidence", 0) >= min_confidence:
+                                selectors.append({
+                                    "selector": sel_meta.get("selector"),
+                                    "confidence": sel_meta.get("confidence"),
+                                    "type": sel_meta.get("selector_type")
+                                })
 
-                if selectors:  # Only include fields with high-confidence selectors
-                    fields.append({
-                        "field_name": metadata.get("field_name"),
-                        "field_type": metadata.get("field_type"),
-                        "required": metadata.get("required"),
-                        "component_name": metadata.get("component_name"),
-                        "file_path": metadata.get("file_path"),
-                        "line_number": metadata.get("line_number"),
-                        "selectors": selectors,
-                        "primary_selector": selectors[0] if selectors else None
-                    })
+                # If no selectors found, generate from code chunks
+                if not selectors and field_name:
+                    code_generated_selectors = self._generate_selector_from_code(field_name, module_name, metadata.get("component_name"))
+                    if code_generated_selectors:
+                        selectors.extend(code_generated_selectors)
+                    else:
+                        # Fallback: Generate basic selector from field name
+                        selectors.append({
+                            "selector": f'input[name="{field_name}"]',
+                            "confidence": 0.5,  # Lower confidence for generated
+                            "type": "generated_from_name"
+                        })
+
+                fields.append({
+                    "field_name": field_name,
+                    "field_type": metadata.get("field_type"),
+                    "required": metadata.get("required"),
+                    "component_name": metadata.get("component_name"),
+                    "file_path": metadata.get("file_path"),
+                    "line_number": metadata.get("line_number"),
+                    "selectors": selectors,
+                    "primary_selector": selectors[0] if selectors else None
+                })
 
         logger.info(f"🔍 Found {len(fields)} fields for {module_name} with confidence >= {min_confidence}")
         return fields
+
+    def _generate_selector_from_code(self, field_name: str, module_name: str, component_name: Optional[str] = None) -> List[Dict]:
+        """
+        Generate selectors by analyzing code chunks from vector DB
+
+        When selectors aren't found directly, this method:
+        1. Queries components/functions collections for code containing the field
+        2. Analyzes code patterns to infer selector type
+        3. Generates multiple selector strategies
+        """
+        logger.info(f"🔧 Generating selector for '{field_name}' from code chunks...")
+
+        selectors = []
+
+        # Query components collection for code containing this field
+        component_query = f"{module_name} {component_name or ''} {field_name}"
+        component_results = self.components_collection.query(
+            query_texts=[component_query],
+            n_results=5
+        )
+
+        # Query functions collection
+        function_results = self.functions_collection.query(
+            query_texts=[f"{field_name} input field form"],
+            n_results=5
+        )
+
+        # Analyze code chunks for selector patterns
+        code_chunks = []
+        if component_results.get("documents"):
+            code_chunks.extend(component_results["documents"][0])
+        if function_results.get("documents"):
+            code_chunks.extend(function_results["documents"][0])
+
+        for code_chunk in code_chunks:
+            if not code_chunk:
+                continue
+
+            # Pattern 1: Look for name= attribute with this field name
+            name_pattern = rf'name\s*=\s*["\']({field_name})["\']'
+            if re.search(name_pattern, code_chunk, re.IGNORECASE):
+                # Check element type from code
+                element_type = self._infer_element_type_from_code(code_chunk, field_name)
+                selectors.append({
+                    "selector": f'{element_type}[name="{field_name}"]',
+                    "confidence": 0.75,
+                    "type": "code_analysis_name"
+                })
+                break  # Found a good match
+
+            # Pattern 2: Look for data-testid
+            testid_pattern = rf'data-testid\s*=\s*["\']([^"\']*{field_name}[^"\']*)["\']'
+            testid_match = re.search(testid_pattern, code_chunk, re.IGNORECASE)
+            if testid_match:
+                testid_value = testid_match.group(1)
+                selectors.append({
+                    "selector": f'[data-testid="{testid_value}"]',
+                    "confidence": 0.85,
+                    "type": "code_analysis_testid"
+                })
+                break
+
+            # Pattern 3: Look for id attribute
+            id_pattern = rf'id\s*=\s*["\']([^"\']*{field_name}[^"\']*)["\']'
+            id_match = re.search(id_pattern, code_chunk, re.IGNORECASE)
+            if id_match:
+                id_value = id_match.group(1)
+                selectors.append({
+                    "selector": f'#{id_value}',
+                    "confidence": 0.80,
+                    "type": "code_analysis_id"
+                })
+                break
+
+        # If still no selectors found, query JSX elements
+        if not selectors:
+            jsx_selectors = self._generate_selector_from_jsx(field_name, module_name)
+            if jsx_selectors:
+                selectors.extend(jsx_selectors)
+
+        if selectors:
+            logger.info(f"✅ Generated {len(selectors)} selector(s) from code analysis")
+
+        return selectors
+
+    def _infer_element_type_from_code(self, code_chunk: str, field_name: str) -> str:
+        """Infer HTML element type from code context"""
+        code_lower = code_chunk.lower()
+
+        # Check for explicit element types near the field name
+        field_context_start = code_lower.find(field_name.lower())
+        if field_context_start == -1:
+            return "input"  # Default
+
+        # Get 200 chars before the field name
+        context_start = max(0, field_context_start - 200)
+        context = code_chunk[context_start:field_context_start + 100].lower()
+
+        # Pattern matching for element types
+        if re.search(r'<select|selectfield', context):
+            return "select"
+        elif re.search(r'<textarea|textareafield', context):
+            return "textarea"
+        elif re.search(r'<button|type\s*=\s*["\']button', context):
+            return "button"
+        elif re.search(r'type\s*=\s*["\']checkbox', context):
+            return "input[type='checkbox']"
+        elif re.search(r'type\s*=\s*["\']radio', context):
+            return "input[type='radio']"
+        elif re.search(r'type\s*=\s*["\']email', context):
+            return "input[type='email']"
+        else:
+            return "input"
+
+    def _generate_selector_from_jsx(self, field_name: str, module_name: str) -> List[Dict]:
+        """Generate selectors from JSX elements collection"""
+        jsx_results = self.jsx_elements.query(
+            query_texts=[f"{module_name} {field_name}"],
+            n_results=10
+        )
+
+        selectors = []
+        if jsx_results.get("metadatas"):
+            for jsx_meta in jsx_results["metadatas"][0]:
+                tag = jsx_meta.get("tag", "")
+                attributes = jsx_meta.get("attributes", "")
+
+                # Try to parse attributes JSON
+                try:
+                    import json
+                    attrs = json.loads(attributes) if isinstance(attributes, str) else attributes
+
+                    # Check if this JSX element has our field name
+                    if attrs.get("name") == field_name:
+                        element_selector = f'{tag}[name="{field_name}"]' if tag else f'[name="{field_name}"]'
+                        selectors.append({
+                            "selector": element_selector,
+                            "confidence": 0.70,
+                            "type": "jsx_analysis"
+                        })
+                        break
+                    elif attrs.get("data-testid"):
+                        testid = attrs.get("data-testid")
+                        if field_name.lower() in testid.lower():
+                            selectors.append({
+                                "selector": f'[data-testid="{testid}"]',
+                                "confidence": 0.75,
+                                "type": "jsx_testid"
+                            })
+                            break
+                except:
+                    pass
+
+        return selectors
+
+    def query_navigation_elements(self, module_name: str, element_text: str) -> List[Dict]:
+        """
+        Query and generate selectors for navigation elements (buttons, links, dropdowns)
+
+        This is crucial for navigation-heavy flows where we need to find:
+        - Button text (Create, Submit, Cancel, etc.)
+        - Link text (Pulse, Portfolio, Dashboard, etc.)
+        - Dropdown options (tenant names, categories, etc.)
+
+        Args:
+            module_name: Module being tested
+            element_text: Text content of the element (e.g., "Pulse", "Create Payment Link")
+
+        Returns:
+            List of selector candidates with confidence scores
+        """
+        logger.info(f"🔍 Searching for navigation element: '{element_text}' in {module_name}")
+
+        selectors = []
+
+        # Strategy 1: Query components for button/link with this text
+        component_results = self.components_collection.query(
+            query_texts=[f"{module_name} button link {element_text}"],
+            n_results=10
+        )
+
+        # Strategy 2: Query JSX elements
+        jsx_results = self.jsx_elements.query(
+            query_texts=[f"{element_text} button link click"],
+            n_results=10
+        )
+
+        # Strategy 3: Query functions that might contain onClick handlers
+        function_results = self.functions_collection.query(
+            query_texts=[f"onClick {element_text} button"],
+            n_results=5
+        )
+
+        # Analyze code chunks to find the element
+        all_code_chunks = []
+        if component_results.get("documents"):
+            all_code_chunks.extend([(doc, "component") for doc in component_results["documents"][0]])
+        if function_results.get("documents"):
+            all_code_chunks.extend([(doc, "function") for doc in function_results["documents"][0]])
+
+        for code_chunk, source in all_code_chunks:
+            if not code_chunk:
+                continue
+
+            # Look for button/link with matching text
+            # Pattern: <button>Text</button> or <a>Text</a>
+            button_pattern = rf'<button[^>]*>[\s\S]*?{re.escape(element_text)}[\s\S]*?</button>'
+            link_pattern = rf'<a[^>]*>[\s\S]*?{re.escape(element_text)}[\s\S]*?</a>'
+
+            button_match = re.search(button_pattern, code_chunk, re.IGNORECASE)
+            link_match = re.search(link_pattern, code_chunk, re.IGNORECASE)
+
+            if button_match or link_match:
+                element_tag = "button" if button_match else "a"
+                match_text = button_match.group(0) if button_match else link_match.group(0)
+
+                # Extract attributes from the element
+                attrs = self._extract_attributes_from_element(match_text)
+
+                # Generate selectors based on found attributes
+                if attrs.get("data-testid"):
+                    selectors.append({
+                        "selector": f'[data-testid="{attrs["data-testid"]}"]',
+                        "confidence": 0.90,
+                        "type": "code_navigation_testid",
+                        "element_type": element_tag
+                    })
+                if attrs.get("id"):
+                    selectors.append({
+                        "selector": f'#{attrs["id"]}',
+                        "confidence": 0.85,
+                        "type": "code_navigation_id",
+                        "element_type": element_tag
+                    })
+                if attrs.get("className"):
+                    # Use class only if it seems specific (not generic like 'btn')
+                    class_name = attrs["className"].split()[0]  # First class
+                    if len(class_name) > 5 and class_name not in ["button", "btn", "link"]:
+                        selectors.append({
+                            "selector": f'{element_tag}.{class_name}',
+                            "confidence": 0.65,
+                            "type": "code_navigation_class",
+                            "element_type": element_tag
+                        })
+
+                # Always add text-based selector as fallback
+                selectors.append({
+                    "selector": f'{element_tag}:has-text("{element_text}")',
+                    "confidence": 0.70,
+                    "type": "code_navigation_text",
+                    "element_type": element_tag
+                })
+
+                # Also add Playwright's more flexible text selector
+                selectors.append({
+                    "selector": f'text={element_text}',
+                    "confidence": 0.65,
+                    "type": "playwright_text",
+                    "element_type": element_tag
+                })
+
+                break  # Found a match, no need to check more chunks
+
+        # If no exact match found, generate generic selectors
+        if not selectors:
+            logger.info(f"⚠️ No exact code match for '{element_text}', generating generic selectors")
+            selectors.extend([
+                {
+                    "selector": f'button:has-text("{element_text}")',
+                    "confidence": 0.50,
+                    "type": "generic_button_text",
+                    "element_type": "button"
+                },
+                {
+                    "selector": f'a:has-text("{element_text}")',
+                    "confidence": 0.50,
+                    "type": "generic_link_text",
+                    "element_type": "link"
+                },
+                {
+                    "selector": f'text={element_text}',
+                    "confidence": 0.45,
+                    "type": "generic_text",
+                    "element_type": "unknown"
+                }
+            ])
+
+        # Sort by confidence (highest first)
+        selectors.sort(key=lambda x: x["confidence"], reverse=True)
+
+        logger.info(f"✅ Found {len(selectors)} navigation selectors for '{element_text}'")
+        return selectors
+
+    def _extract_attributes_from_element(self, element_html: str) -> Dict[str, str]:
+        """Extract attributes from HTML element string"""
+        attrs = {}
+
+        # Extract data-testid
+        testid_match = re.search(r'data-testid\s*=\s*["\']([^"\']+)["\']', element_html)
+        if testid_match:
+            attrs["data-testid"] = testid_match.group(1)
+
+        # Extract id
+        id_match = re.search(r'id\s*=\s*["\']([^"\']+)["\']', element_html)
+        if id_match:
+            attrs["id"] = id_match.group(1)
+
+        # Extract className
+        class_match = re.search(r'className\s*=\s*["\']([^"\']+)["\']', element_html)
+        if class_match:
+            attrs["className"] = class_match.group(1)
+
+        return attrs
+
+    def generate_selectors_from_rescript_file(self, file_path: str, element_name: str = None) -> List[Dict]:
+        """
+        Generate selectors by analyzing ReScript file directly (not from vector DB)
+
+        This reads the actual .res file and extracts:
+        - All JSX elements with attributes
+        - Form field definitions (makeFieldInfo, makeInputFieldInfo)
+        - Button text and onClick handlers
+        - Navigation links
+        - Dropdown options
+
+        Args:
+            file_path: Path to .res file
+            element_name: Optional - specific element to find
+
+        Returns:
+            List of selectors with confidence scores
+        """
+        try:
+            with open(file_path, 'r', encoding='utf-8') as f:
+                content = f.read()
+        except:
+            return []
+
+        selectors = []
+
+        # Pattern 1: Extract all JSX elements with name attribute
+        # Matches: <Input name="fieldName" ...>, <Select name="dropdown" ...>
+        jsx_name_pattern = r'<(\w+)\s+[^>]*name\s*=\s*[{"]([^}"]+)[}"]([^>]*)>'
+        for match in re.finditer(jsx_name_pattern, content):
+            element_tag = match.group(1).lower()
+            field_name = match.group(2)
+            rest_attrs = match.group(3)
+
+            if element_name and element_name.lower() not in field_name.lower():
+                continue
+
+            # Extract additional attributes
+            testid = self._extract_attr(rest_attrs, 'data-testid')
+            id_attr = self._extract_attr(rest_attrs, 'id')
+            input_type = self._extract_attr(rest_attrs, 'type')
+
+            # Generate multiple selector strategies
+            if testid:
+                selectors.append({
+                    "selector": f'[data-testid="{testid}"]',
+                    "confidence": 0.95,
+                    "type": "rescript_testid",
+                    "field_name": field_name,
+                    "source_file": file_path
+                })
+
+            if id_attr:
+                selectors.append({
+                    "selector": f'#{id_attr}',
+                    "confidence": 0.90,
+                    "type": "rescript_id",
+                    "field_name": field_name,
+                    "source_file": file_path
+                })
+
+            # Type-specific selectors
+            if element_tag in ['input', 'select', 'textarea']:
+                if input_type:
+                    selectors.append({
+                        "selector": f'{element_tag}[type="{input_type}"][name="{field_name}"]',
+                        "confidence": 0.88,
+                        "type": "rescript_typed_name",
+                        "field_name": field_name,
+                        "source_file": file_path
+                    })
+
+                selectors.append({
+                    "selector": f'{element_tag}[name="{field_name}"]',
+                    "confidence": 0.85,
+                    "type": "rescript_name",
+                    "field_name": field_name,
+                    "source_file": file_path
+                })
+
+                # XPath alternatives
+                selectors.append({
+                    "selector": f'//{element_tag}[@name="{field_name}"]',
+                    "confidence": 0.82,
+                    "type": "rescript_xpath_name",
+                    "field_name": field_name,
+                    "source_file": file_path
+                })
+
+        # Pattern 2: Extract makeFieldInfo/makeInputFieldInfo patterns (ReScript specific)
+        # Matches: makeInputFieldInfo(~name="fieldName", ~label="Label", ...)
+        field_info_pattern = r'make(?:Input)?FieldInfo\s*\(\s*~name\s*=\s*"([^"]+)"[^)]*\)'
+        for match in re.finditer(field_info_pattern, content):
+            field_name = match.group(1)
+
+            if element_name and element_name.lower() not in field_name.lower():
+                continue
+
+            # Get context around this field
+            start_pos = max(0, match.start() - 300)
+            end_pos = min(len(content), match.end() + 300)
+            context = content[start_pos:end_pos]
+
+            # Infer type from context
+            element_type = self._infer_element_type_from_code(context, field_name)
+
+            selectors.extend([
+                {
+                    "selector": f'{element_type}[name="{field_name}"]',
+                    "confidence": 0.87,
+                    "type": "rescript_field_info",
+                    "field_name": field_name,
+                    "source_file": file_path
+                },
+                {
+                    "selector": f'//{element_type}[@name="{field_name}"]',
+                    "confidence": 0.84,
+                    "type": "rescript_field_info_xpath",
+                    "field_name": field_name,
+                    "source_file": file_path
+                }
+            ])
+
+        # Pattern 3: Extract button text and onClick handlers
+        # Matches: <Button onClick={...}>Text</Button> or <button>Text</button>
+        button_pattern = r'<(?:Button|button)[^>]*>([^<]+)</(?:Button|button)>'
+        for match in re.finditer(button_pattern, content):
+            button_text = match.group(1).strip()
+
+            if element_name and element_name.lower() not in button_text.lower():
+                continue
+
+            # Get full button tag
+            button_start = content.rfind('<', 0, match.start())
+            button_tag = content[button_start:match.end()]
+
+            testid = self._extract_attr(button_tag, 'data-testid')
+            id_attr = self._extract_attr(button_tag, 'id')
+
+            if testid:
+                selectors.append({
+                    "selector": f'[data-testid="{testid}"]',
+                    "confidence": 0.92,
+                    "type": "rescript_button_testid",
+                    "element_text": button_text,
+                    "source_file": file_path
+                })
+
+            if id_attr:
+                selectors.append({
+                    "selector": f'#{id_attr}',
+                    "confidence": 0.88,
+                    "type": "rescript_button_id",
+                    "element_text": button_text,
+                    "source_file": file_path
+                })
+
+            # Text-based selectors
+            selectors.extend([
+                {
+                    "selector": f'button:has-text("{button_text}")',
+                    "confidence": 0.78,
+                    "type": "rescript_button_text",
+                    "element_text": button_text,
+                    "source_file": file_path
+                },
+                {
+                    "selector": f'//button[contains(text(), "{button_text}")]',
+                    "confidence": 0.75,
+                    "type": "rescript_button_xpath_text",
+                    "element_text": button_text,
+                    "source_file": file_path
+                },
+                {
+                    "selector": f'text={button_text}',
+                    "confidence": 0.72,
+                    "type": "rescript_playwright_text",
+                    "element_text": button_text,
+                    "source_file": file_path
+                }
+            ])
+
+        # Pattern 4: Extract link text
+        # Matches: <Link>Text</Link> or <a>Text</a>
+        link_pattern = r'<(?:Link|a)[^>]*>([^<]+)</(?:Link|a)>'
+        for match in re.finditer(link_pattern, content):
+            link_text = match.group(1).strip()
+
+            if element_name and element_name.lower() not in link_text.lower():
+                continue
+
+            link_start = content.rfind('<', 0, match.start())
+            link_tag = content[link_start:match.end()]
+
+            testid = self._extract_attr(link_tag, 'data-testid')
+            href = self._extract_attr(link_tag, 'href')
+
+            if testid:
+                selectors.append({
+                    "selector": f'[data-testid="{testid}"]',
+                    "confidence": 0.91,
+                    "type": "rescript_link_testid",
+                    "element_text": link_text,
+                    "source_file": file_path
+                })
+
+            if href:
+                selectors.append({
+                    "selector": f'a[href="{href}"]',
+                    "confidence": 0.85,
+                    "type": "rescript_link_href",
+                    "element_text": link_text,
+                    "source_file": file_path
+                })
+
+            selectors.extend([
+                {
+                    "selector": f'a:has-text("{link_text}")',
+                    "confidence": 0.76,
+                    "type": "rescript_link_text",
+                    "element_text": link_text,
+                    "source_file": file_path
+                },
+                {
+                    "selector": f'//a[contains(text(), "{link_text}")]',
+                    "confidence": 0.73,
+                    "type": "rescript_link_xpath_text",
+                    "element_text": link_text,
+                    "source_file": file_path
+                }
+            ])
+
+        # Pattern 5: Extract option values from Select/Dropdown
+        # Matches: <option value="hdfc">HDFC Bank</option>
+        option_pattern = r'<option[^>]*value\s*=\s*"([^"]+)"[^>]*>([^<]+)</option>'
+        for match in re.finditer(option_pattern, content):
+            option_value = match.group(1)
+            option_text = match.group(2).strip()
+
+            if element_name and element_name.lower() not in option_text.lower() and element_name.lower() not in option_value.lower():
+                continue
+
+            selectors.extend([
+                {
+                    "selector": f'option[value="{option_value}"]',
+                    "confidence": 0.86,
+                    "type": "rescript_option_value",
+                    "element_text": option_text,
+                    "source_file": file_path
+                },
+                {
+                    "selector": f'//option[@value="{option_value}"]',
+                    "confidence": 0.83,
+                    "type": "rescript_option_xpath",
+                    "element_text": option_text,
+                    "source_file": file_path
+                },
+                {
+                    "selector": f'text={option_text}',
+                    "confidence": 0.70,
+                    "type": "rescript_option_text",
+                    "element_text": option_text,
+                    "source_file": file_path
+                }
+            ])
+
+        return selectors
+
+    def _extract_attr(self, tag_content: str, attr_name: str) -> Optional[str]:
+        """Extract attribute value from tag content"""
+        # Try quoted attribute
+        pattern = rf'{attr_name}\s*=\s*["{{]([^"}}]+)["}}'
+        match = re.search(pattern, tag_content)
+        if match:
+            return match.group(1)
+        return None
+
+    def smart_selector_search(self, module_name: str, element_identifier: str, search_type: str = "auto") -> List[Dict]:
+        """
+        Smart multi-strategy selector search
+
+        Combines:
+        1. Direct vector DB lookup
+        2. Code chunk analysis
+        3. Direct ReScript file analysis
+        4. XPath generation
+
+        Args:
+            module_name: Module name (e.g., "PaymentLinks", "MerchantObservability")
+            element_identifier: Field name, button text, or element to find
+            search_type: "field", "button", "link", "auto" (default)
+
+        Returns:
+            Comprehensive list of selectors sorted by confidence
+        """
+        logger.info(f"🔍 Smart search: '{element_identifier}' in {module_name} (type: {search_type})")
+
+        all_selectors = []
+
+        # Strategy 1: Direct DB lookup (highest confidence)
+        if search_type in ["field", "auto"]:
+            db_selectors = self._search_db_selectors(element_identifier)
+            all_selectors.extend(db_selectors)
+
+        # Strategy 2: Code chunk analysis (good confidence)
+        if search_type in ["field", "auto"]:
+            code_selectors = self._generate_selector_from_code(element_identifier, module_name, None)
+            all_selectors.extend(code_selectors)
+
+        # Strategy 3: Navigation elements (for buttons/links)
+        if search_type in ["button", "link", "auto"]:
+            nav_selectors = self.query_navigation_elements(module_name, element_identifier)
+            all_selectors.extend(nav_selectors)
+
+        # Strategy 4: Direct ReScript file analysis (best for missing elements)
+        rescript_files = self._find_rescript_files_for_module(module_name)
+        for file_path in rescript_files[:5]:  # Analyze top 5 most relevant files
+            file_selectors = self.generate_selectors_from_rescript_file(file_path, element_identifier)
+            all_selectors.extend(file_selectors)
+
+        # Strategy 5: Generate comprehensive XPath alternatives
+        xpath_selectors = self._generate_comprehensive_xpaths(element_identifier, search_type)
+        all_selectors.extend(xpath_selectors)
+
+        # Deduplicate and sort by confidence
+        unique_selectors = self._deduplicate_selectors(all_selectors)
+        unique_selectors.sort(key=lambda x: x["confidence"], reverse=True)
+
+        logger.info(f"✅ Smart search found {len(unique_selectors)} unique selectors")
+        return unique_selectors
+
+    def _search_db_selectors(self, element_identifier: str) -> List[Dict]:
+        """Search direct DB selectors"""
+        results = self.selectors_verified.query(
+            query_texts=[f"{element_identifier} selector"],
+            n_results=10
+        )
+
+        selectors = []
+        if results.get("metadatas"):
+            for meta in results["metadatas"][0]:
+                selector_str = meta.get("selector", "")
+                if element_identifier.lower() in selector_str.lower():
+                    selectors.append({
+                        "selector": selector_str,
+                        "confidence": meta.get("confidence", 0.95),
+                        "type": "db_verified",
+                        "field_name": element_identifier
+                    })
+
+        return selectors
+
+    def _find_rescript_files_for_module(self, module_name: str) -> List[str]:
+        """Find ReScript files related to module using semantic search"""
+        # Query components collection to find relevant files
+        results = self.components_collection.query(
+            query_texts=[f"{module_name} component form"],
+            n_results=10
+        )
+
+        files = []
+        if results.get("metadatas"):
+            for meta in results["metadatas"][0]:
+                file_path = meta.get("file_path")
+                if file_path and file_path.endswith('.res'):
+                    files.append(file_path)
+
+        return list(set(files))  # Deduplicate
+
+    def _generate_comprehensive_xpaths(self, element_identifier: str, search_type: str) -> List[Dict]:
+        """Generate comprehensive XPath alternatives"""
+        xpaths = []
+
+        if search_type in ["field", "auto"]:
+            xpaths.extend([
+                {
+                    "selector": f'//input[@name="{element_identifier}"]',
+                    "confidence": 0.68,
+                    "type": "xpath_input_name"
+                },
+                {
+                    "selector": f'//select[@name="{element_identifier}"]',
+                    "confidence": 0.68,
+                    "type": "xpath_select_name"
+                },
+                {
+                    "selector": f'//textarea[@name="{element_identifier}"]',
+                    "confidence": 0.68,
+                    "type": "xpath_textarea_name"
+                },
+                {
+                    "selector": f'//*[@name="{element_identifier}"]',
+                    "confidence": 0.65,
+                    "type": "xpath_any_name"
+                },
+                {
+                    "selector": f'//*[@data-testid="{element_identifier}"]',
+                    "confidence": 0.70,
+                    "type": "xpath_testid"
+                },
+                {
+                    "selector": f'//*[@id="{element_identifier}"]',
+                    "confidence": 0.72,
+                    "type": "xpath_id"
+                }
+            ])
+
+        if search_type in ["button", "link", "auto"]:
+            xpaths.extend([
+                {
+                    "selector": f'//button[contains(text(), "{element_identifier}")]',
+                    "confidence": 0.66,
+                    "type": "xpath_button_text"
+                },
+                {
+                    "selector": f'//a[contains(text(), "{element_identifier}")]',
+                    "confidence": 0.66,
+                    "type": "xpath_link_text"
+                },
+                {
+                    "selector": f'//*[contains(text(), "{element_identifier}")]',
+                    "confidence": 0.60,
+                    "type": "xpath_any_text"
+                },
+                {
+                    "selector": f'//button[@aria-label="{element_identifier}"]',
+                    "confidence": 0.70,
+                    "type": "xpath_button_aria"
+                },
+                {
+                    "selector": f'//*[@aria-label="{element_identifier}"]',
+                    "confidence": 0.68,
+                    "type": "xpath_any_aria"
+                }
+            ])
+
+        return xpaths
+
+    def _deduplicate_selectors(self, selectors: List[Dict]) -> List[Dict]:
+        """Remove duplicate selectors, keeping highest confidence"""
+        seen = {}
+        for sel in selectors:
+            selector_str = sel["selector"]
+            if selector_str not in seen or sel["confidence"] > seen[selector_str]["confidence"]:
+                seen[selector_str] = sel
+
+        return list(seen.values())
 
     def get_system_stats(self) -> Dict[str, Any]:
         """Get comprehensive system statistics"""

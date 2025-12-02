@@ -30,8 +30,12 @@ class SelectorGeneratorAgent(LayeredAgent):
     - Create selector validation rules
     """
 
-    def __init__(self, config: Optional[Dict[str, Any]] = None):
+    def __init__(self, config: Optional[Dict[str, Any]] = None, vector_store=None, graph_store=None, hybrid_system=None, **kwargs):
         """Initialize Selector Generator Agent"""
+
+        self.vector_store = vector_store
+        self.graph_store = graph_store
+        self.hybrid_system = hybrid_system  # Store hybrid DB reference
 
         agent_config = AgentConfig(
             layer=AgentLayer.TEST_GENERATION,
@@ -112,6 +116,73 @@ class SelectorGeneratorAgent(LayeredAgent):
         }
 
         logger.info("🎯 Selector Generator Agent initialized")
+
+    def get_capabilities(self) -> List[AgentCapability]:
+        """Return list of agent capabilities"""
+        return self._capabilities if hasattr(self, '_capabilities') else self.capabilities
+
+    def enhance_selectors(self, fields: list, navigation_context: Dict[str, Any], module_name: str = None) -> list:
+        """Public method to enhance selectors WITH HYBRID DB QUERY + DIRECT RESCRIPT SEARCH"""
+
+        # Query Hybrid DB for verified selectors
+        if self.hybrid_system and module_name:
+            try:
+                logger.info(f"🔍 Selector Generator querying verified selectors from DB for {module_name}...")
+                # Query selectors_verified_scored collection
+                from agents.test_generation.enhanced_context_builder import EnhancedContextBuilder
+                context_builder = EnhancedContextBuilder(chroma_client=self.hybrid_system.vector_system.client)
+                context = context_builder.build_test_context(module_name, "")
+
+                # Merge DB fields with provided fields, prioritize DB fields
+                db_fields = context.get('fields', [])
+                if len(db_fields) > 0:
+                    logger.info(f"✅ Found {len(db_fields)} verified selectors from DB, merging with flow fields")
+                    # Create a map of field names to DB fields
+                    db_field_map = {f['name']: f for f in db_fields}
+
+                    # Track fields not found in DB for direct search
+                    fields_not_in_db = []
+
+                    # Enrich provided fields with DB data
+                    for field in fields:
+                        field_name = field.get('field_name')
+                        if field_name in db_field_map:
+                            # Merge DB selector info
+                            db_field = db_field_map[field_name]
+                            field['db_verified'] = True
+                            if not field.get('primary_selector'):
+                                field['primary_selector'] = {
+                                    'selector': db_field.get('selector'),
+                                    'type': db_field.get('type'),
+                                    'confidence': 0.9
+                                }
+                        else:
+                            # Field not in DB - add to search list
+                            fields_not_in_db.append(field)
+
+                    # NEW: Direct ReScript search for fields not in DB
+                    if fields_not_in_db and hasattr(self.hybrid_system, 'comprehensive_system'):
+                        logger.info(f"🔍 {len(fields_not_in_db)} fields not in DB, searching ReScript files...")
+                        for field in fields_not_in_db:
+                            field_name = field.get('field_name')
+                            try:
+                                smart_selectors = self.hybrid_system.comprehensive_system.smart_selector_search(
+                                    module_name=module_name,
+                                    element_identifier=field_name,
+                                    search_type="auto"
+                                )
+
+                                if smart_selectors:
+                                    field['selectors'] = smart_selectors[:5]
+                                    field['primary_selector'] = smart_selectors[0]
+                                    field['xpath_selectors'] = [s for s in smart_selectors if 'xpath' in s.get('type', '')]
+                                    field['code_search_generated'] = True
+                                    logger.info(f"✅ Generated {len(smart_selectors)} selectors for '{field_name}' from code search")
+                            except Exception as e:
+                                logger.warning(f"⚠️ Could not search ReScript files for '{field_name}': {e}")
+            except Exception as e:
+                logger.warning(f"⚠️ Could not query hybrid DB for selectors: {e}")
+        return fields
 
     def process_message(self, message: AgentMessage) -> Optional[AgentMessage]:
         """Process incoming messages"""

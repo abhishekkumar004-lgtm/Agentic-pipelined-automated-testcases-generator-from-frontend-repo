@@ -30,8 +30,12 @@ class FlowGeneratorAgent(LayeredAgent):
     - Create conditional test paths
     """
 
-    def __init__(self, config: Optional[Dict[str, Any]] = None):
+    def __init__(self, config: Optional[Dict[str, Any]] = None, llm_client=None, navigation_agent=None, hybrid_system=None, **kwargs):
         """Initialize Flow Generator Agent"""
+
+        self.llm_client = llm_client
+        self.navigation_agent = navigation_agent
+        self.hybrid_system = hybrid_system  # Store hybrid DB reference
 
         agent_config = AgentConfig(
             layer=AgentLayer.TEST_GENERATION,
@@ -93,6 +97,239 @@ class FlowGeneratorAgent(LayeredAgent):
         }
 
         logger.info("🔄 Flow Generator Agent initialized")
+
+    def get_capabilities(self) -> List[AgentCapability]:
+        """Return list of agent capabilities"""
+        return self._capabilities if hasattr(self, '_capabilities') else self.capabilities
+
+    def generate_flow(self, module_name: str, user_flow: str, test_plan: Dict[str, Any]) -> Dict[str, Any]:
+        """Public method to generate flow from user requirements"""
+        # Use LLM to parse the flow if available
+        if hasattr(self, 'llm_client') and self.llm_client:
+            return self._generate_flow_with_llm(module_name, user_flow, test_plan)
+
+        # Fallback: basic flow parsing
+        import re
+        steps = []
+        step_keywords = ['login', 'navigate', 'click', 'create', 'verify', 'fill', 'submit', 'check']
+
+        # Simple keyword-based step extraction
+        sentences = re.split(r'[,;.]', user_flow.lower())
+        for i, sentence in enumerate(sentences, 1):
+            sentence = sentence.strip()
+            if not sentence:
+                continue
+            action = 'unknown'
+            for keyword in step_keywords:
+                if keyword in sentence:
+                    action = keyword
+                    break
+            if action != 'unknown':
+                steps.append({
+                    "step_number": i,
+                    "action": action,
+                    "description": sentence.capitalize(),
+                    "target": "element",
+                    "validation": f"Verify {action} completed successfully"
+                })
+
+        return {
+            "flow_name": f"{module_name} - {user_flow[:30]}...",
+            "steps": steps,
+            "fields_to_extract": [],
+            "validations": [f"Verify step {s['step_number']} completed" for s in steps]
+        }
+
+    def _search_navigation_selectors(self, element_text: str, module_name: str) -> List[Dict]:
+        """Search for real selectors for navigation elements using direct ReScript search"""
+        if not self.hybrid_system or not hasattr(self.hybrid_system, 'comprehensive_system'):
+            return []
+
+        try:
+            selectors = self.hybrid_system.comprehensive_system.smart_selector_search(
+                module_name=module_name,
+                element_identifier=element_text,
+                search_type="button"  # or "link" or "auto"
+            )
+            return selectors[:5] if selectors else []
+        except Exception as e:
+            logger.warning(f"⚠️ Could not search navigation selectors for '{element_text}': {e}")
+            return []
+
+    def _generate_flow_with_llm(self, module_name: str, user_flow: str, test_plan: Dict[str, Any]) -> Dict[str, Any]:
+        """Generate flow using LLM WITH HYBRID DB QUERY + DIRECT RESCRIPT SEARCH"""
+
+        # Query Hybrid DB for JSX elements and buttons
+        jsx_elements_found = 0
+        buttons_found = 0
+        nav_elements_found = 0
+        db_context = ""
+
+        if self.hybrid_system:
+            try:
+                logger.info(f"🔍 Flow Generator querying hybrid DB for {module_name} UI elements...")
+                from agents.test_generation.enhanced_context_builder import EnhancedContextBuilder
+                context_builder = EnhancedContextBuilder(chroma_client=self.hybrid_system.vector_system.client)
+                context = context_builder.build_test_context(module_name, user_flow)
+                jsx_elements_found = len(context.get('jsx_elements', []))
+                buttons_found = len(context.get('buttons', []))
+
+                # Build context string with real button text from DB
+                if buttons_found > 0:
+                    button_texts = [b.get('text', '') for b in context.get('buttons', []) if b.get('text')]
+                    db_context = f"\n\nREAL BUTTONS FROM CODEBASE:\n{', '.join(button_texts[:10])}\n"
+
+                # NEW: Try direct ReScript search for navigation elements mentioned in user flow
+                nav_keywords = ['pulse', 'portfolio', 'breadcrumb', 'menu', 'navigate', 'link']
+                for keyword in nav_keywords:
+                    if keyword.lower() in user_flow.lower():
+                        nav_selectors = self._search_navigation_selectors(keyword, module_name)
+                        if nav_selectors:
+                            nav_elements_found += len(nav_selectors)
+
+                logger.info(f"✅ Found {jsx_elements_found} JSX elements, {buttons_found} buttons, {nav_elements_found} nav elements from DB")
+            except Exception as e:
+                logger.warning(f"⚠️ Could not query hybrid DB: {e}")
+
+        prompt = f"""Analyze this detailed user flow for the {module_name} module and break it into precise test steps.{db_context}
+
+User Flow Description:
+{user_flow}
+
+Your task:
+1. Break down the user flow into sequential test steps
+2. Identify all UI interactions (clicks, fills, selects, etc.)
+3. Identify all verification points
+4. Extract field names mentioned in the flow
+5. Note modal interactions, page transitions, dropdowns
+
+Return ONLY valid JSON (no markdown, no code blocks) in this exact format:
+{{
+    "flow_name": "{module_name} Complete Flow",
+    "steps": [
+        {{
+            "step_number": 1,
+            "action": "login|navigate|click|fill|select|verify|wait",
+            "description": "detailed description of what to do",
+            "target": "specific element or field name",
+            "validation": "what to verify after this step"
+        }}
+    ],
+    "fields_to_extract": ["list", "of", "field", "names"],
+    "validations": ["list of key validation points"]
+}}
+
+IMPORTANT:
+- Include login step if mentioned
+- Include navigation between pages/modules
+- Include modal open/close steps
+- Include dropdown selections
+- Include all form fields
+- Include table verification
+- Include data comparison steps
+
+Return ONLY the JSON, no other text."""
+
+        try:
+            response = self.llm_client.query(prompt, system="You are a test automation expert. Return only valid JSON without markdown code blocks.")
+            import re
+            import json
+
+            # Try to extract JSON from response
+            # Remove markdown code blocks if present
+            cleaned = re.sub(r'```json\s*', '', response)
+            cleaned = re.sub(r'```\s*', '', cleaned)
+            cleaned = cleaned.strip()
+
+            # Find JSON object
+            json_match = re.search(r'\{.*\}', cleaned, re.DOTALL)
+            if json_match:
+                flow_data = json.loads(json_match.group())
+                logger.info(f"✅ LLM generated flow with {len(flow_data.get('steps', []))} steps")
+                # Add DB query stats to flow_data
+                flow_data['jsx_elements_found'] = jsx_elements_found
+                flow_data['buttons_found'] = buttons_found
+                return flow_data
+            else:
+                logger.warning("Could not find JSON in LLM response, using fallback parser")
+                return self._fallback_flow_parser(module_name, user_flow)
+
+        except json.JSONDecodeError as e:
+            logger.warning(f"LLM returned invalid JSON: {e}. Using fallback parser.")
+            return self._fallback_flow_parser(module_name, user_flow)
+        except Exception as e:
+            logger.warning(f"LLM flow generation failed: {e}. Using fallback parser.")
+            return self._fallback_flow_parser(module_name, user_flow)
+
+    def _fallback_flow_parser(self, module_name: str, user_flow: str) -> Dict[str, Any]:
+        """Fallback keyword-based flow parser when LLM fails"""
+        import re
+        steps = []
+        step_keywords = {
+            'login': 'login',
+            'navigate': 'navigate',
+            'switch': 'navigate',
+            'click': 'click',
+            'create': 'click',
+            'verify': 'verify',
+            'fill': 'fill',
+            'add': 'fill',
+            'submit': 'click',
+            'check': 'verify',
+            'select': 'select',
+            'dropdown': 'select',
+            'modal': 'wait',
+            'appears': 'verify',
+            'refresh': 'wait',
+            'table': 'verify'
+        }
+
+        # Split on common delimiters
+        sentences = re.split(r'(?:,\s*then\s+|,\s+|;\s+|\.\s+)', user_flow.lower())
+
+        step_num = 1
+        for sentence in sentences:
+            sentence = sentence.strip()
+            if len(sentence) < 5:  # Skip very short fragments
+                continue
+
+            # Find action keyword
+            action = 'click'
+            for keyword, action_type in step_keywords.items():
+                if keyword in sentence:
+                    action = action_type
+                    break
+
+            # Extract target from sentence
+            target = "element"
+            if 'button' in sentence:
+                target = 'button'
+            elif 'modal' in sentence:
+                target = 'modal'
+            elif 'table' in sentence:
+                target = 'table'
+            elif 'dropdown' in sentence:
+                target = 'dropdown'
+            elif 'field' in sentence or 'input' in sentence:
+                target = 'input field'
+
+            steps.append({
+                "step_number": step_num,
+                "action": action,
+                "description": sentence.capitalize(),
+                "target": target,
+                "validation": f"Verify {action} on {target} completed successfully"
+            })
+            step_num += 1
+
+        logger.info(f"✅ Fallback parser generated {len(steps)} steps")
+
+        return {
+            "flow_name": f"{module_name} - User Flow",
+            "steps": steps,
+            "fields_to_extract": [],
+            "validations": [f"Step {s['step_number']}: {s['validation']}" for s in steps]
+        }
 
     def process_message(self, message: AgentMessage) -> Optional[AgentMessage]:
         """Process incoming messages"""

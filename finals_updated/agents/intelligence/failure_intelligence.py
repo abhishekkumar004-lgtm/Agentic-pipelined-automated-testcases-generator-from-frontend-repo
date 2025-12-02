@@ -29,7 +29,7 @@ class FailureIntelligenceAgent(LayeredAgent):
     - Optimize test resilience
     """
 
-    def __init__(self, config: Optional[Dict[str, Any]] = None):
+    def __init__(self, config: Optional[Dict[str, Any]] = None, **kwargs):
         """Initialize Failure Intelligence Agent"""
 
         agent_config = AgentConfig(
@@ -81,6 +81,14 @@ class FailureIntelligenceAgent(LayeredAgent):
         }
 
         logger.info("🔍 Failure Intelligence Agent initialized")
+
+    def get_capabilities(self) -> List[AgentCapability]:
+        """Return list of agent capabilities"""
+        return self._capabilities if hasattr(self, '_capabilities') else self.capabilities
+
+    def suggest_failure_scenarios(self, flow_data: Dict[str, Any], fields: list) -> list:
+        """Public method to suggest failure scenarios"""
+        return []
 
     def process_message(self, message: AgentMessage) -> Optional[AgentMessage]:
         """Process incoming messages"""

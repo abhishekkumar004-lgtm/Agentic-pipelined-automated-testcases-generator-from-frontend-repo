@@ -1,0 +1,53 @@
+{
+  "ingestion_stats": {
+    "files_processed": 14206,
+    "components_extracted": 20906,
+    "functions_extracted": 29146,
+    "fields_extracted": 6339,
+    "selectors_generated": 14853,
+    "relationships_mapped": 0,
+    "errors": [],
+    "duration_seconds": 24148.656266,
+    "files_per_second": 0.5882728978175601
+  },
+  "system_stats": {
+    "total_files": 14206,
+    "total_components": 20906,
+    "total_functions": 29146,
+    "total_lines": 0,
+    "total_fields": 6339,
+    "total_selectors": 14853,
+    "total_relationships": 264133,
+    "storage_size_mb": 0,
+    "collections": {
+      "files": 13949,
+      "components": 20591,
+      "functions": 26698,
+      "fields": 6339,
+      "selectors": 6440,
+      "jsx_elements": 179952
+    },
+    "graph": {
+      "total_nodes": 266194,
+      "total_edges": 264133,
+      "node_types": {
+        "File": 14206,
+        "Component": 20906,
+        "JSXElement": 180662,
+        "Function": 29146,
+        "FormField": 6339,
+        "Selector": 14853,
+        "Import": 12223,
+        "FormSection": 4
+      }
+    }
+  },
+  "configuration": {
+    "repo_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard",
+    "target_modules": null,
+    "vector_db_path": "./comprehensive_vector_db",
+    "min_confidence": 0.7
+  },
+  "timestamp": "2025-12-01T18:48:20.703079",
+  "duration_seconds": 24148.657035
+}

@@ -32,8 +32,11 @@ class TestPlannerAgent(LayeredAgent):
     - Prioritize testing based on complexity and risk
     """
 
-    def __init__(self, config: Optional[Dict[str, Any]] = None):
+    def __init__(self, config: Optional[Dict[str, Any]] = None, llm_client=None, hybrid_system=None, **kwargs):
         """Initialize Test Planner Agent"""
+
+        self.llm_client = llm_client
+        self.hybrid_system = hybrid_system  # Store hybrid DB reference
 
         agent_config = AgentConfig(
             layer=AgentLayer.TEST_GENERATION,
@@ -148,6 +151,40 @@ class TestPlannerAgent(LayeredAgent):
         }
 
         logger.info("📋 Test Planner Agent initialized")
+
+    def get_capabilities(self) -> List[AgentCapability]:
+        """Return list of agent capabilities"""
+        return self._capabilities if hasattr(self, '_capabilities') else self.capabilities
+
+    def create_test_plan(self, module_name: str, requirements: str) -> Dict[str, Any]:
+        """Public method to create test plan from user requirements"""
+
+        # Query Hybrid DB for module context
+        components_found = 0
+        fields_found = 0
+
+        if self.hybrid_system:
+            try:
+                logger.info(f"🔍 Test Planner querying hybrid DB for {module_name}...")
+                # Query components
+                from agents.test_generation.enhanced_context_builder import EnhancedContextBuilder
+                context_builder = EnhancedContextBuilder(chroma_client=self.hybrid_system.vector_system.client)
+                context = context_builder.build_test_context(module_name, requirements)
+                components_found = len(context.get('components', []))
+                fields_found = len(context.get('fields', []))
+                logger.info(f"✅ Found {components_found} components, {fields_found} fields from DB")
+            except Exception as e:
+                logger.warning(f"⚠️ Could not query hybrid DB: {e}")
+
+        return {
+            "module_name": module_name,
+            "requirements": requirements,
+            "estimated_steps": 5,
+            "complexity": "medium",
+            "test_scenarios": [],
+            "components_found": components_found,
+            "fields_found": fields_found
+        }
 
     def process_message(self, message: AgentMessage) -> Optional[AgentMessage]:
         """Process incoming messages"""
