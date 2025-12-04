@@ -1239,13 +1239,40 @@ def query_selector_from_db(
 def generate_xpath_from_repo(
     element: str,
     frontend_repo_path: str,
-    module_name: str  # noqa: ARG001 - available for module-scoped search
+    module_name: str
 ) -> Optional[str]:
-    """Generate XPath by searching repo"""
-    # Note: module_name available for narrowing search to specific module directory
+    """Generate XPath by searching repo - optimized with module-specific search"""
 
     if not os.path.exists(frontend_repo_path):
         return None
+
+    # Build module-specific search paths for faster search
+    search_paths = []
+
+    if module_name:
+        # Try module-specific directories first (much faster)
+        module_variations = [
+            module_name.lower(),
+            module_name,
+            module_name.replace('_', '-'),
+            module_name.replace('-', '_')
+        ]
+
+        for mod_var in module_variations:
+            potential_paths = [
+                os.path.join(frontend_repo_path, 'src', mod_var),
+                os.path.join(frontend_repo_path, 'src', 'modules', mod_var),
+                os.path.join(frontend_repo_path, 'src', 'components', mod_var),
+                os.path.join(frontend_repo_path, mod_var),
+            ]
+            search_paths.extend([p for p in potential_paths if os.path.exists(p)])
+
+    # Fallback to full repo search if no module paths found
+    if not search_paths:
+        search_paths = [frontend_repo_path]
+        logger.debug(f"No module-specific paths found, searching entire repo (may be slow)")
+    else:
+        logger.debug(f"Searching {len(search_paths)} module-specific paths for '{element}'")
 
     search_patterns = [
         f'data-testid="{element}"',
@@ -1253,20 +1280,22 @@ def generate_xpath_from_repo(
         f'id="{element}"',
     ]
 
-    for pattern in search_patterns:
-        try:
-            result = subprocess.run(
-                ['grep', '-r', '-l', pattern, frontend_repo_path],
-                capture_output=True,
-                text=True,
-                timeout=5
-            )
+    for search_path in search_paths:
+        for pattern in search_patterns:
+            try:
+                result = subprocess.run(
+                    ['grep', '-r', '-l', pattern, search_path],
+                    capture_output=True,
+                    text=True,
+                    timeout=5
+                )
 
-            if result.returncode == 0 and result.stdout.strip():
-                return f'[data-testid="{element}"]'
+                if result.returncode == 0 and result.stdout.strip():
+                    logger.info(f"✅ Found '{element}' in {search_path}")
+                    return f'[data-testid="{element}"]'
 
-        except Exception as e:
-            logger.debug(f"Repo search failed: {e}")
+            except Exception as e:
+                logger.debug(f"Repo search failed for {search_path}: {e}")
 
     return None
 
