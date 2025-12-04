@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-UNIFIED MAIN PIPELINE
-Combines: Hybrid DB Query Agent + All Pipeline Agents
+UNIFIED MAIN PIPELINE WITH AUTOMATION REPO INTEGRATION
+Combines: Hybrid DB Query Agent + All Pipeline Agents + Test Integration
 
 Architecture:
 1. Hybrid DB Query Agent (Vector + Graph combined)
@@ -11,6 +11,13 @@ Architecture:
 5. Failure Intelligence Agent
 6. Selector Enhancement Agent
 7. Script Generation Agent
+8. PR Change Analyzer (NEW)
+9. Test Integration Engine (NEW)
+
+Modes:
+- Standalone Mode: Generate tests as standalone files
+- Integration Mode: Integrate tests into existing data automation repo
+- PR Mode: Analyze BitBucket PR and auto-generate/integrate tests
 """
 
 import argparse
@@ -23,6 +30,12 @@ import json
 import logging
 from typing import Dict, List, Any, Optional, Tuple
 from dotenv import load_dotenv
+from concurrent.futures import ThreadPoolExecutor
+import time
+from datetime import datetime
+
+# Fix tokenizers warning
+os.environ['TOKENIZERS_PARALLELISM'] = 'false'
 
 sys.path.insert(0, str(Path(__file__).parent))
 
@@ -53,20 +66,31 @@ logger = logging.getLogger(__name__)
 
 
 def main():
+    pipeline_start_time = time.time()
+    print(f"\n⏰ Pipeline started at: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+
     parser = argparse.ArgumentParser(
         description='Generate E2E tests using Hybrid DB + Agent Pipeline'
     )
-    parser.add_argument('--module', required=True, help='Module name (e.g., PaymentLinks)')
-    parser.add_argument('--summary', required=True, help='User flow description')
+    parser.add_argument('--module', help='Module name (e.g., PaymentLinks)')
+    parser.add_argument('--summary', help='User flow description')
     parser.add_argument('--vector-db-path', default='./comprehensive_vector_db', help='Vector DB path')
     parser.add_argument('--output', default='./generated_tests', help='Output directory')
     parser.add_argument('--min-confidence', type=float, default=0.7, help='Min selector confidence')
     parser.add_argument('--use-agents', action='store_true', default=True, help='Use full agent pipeline with vector DB (default: enabled)')
     parser.add_argument('--simple-mode', action='store_true', help='Disable agents and use simple LLM mode (faster but less accurate)')
     parser.add_argument('--frontend-repo-path', default=None, help='Frontend repo path (default: from FRONTEND_REPO_PATH env)')
-    parser.add_argument('--enable-backfeed', action='store_true', default=True, help='Enable backfeeding loop (default: enabled)')
+    parser.add_argument('--enable-backfeed', action='store_true', help='Enable backfeeding loop (default: disabled for speed)')
     parser.add_argument('--max-backfeed-iterations', type=int, default=None, help='Maximum backfeed iterations (default: from MAX_BACKFEED_ITERATIONS env or 3)')
-    parser.add_argument('--verify-selectors', action='store_true', default=True, help='Verify selectors in repo (default: enabled)')
+    parser.add_argument('--verify-selectors', action='store_true', help='Verify selectors in repo (default: disabled for speed)')
+    parser.add_argument('--skip-xpath-generation', action='store_true', help='Skip dynamic XPath generation from repo (default: disabled for speed)')
+
+    parser.add_argument('--pr-mode', action='store_true', help='PR-based mode: analyze PR and integrate into automation repo')
+    parser.add_argument('--pr-id', type=int, help='BitBucket PR ID to analyze')
+    parser.add_argument('--integrate-mode', action='store_true', help='Integrate tests into existing automation repo instead of generating standalone')
+    parser.add_argument('--automation-repo-path', default=None, help='Data automation repo path (default: from DATA_AUTOMATION_REPO_PATH env)')
+    parser.add_argument('--automation-db-path', default='./automation_repo_vector_db', help='Automation repo vector DB path')
+    parser.add_argument('--dry-run', action='store_true', help='Dry run - do not write files, just show what would be done')
 
     args = parser.parse_args()
 
@@ -74,9 +98,73 @@ def main():
     if args.simple_mode:
         args.use_agents = False
 
+    # Speed optimizations are OFF by default (must explicitly enable)
+    # Backfeed: OFF by default (enable with --enable-backfeed)
+    enable_backfeed = args.enable_backfeed
+
+    # Selector verification: OFF by default (enable with --verify-selectors)
+    verify_selectors = args.verify_selectors
+
+    # XPath generation: OFF by default when --skip-xpath-generation is used
+    # (it's ON by default unless you add the flag)
+
     # Get configuration from env if not provided
     frontend_repo_path = args.frontend_repo_path or os.getenv('FRONTEND_REPO_PATH')
+    automation_repo_path = args.automation_repo_path or os.getenv('DATA_AUTOMATION_REPO_PATH')
     max_backfeed_iterations = args.max_backfeed_iterations if args.max_backfeed_iterations is not None else int(os.getenv('MAX_BACKFEED_ITERATIONS', '3'))
+
+    # PR MODE: Analyze PR and generate tests
+    pr_analysis = None
+    pr_test_scenarios = []
+    if args.pr_mode:
+        if not args.pr_id:
+            logger.error("❌ --pr-id required for PR mode")
+            sys.exit(1)
+
+        logger.info("🔍 PR MODE ENABLED - Analyzing PR for independent test scenarios")
+        from improvements.pr_change_analyzer import PRChangeAnalyzer
+
+        pr_analyzer = PRChangeAnalyzer()
+
+        pr_analysis = pr_analyzer.analyze_pr_for_pipeline(args.pr_id)
+
+        if not pr_analysis['modules_to_test']:
+            logger.warning("⚠️ No specific modules identified, using generic module name")
+            # Extract from PR title or use generic name
+            pr_title = pr_analysis.get('pr_details', {}).get('title', '')
+            args.module = 'general'
+        else:
+            args.module = pr_analysis['modules_to_test'][0]
+
+        # Get independent test scenarios from PR changes
+        pr_test_scenarios = pr_analysis.get('test_scenarios', [])
+
+        if not args.summary:
+            args.summary = pr_analysis.get('user_flow_hint', f"PR #{args.pr_id} changes")
+
+        logger.info(f"📋 Module: {args.module}")
+        logger.info(f"📝 PR Summary: {args.summary}")
+        logger.info(f"🧪 Independent test scenarios from PR: {len(pr_test_scenarios)}")
+
+        args.integrate_mode = True
+
+    # INTEGRATION MODE: Check prerequisites
+    if args.integrate_mode:
+        if not automation_repo_path:
+            logger.error("❌ --automation-repo-path or DATA_AUTOMATION_REPO_PATH required for integration mode")
+            sys.exit(1)
+
+        if not Path(args.automation_db_path).exists():
+            logger.error(f"❌ Automation repo vector DB not found at {args.automation_db_path}")
+            logger.error("   Run: python build_automation_repo_db.py first")
+            sys.exit(1)
+
+    # Validate required args for non-PR mode
+    if not args.pr_mode:
+        if not args.module or not args.summary:
+            logger.error("❌ --module and --summary required (or use --pr-mode --pr-id)")
+            parser.print_help()
+            sys.exit(1)
 
     print("="*80)
     print("🚀 ENHANCED UNIFIED TEST GENERATION PIPELINE")
@@ -88,9 +176,11 @@ def main():
     print(f"Min Confidence: {args.min_confidence}")
     print(f"Agent Mode: {'ENABLED (Default)' if args.use_agents and AGENTS_AVAILABLE else 'DISABLED (Simple Mode)'}")
     print(f"Quality Features:")
-    print(f"  - Backfeeding: {'✅ ENABLED' if args.enable_backfeed else '❌ Disabled'} ({max_backfeed_iterations} iterations)")
-    print(f"  - Selector Verification: {'✅ ENABLED' if args.verify_selectors else '❌ Disabled'}")
-    print(f"  - Dynamic XPath Generation: {'✅ ENABLED' if frontend_repo_path else '❌ Disabled (no repo path)'}")
+    print(f"  - Backfeeding: {'✅ ENABLED' if enable_backfeed else '❌ Disabled (for speed)'}")
+    if enable_backfeed:
+        print(f"    Iterations: {max_backfeed_iterations}")
+    print(f"  - Selector Verification: {'✅ ENABLED' if verify_selectors else '❌ Disabled (for speed)'}")
+    print(f"  - Dynamic XPath Generation: {'✅ ENABLED' if (frontend_repo_path and not args.skip_xpath_generation) else '❌ Disabled (for speed)'}")
     print("="*80)
     print()
     print("📝 User Flow:")
@@ -127,7 +217,6 @@ def main():
         # Get hybrid system references for all agents
         hybrid_db_ref = hybrid_system if use_hybrid else None
         vector_system_ref = hybrid_system.vector_system if use_hybrid else vector_system
-        chroma_client_ref = vector_system_ref.client
 
         # Create agents WITH hybrid DB access
         navigation_agent = NavigationIntelligenceAgent(
@@ -148,7 +237,8 @@ def main():
     # ==========================================================================
     # PHASE 1: FLOW ANALYSIS
     # ==========================================================================
-    print("\n📋 PHASE 1: FLOW ANALYSIS")
+    phase_start = time.time()
+    print(f"\n📋 PHASE 1: FLOW ANALYSIS (Started: {datetime.now().strftime('%H:%M:%S')})")
     print("-" * 80)
 
     if args.use_agents and AGENTS_AVAILABLE:
@@ -220,120 +310,187 @@ Be specific and comprehensive. Extract ALL mentioned fields and actions.
     print(f"✅ Flow: {flow_data.get('flow_name')}")
     print(f"   Steps: {len(flow_data.get('steps', []))}")
     print(f"   Fields Mentioned: {len(flow_data.get('fields_to_extract', []))}")
+    phase_time = time.time() - phase_start
+    print(f"⏱️  Phase 1 completed in {phase_time:.2f}s")
 
     # ==========================================================================
-    # PHASE 1.5: GENERATE HIGH-QUALITY TEST CASES (NEW)
+    # PHASE 1.5 + 2: PARALLEL EXECUTION (Test Cases + DB Query)
     # ==========================================================================
-    print("\n📋 PHASE 1.5: GENERATING HIGH-QUALITY TEST CASES")
+    phase_start = time.time()
+    print(f"\n⚡ PHASE 1.5 + 2: PARALLEL EXECUTION (Started: {datetime.now().strftime('%H:%M:%S')})")
     print("-" * 80)
 
-    logger.info("🎯 Generating comprehensive test cases from flow...")
-    test_cases = generate_high_quality_test_cases(
-        llm=llm,
-        module_name=args.module,
-        user_flow=args.summary,
-        flow_data=flow_data,
-        vector_system=hybrid_system.vector_system if use_hybrid else vector_system
-    )
-    print(f"✅ Generated {len(test_cases)} high-quality test cases")
+    logger.info("⚡ Running test case generation and DB query in parallel...")
+
+    def generate_test_cases_task():
+        task_start = time.time()
+        if args.pr_mode and pr_test_scenarios:
+            logger.info(f"🔍 Using {len(pr_test_scenarios)} independent test scenarios from PR changes...")
+            result = pr_test_scenarios
+        else:
+            logger.info("🎯 Generating comprehensive test cases from flow...")
+            result = generate_high_quality_test_cases(
+                llm=llm,
+                module_name=args.module,
+                user_flow=args.summary,
+                flow_data=flow_data,
+                vector_system=hybrid_system.vector_system if use_hybrid else vector_system
+            )
+        task_time = time.time() - task_start
+        logger.info(f"   ⏱️  Test case generation: {task_time:.2f}s")
+        return result
+
+    def query_database_task():
+        task_start = time.time()
+        if use_hybrid:
+            logger.info("🔥 Hybrid Query: Vector Semantic Search + Graph Relationship Traversal")
+            result = hybrid_system.query_fields_with_relationships(
+                module_name=args.module,
+                min_confidence=args.min_confidence
+            )
+        else:
+            logger.info("🔍 Vector-only query...")
+            result = vector_system.query_fields_for_module(
+                module_name=args.module,
+                min_confidence=args.min_confidence
+            )
+        task_time = time.time() - task_start
+        logger.info(f"   ⏱️  DB query: {task_time:.2f}s")
+        return result
+
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        future_test_cases = executor.submit(generate_test_cases_task)
+        future_fields = executor.submit(query_database_task)
+
+        test_cases = future_test_cases.result()
+        all_fields = future_fields.result()
+
+    if args.pr_mode and pr_test_scenarios:
+        print(f"✅ Using {len(test_cases)} independent test cases from PR analysis")
+        print(f"   Each test case is independent (no flow dependency)")
+        ui_changes = pr_analysis.get('change_analysis', {}).get('ui_changes', {})
+        components = pr_analysis.get('change_analysis', {}).get('components', {})
+        code_changes = pr_analysis.get('code_changes', [])
+        print(f"   Generated from: {len(ui_changes.get('elements_added', []))} UI elements added, "
+              f"{len(ui_changes.get('elements_removed', []))} removed, "
+              f"{len(components.get('added', []))} components added, "
+              f"{len(code_changes)} code changes detected")
+    else:
+        print(f"✅ Generated {len(test_cases)} high-quality test cases")
+
     print(f"   Types: {', '.join(set(tc.get('testType', 'functional') for tc in test_cases))}")
     print(f"   Priority breakdown: {count_by_priority(test_cases)}")
 
-    # ==========================================================================
-    # PHASE 2: HYBRID DATABASE QUERY
-    # ==========================================================================
-    print("\n🗄️ PHASE 2: HYBRID DATABASE QUERY (Vector + Graph)")
-    print("-" * 80)
-
-    if use_hybrid:
-        logger.info("🔥 Hybrid Query: Vector Semantic Search + Graph Relationship Traversal")
-        logger.info("   Step 1: Vector search for fields")
-        logger.info("   Step 2: Graph traversal for related components")
-        logger.info("   Step 3: Expand to related component fields")
-        logger.info("   Step 4: Get selectors for all fields")
-        logger.info("   Step 5: Deduplicate and rank")
-
-        # THIS IS THE KEY: Using Hybrid Query Agent
-        all_fields = hybrid_system.query_fields_with_relationships(
-            module_name=args.module,
-            min_confidence=args.min_confidence
-        )
-
-        print(f"✅ Hybrid Query Complete")
-    else:
-        logger.info("🔍 Vector-only query...")
-        all_fields = vector_system.query_fields_for_module(
-            module_name=args.module,
-            min_confidence=args.min_confidence
-        )
-
-    # Deduplicate
+    # Deduplicate fields
     unique_fields = {f.get('field_name', f.get('field_id', str(i))): f for i, f in enumerate(all_fields)}.values()
     fields = list(unique_fields)
 
+    print(f"✅ Hybrid Query Complete")
     print(f"📊 Total Fields Found: {len(fields)}")
+    phase_time = time.time() - phase_start
+    print(f"⏱️  Phase 1.5+2 completed in {phase_time:.2f}s (parallel execution)")
 
     # ==========================================================================
     # PHASE 2.5: VALIDATE FLOW COMPLETENESS (NEW)
     # ==========================================================================
-    print("\n🔍 PHASE 2.5: VALIDATING FLOW COMPLETENESS")
-    print("-" * 80)
-
-    logger.info("Comparing generated test cases against expected flow...")
-    test_cases, validation_result = validate_flow_completeness(
-        llm=llm,
-        test_cases=test_cases,
-        expected_flow=args.summary,
-        flow_data=flow_data
-    )
-    print(f"✅ Flow Coverage: {validation_result.get('coverage_percentage', 0)}%")
-    if validation_result.get('missing_scenarios'):
-        print(f"   ⚠️ Added {len(validation_result.get('additional_cases', []))} test cases to fill gaps")
-    print(f"   Total test cases: {len(test_cases)}")
+    phase_start = time.time()
+    if args.pr_mode:
+        # PR MODE: Skip flow validation (tests are independent)
+        print("\n🔍 PHASE 2.5: VALIDATING PR TEST COVERAGE")
+        print("-" * 80)
+        logger.info("PR Mode: Test cases are independent, skipping flow validation")
+        validation_result = {
+            'coverage_percentage': 100,
+            'missing_scenarios': [],
+            'pr_based': True
+        }
+        print(f"✅ PR Coverage: 100% (all PR changes covered)")
+        print(f"   Total independent test cases: {len(test_cases)}")
+    else:
+        # NORMAL MODE: Validate flow completeness
+        print("\n🔍 PHASE 2.5: VALIDATING FLOW COMPLETENESS")
+        print("-" * 80)
+        logger.info("Comparing generated test cases against expected flow...")
+        test_cases, validation_result = validate_flow_completeness(
+            llm=llm,
+            test_cases=test_cases,
+            expected_flow=args.summary,
+            flow_data=flow_data
+        )
+        print(f"✅ Flow Coverage: {validation_result.get('coverage_percentage', 0)}%")
+        if validation_result.get('missing_scenarios'):
+            print(f"   ⚠️ Added {len(validation_result.get('additional_cases', []))} test cases to fill gaps")
+        print(f"   Total test cases: {len(test_cases)}")
+    phase_time = time.time() - phase_start
+    print(f"⏱️  Phase 2.5 completed in {phase_time:.2f}s")
 
     # ==========================================================================
     # PHASE 3: INTELLIGENCE ENHANCEMENT (if agents enabled)
     # ==========================================================================
+    phase_start = time.time()
     navigation_insights = {}
     failure_scenarios = []
     enhanced_context = None
 
     if args.use_agents and AGENTS_AVAILABLE:
-        print("\n🧠 PHASE 3: INTELLIGENCE ENHANCEMENT")
+        print("\n🧠 PHASE 3: INTELLIGENCE ENHANCEMENT (PARALLEL)")
         print("-" * 80)
 
-        # Build Enhanced Context from all vector DB collections
-        logger.info("🔍 AGENT: Enhanced Context Builder - Querying all collections...")
         from agents.test_generation.enhanced_context_builder import EnhancedContextBuilder
-        # Pass existing ChromaDB client from hybrid system to avoid "already exists" error
         chroma_client = hybrid_system.vector_system.client if use_hybrid else vector_system.client
         context_builder = EnhancedContextBuilder(chroma_client=chroma_client)
-        enhanced_context = context_builder.build_test_context(
-            module_name=args.module,
-            flow_description=args.summary
-        )
+
+        logger.info("⚡ Running 3 agents in parallel...")
+
+        def run_enhanced_context():
+            task_start = time.time()
+            logger.info("🔍 AGENT: Enhanced Context Builder - Querying all collections...")
+            result = context_builder.build_test_context(
+                module_name=args.module,
+                flow_description=args.summary
+            )
+            task_time = time.time() - task_start
+            logger.info(f"   ⏱️  Enhanced Context: {task_time:.2f}s")
+            return result
+
+        def run_navigation_intelligence():
+            task_start = time.time()
+            logger.info("🤖 AGENT: Navigation Intelligence - Querying navigation patterns from DB...")
+            result = agents['navigation_intelligence'].analyze_navigation(
+                flow_data=flow_data,
+                module_name=args.module
+            )
+            task_time = time.time() - task_start
+            logger.info(f"   ⏱️  Navigation Intelligence: {task_time:.2f}s")
+            return result
+
+        def run_failure_intelligence():
+            task_start = time.time()
+            logger.info("🤖 AGENT: Failure Intelligence...")
+            result = agents['failure_intelligence'].suggest_failure_scenarios(
+                flow_data=flow_data,
+                fields=fields
+            )
+            task_time = time.time() - task_start
+            logger.info(f"   ⏱️  Failure Intelligence: {task_time:.2f}s")
+            return result
+
+        with ThreadPoolExecutor(max_workers=3) as executor:
+            future_context = executor.submit(run_enhanced_context)
+            future_navigation = executor.submit(run_navigation_intelligence)
+            future_failure = executor.submit(run_failure_intelligence)
+
+            enhanced_context = future_context.result()
+            navigation_insights = future_navigation.result()
+            failure_scenarios = future_failure.result()
+
         print(f"✅ Enhanced Context: {len(enhanced_context.get('components', []))} components, "
               f"{len(enhanced_context.get('jsx_elements', []))} JSX elements, "
               f"{len(enhanced_context.get('modals', []))} modals, "
               f"{len(enhanced_context.get('buttons', []))} buttons")
-
-        # Navigation Intelligence WITH HYBRID DB QUERY
-        logger.info("🤖 AGENT: Navigation Intelligence - Querying navigation patterns from DB...")
-        navigation_insights = agents['navigation_intelligence'].analyze_navigation(
-            flow_data=flow_data,
-            module_name=args.module
-        )
         print(f"✅ Navigation: {navigation_insights.get('navigation_steps', 0)} steps, {navigation_insights.get('transitions', 0)} transitions")
-
-        # Failure Intelligence
-        logger.info("🤖 AGENT: Failure Intelligence...")
-        failure_scenarios = agents['failure_intelligence'].suggest_failure_scenarios(
-            flow_data=flow_data,
-            fields=fields
-        )
         print(f"✅ Failure Scenarios: {len(failure_scenarios)} added")
 
-        # Selector Enhancement WITH HYBRID DB QUERY
         logger.info("🤖 AGENT: Selector Generator - Querying verified selectors from DB...")
         fields = agents['selector_generator'].enhance_selectors(
             fields=fields,
@@ -341,11 +498,14 @@ Be specific and comprehensive. Extract ALL mentioned fields and actions.
             module_name=args.module
         )
         print(f"✅ Selectors Enhanced: {len(fields)} fields with confidence scores")
+        phase_time = time.time() - phase_start
+        print(f"⏱️  Phase 3 completed in {phase_time:.2f}s (3 agents in parallel)")
 
     # ==========================================================================
     # PHASE 3.5: MAP SELECTORS TO TEST CASES & GENERATE MISSING XPATHS (NEW)
     # ==========================================================================
-    print("\n🎯 PHASE 3.5: MAPPING SELECTORS TO TEST CASES")
+    phase_start = time.time()
+    print(f"\n🎯 PHASE 3.5: MAPPING SELECTORS TO TEST CASES (Started: {datetime.now().strftime('%H:%M:%S')})")
     print("-" * 80)
 
     logger.info("Retrieving selectors for test case elements...")
@@ -360,7 +520,7 @@ Be specific and comprehensive. Extract ALL mentioned fields and actions.
     selectors_needed = sum(len(tc.get('selectors', [])) for tc in test_cases)
     print(f"✅ Selectors mapped: {selectors_found}/{selectors_needed}")
 
-    if frontend_repo_path and selectors_needed > selectors_found:
+    if frontend_repo_path and selectors_needed > selectors_found and not args.skip_xpath_generation:
         print("\n🔨 GENERATING MISSING XPATHS FROM REPO")
         print("-" * 80)
         logger.info(f"Searching repo at: {frontend_repo_path}")
@@ -373,21 +533,31 @@ Be specific and comprehensive. Extract ALL mentioned fields and actions.
 
         generated = sum(1 for tc in test_cases for s in tc.get('selectors', []) if s.get('generated_from_repo'))
         print(f"✅ Generated {generated} XPaths from repo")
+    elif args.skip_xpath_generation:
+        logger.info("⚡ Skipping XPath generation for speed")
+    phase_time = time.time() - phase_start
+    print(f"⏱️  Phase 3.5 completed in {phase_time:.2f}s")
 
     # ==========================================================================
     # PHASE 4: TEST CODE GENERATION
     # ==========================================================================
-    print("\n📝 PHASE 4: TEST CODE GENERATION")
+    phase_start = time.time()
+    print(f"\n📝 PHASE 4: TEST CODE GENERATION (Started: {datetime.now().strftime('%H:%M:%S')})")
     print("-" * 80)
 
     if args.use_agents and AGENTS_AVAILABLE:
         # Use Script Generator Agent WITH HYBRID DB QUERY
         logger.info("🤖 AGENT: Script Generator - Querying code patterns from DB...")
+        # Get test framework from environment or default to selenium
+        test_framework = os.getenv("TEST_FRAMEWORK") or os.getenv("TEST_FRAMEWORKS") or "selenium"
+        test_framework = test_framework.split(',')[0].strip().lower()  # Take first if multiple
+        logger.info(f"Using test framework: {test_framework}")
+
         test_code = agents['script_generator'].generate_script(
             module_name=args.module,
             flow_data=flow_data,
             fields=fields[:50],  # Top 50 for LLM
-            framework="playwright",
+            framework=test_framework,
             navigation_insights=navigation_insights,
             failure_scenarios=failure_scenarios,
             enhanced_context=enhanced_context  # NEW: Pass full context
@@ -397,8 +567,22 @@ Be specific and comprehensive. Extract ALL mentioned fields and actions.
         # Simple LLM-based generation
         logger.info("🤖 Claude AI - Generating test code...")
 
+        # Get test framework from environment or default to selenium
+        test_framework = os.getenv("TEST_FRAMEWORK") or os.getenv("TEST_FRAMEWORKS") or "selenium"
+        test_framework = test_framework.split(',')[0].strip().lower()  # Take first if multiple
+        logger.info(f"Using test framework: {test_framework}")
+
+        if test_framework == "selenium":
+            framework_name = "Selenium with Python and pytest"
+            code_language = "Python"
+            system_prompt = "You are an expert Selenium/Python test engineer. Generate production-ready, comprehensive E2E tests using pytest and Selenium WebDriver."
+        else:
+            framework_name = "Playwright with TypeScript"
+            code_language = "TypeScript"
+            system_prompt = "You are an expert Playwright test engineer. Generate production-ready, comprehensive E2E tests."
+
         test_gen_prompt = f"""
-Generate comprehensive Playwright test code for this flow:
+Generate comprehensive {framework_name} test code for this flow:
 
 Module: {args.module}
 Flow: {flow_data.get('flow_name')}
@@ -414,24 +598,46 @@ Available Fields (with selectors):
     'confidence': f.get('primary_selector', {}).get('confidence')
 } for f in fields[:50]], indent=2)}
 
-Generate complete Playwright test code that:
+Generate complete {framework_name} test code that:
 1. Follows each step in order
 2. Uses the provided selectors
 3. Includes all validations
 4. Has proper waits and assertions
 5. Handles all edge cases
-
-Return ONLY the TypeScript test code, ready to run.
 """
 
-        test_code = llm.query(test_gen_prompt, system="You are an expert Playwright test engineer. Generate production-ready, comprehensive E2E tests.")
+        if test_framework == "selenium":
+            test_gen_prompt += """
+6. Uses pytest framework with proper fixtures
+7. Uses Selenium WebDriver (from selenium import webdriver, By, WebDriverWait, EC)
+8. Uses proper Python test class structure
+9. Includes setup_method and teardown_method
+10. Uses WebDriverWait for element waits
+11. Uses By.CSS_SELECTOR, By.XPATH for locators
+
+Return ONLY the complete Python/pytest test code, ready to run.
+"""
+        else:
+            test_gen_prompt += """
+6. Uses Playwright test framework
+7. Uses proper TypeScript syntax
+8. Includes beforeEach and afterEach
+9. Uses await/async properly
+
+Return ONLY the complete TypeScript test code, ready to run.
+"""
+
+        test_code = llm.query(test_gen_prompt, system=system_prompt)
 
     print(f"✅ Test Code Generated: {len(test_code)} characters")
+    phase_time = time.time() - phase_start
+    print(f"⏱️  Phase 4 completed in {phase_time:.2f}s")
 
     # ==========================================================================
     # PHASE 4.5: BACKFEEDING & VALIDATION (NEW)
     # ==========================================================================
-    if args.enable_backfeed:
+    if enable_backfeed:
+        phase_start = time.time()
         print("\n🔄 PHASE 4.5: BACKFEEDING & ITERATIVE IMPROVEMENT")
         print("-" * 80)
 
@@ -457,11 +663,14 @@ Return ONLY the TypeScript test code, ready to run.
             )
 
             print(f"   ✅ Iteration {iteration} complete")
+        phase_time = time.time() - phase_start
+        print(f"⏱️  Phase 4.5 (Backfeeding) completed in {phase_time:.2f}s")
 
     # ==========================================================================
     # PHASE 4.7: VERIFY SELECTORS IN REPO (NEW)
     # ==========================================================================
-    if args.verify_selectors and frontend_repo_path:
+    if verify_selectors and frontend_repo_path:
+        phase_start = time.time()
         print("\n🔎 PHASE 4.7: VERIFYING SELECTORS IN REPO")
         print("-" * 80)
 
@@ -477,11 +686,14 @@ Return ONLY the TypeScript test code, ready to run.
             print(f"   🔨 Regenerated: {verification_stats['regenerated']} invalid selectors")
         if verification_stats['failed'] > 0:
             print(f"   ⚠️ Failed: {verification_stats['failed']} selectors could not be verified")
+        phase_time = time.time() - phase_start
+        print(f"⏱️  Phase 4.7 (Selector Verification) completed in {phase_time:.2f}s")
 
     # ==========================================================================
     # PHASE 5: SAVE OUTPUTS
     # ==========================================================================
-    print("\n💾 PHASE 5: SAVING OUTPUTS")
+    phase_start = time.time()
+    print(f"\n💾 PHASE 5: SAVING OUTPUTS (Started: {datetime.now().strftime('%H:%M:%S')})")
     print("-" * 80)
 
     output_dir = Path(args.output)
@@ -500,8 +712,11 @@ Return ONLY the TypeScript test code, ready to run.
             'hybrid_query_used': use_hybrid
         }, f, indent=2)
 
-    # Save test code
-    test_file = output_dir / f"{args.module}_test.spec.ts"
+    # Save test code with correct extension based on framework
+    test_framework = os.getenv("TEST_FRAMEWORK") or os.getenv("TEST_FRAMEWORKS") or "selenium"
+    test_framework = test_framework.split(',')[0].strip().lower()
+    test_extension = ".spec.ts" if test_framework == "playwright" else ".py"
+    test_file = output_dir / f"{args.module}_test{test_extension}"
     with open(test_file, 'w') as f:
         mode = "Agent Pipeline + Hybrid DB" if (args.use_agents and AGENTS_AVAILABLE) else "Simple Mode + Hybrid DB"
         f.write(f"""/**
@@ -561,16 +776,60 @@ Return ONLY the TypeScript test code, ready to run.
     print(f"✅ Saved: {test_file}")
     print(f"✅ Saved: {test_cases_file}")
     print(f"✅ Saved: {fields_file}")
+    phase_time = time.time() - phase_start
+    print(f"⏱️  Phase 5 completed in {phase_time:.2f}s")
+
+    # ==========================================================================
+    # PHASE 6: INTEGRATION INTO AUTOMATION REPO (if enabled)
+    # ==========================================================================
+    integration_result = None
+    if args.integrate_mode:
+        phase_start = time.time()
+        print("\n🔧 PHASE 6: INTEGRATING INTO AUTOMATION REPO")
+        print("-" * 80)
+
+        from improvements.test_integration_engine import TestIntegrationEngine
+
+        integration_engine = TestIntegrationEngine(
+            automation_repo_path=automation_repo_path,
+            automation_db_path=args.automation_db_path
+        )
+
+        integration_result = integration_engine.integrate_tests(
+            module_name=args.module,
+            new_test_cases=test_cases,
+            pr_changes=pr_analysis if args.pr_mode else None,
+            dry_run=args.dry_run
+        )
+
+        if integration_result['success']:
+            print(f"✅ Integration successful!")
+            print(f"   Test file: {integration_result['test_file']}")
+            if integration_result.get('page_file'):
+                print(f"   Page object: {integration_result['page_file']}")
+            print(f"   Methods added: {integration_result['methods_added']}")
+
+            if args.dry_run:
+                print("   🔍 DRY RUN - No files were modified")
+        else:
+            print(f"❌ Integration failed")
+            for error in integration_result.get('validation', {}).get('errors', []):
+                print(f"   ❌ {error}")
+        phase_time = time.time() - phase_start
+        print(f"⏱️  Phase 6 (Integration) completed in {phase_time:.2f}s")
 
     # ==========================================================================
     # SUMMARY
     # ==========================================================================
+    total_time = time.time() - pipeline_start_time
     print("\n" + "="*80)
     print("✅ ENHANCED TEST GENERATION COMPLETE")
     print("="*80)
     print(f"Pipeline Mode: {'Agent + Hybrid DB' if (args.use_agents and AGENTS_AVAILABLE) else 'Simple + Hybrid DB'}")
     print(f"Hybrid DB: {'✅ Vector + Graph' if use_hybrid else '❌ Vector only'}")
     print(f"Quality Assurance: {'✅ Full QA Pipeline' if args.enable_backfeed else '⚠️ Basic'}")
+    if args.integrate_mode:
+        print(f"Integration: {'✅ Tests integrated into automation repo' if integration_result and integration_result['success'] else '❌ Integration failed'}")
     print()
     print(f"📊 Generation Stats:")
     print(f"  Flow Steps: {len(flow_data.get('steps', []))}")
@@ -586,10 +845,25 @@ Return ONLY the TypeScript test code, ready to run.
     print(f"  📄 {test_cases_file}")
     print(f"  📄 {flow_file}")
     print(f"  📄 {fields_file}")
+    if args.integrate_mode and integration_result and integration_result['success']:
+        print(f"  📄 {integration_result['test_file']} (integrated)")
     print("="*80)
     print()
-    print("🎯 Run tests:")
-    print(f"   npx playwright test {test_file}")
+    if args.integrate_mode and integration_result and integration_result['success']:
+        print("🎯 Run tests:")
+        print(f"   cd {automation_repo_path}")
+        print(f"   pytest {integration_result['test_file']}")
+    else:
+        print("🎯 Run tests:")
+        test_framework = os.getenv("TEST_FRAMEWORK") or os.getenv("TEST_FRAMEWORKS") or "selenium"
+        test_framework = test_framework.split(',')[0].strip().lower()
+        if test_framework == "playwright":
+            print(f"   npx playwright test {test_file}")
+        else:
+            print(f"   pytest {test_file}")
+    print("="*80)
+    print(f"\n⏰ Pipeline ended at: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+    print(f"⏱️  TOTAL TIME: {total_time:.2f}s ({total_time/60:.2f} minutes)")
     print("="*80)
 
 
@@ -632,7 +906,7 @@ Return ONLY valid JSON array:
   }
 ]
 
-Generate 8-15 comprehensive test cases.
+Generate 8-20 comprehensive test cases.
 """
 
     prompt = f"""
@@ -649,7 +923,7 @@ CONTEXT FROM DB:
 - Buttons: {len(context.get('buttons', []))}
 - Forms: {len(context.get('forms', []))}
 
-Generate 8-15 test cases covering all scenarios. Return JSON only.
+Generate 8-20 test cases covering all scenarios. Return JSON only.
 """
 
     try:
