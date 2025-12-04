@@ -1,0 +1,157 @@
+INFO: ================================================================================
+INFO: Building Automation Repo Vector DB
+INFO: ================================================================================
+INFO: Repository: /Users/abhishek.kumar.004/PycharmProjects/data-automation-testing
+INFO: Database: ./automation_repo_vector_db
+INFO: 
+INFO: Indexing test files from: /Users/abhishek.kumar.004/PycharmProjects/data-automation-testing/src/testcase/ec_dashboard
+INFO: Found 92 test files
+INFO: ✅ Indexed 86 methods from test_sandbox_settings_security_new.py
+INFO: ✅ Indexed 53 methods from test_reseller_payments_batch_refunds.py
+INFO: ✅ Indexed 76 methods from test_new_theme_components_selectors_and_fields.py
+INFO: ✅ Indexed 49 methods from test_merchant_outages_ui_data_validation.py
+INFO: ✅ Indexed 6 methods from test_sidenav_bar_module_visibility.py
+INFO: ✅ Indexed 25 methods from test_payments_bulk_operations_transactions.py
+INFO: ✅ Indexed 31 methods from test_whats_new.py
+INFO: ✅ Indexed 38 methods from test_payments_settings_general.py
+INFO: ✅ Indexed 160 methods from test_new_theme_components.py
+INFO: ✅ Indexed 19 methods from test_payments_bulk_operations_sync.py
+INFO: ✅ Indexed 23 methods from test_payments_pgcc_route_settings.py
+INFO: ✅ Indexed 45 methods from test_payments_bulk_operations_refunds.py
+INFO: ✅ Indexed 36 methods from test_payments_settings_conflicts.py
+INFO: ✅ Indexed 8 methods from test_payments_orders_refunds_n_chargeback.py
+INFO: ✅ Indexed 39 methods from test_new_theme_login_components.py
+INFO: ✅ Indexed 46 methods from test_payments_settings_webhooks.py
+INFO: ✅ Indexed 53 methods from test_users.py
+INFO: ✅ Indexed 25 methods from test_payments_bulk_operations_mandate.py
+INFO: ✅ Indexed 40 methods from test_new_theme_components_date_time_picker.py
+INFO: ✅ Indexed 0 methods from test_askgenius.py
+INFO: ✅ Indexed 17 methods from test_new_theme_components_snackbar_and_popup_and_tabs.py
+INFO: ✅ Indexed 14 methods from test_new_theme_components_buttons_and_table.py
+INFO: ✅ Indexed 61 methods from test_payments_settings_webhooks_reseller.py
+INFO: ✅ Indexed 3 methods from test_demo.py
+INFO: ✅ Indexed 148 methods from test_mandate_management_mandate_orders.py
+INFO: ✅ Indexed 148 methods from test_payments_orders.py
+INFO: ✅ Indexed 69 methods from test_acl_checks.py
+INFO: ✅ Indexed 19 methods from test_feature_marketplace.py
+INFO: ✅ Indexed 72 methods from test_offer_configuration_update_flow.py
+INFO: ✅ Indexed 19 methods from test_offer_configuration_duplicate_flow.py
+INFO: ✅ Indexed 15 methods from test_offers_emi_sync.py
+INFO: ✅ Indexed 96 methods from test_offers_custom_rule_configuration.py
+INFO: ✅ Indexed 60 methods from test_offers_batch_offer.py
+INFO: ✅ Indexed 225 methods from test_offers_configuration_create_flow.py
+INFO: ✅ Indexed 54 methods from test_onboarding_assistant.py
+INFO: ✅ Indexed 4 methods from test_onboarding_tracker.py
+INFO: ✅ Indexed 6 methods from test_refund_workflow.py
+INFO: ✅ Indexed 16 methods from test_potential.py
+INFO: ✅ Indexed 37 methods from test_scoping_module_f2.py
+INFO: ✅ Indexed 61 methods from test_payment_forms.py
+INFO: ✅ Indexed 30 methods from test_pay_ord_src_drpdwn_clr_fil_n_cust_cols.py
+INFO: ✅ Indexed 33 methods from test_pay_ord_date_range_picker.py
+INFO: ✅ Indexed 14 methods from test_pay_ord_high_prior_table_n_man_revoke.py
+INFO: ✅ Indexed 30 methods from test_pay_ord_adv_src_sel_ord_type_n_sel_ord_status_filter.py
+INFO: ✅ Indexed 30 methods from test_pay_ord_sel_ord_type_n_sel_ord_status_filter.py
+INFO: ✅ Indexed 0 methods from test_ec_ops_orders_pagination_n_pagesize.py
+INFO: ✅ Indexed 31 methods from test_pay_ord_adv_src_n_select_currency.py
+INFO: ✅ Indexed 4 methods from test_create_scale_up_request.py
+INFO: ✅ Indexed 0 methods from test_man_mngmnt_man_ord_pagination_n_pagesize.py
+INFO: ✅ Indexed 31 methods from test_man_mngmnt_man_ord_adv_src_n_sel_currency.py
+INFO: ✅ Indexed 14 methods from test_man_mngmnt_man_ord_high_prior_table_n_man_revoke.py
+INFO: ✅ Indexed 33 methods from test_man_mngmnt_man_ord_date_range_picker.py
+INFO: ✅ Indexed 4 methods from test_man_mngmnt_man_ord_notif_tab.py
+INFO: ✅ Indexed 30 methods from test_man_mngmnt_man_ord_sel_ord_type_n_sel_ord_status_filter.py
+INFO: ✅ Indexed 30 methods from test_man_mngmnt_man_ord_adv_src_sel_ord_type_n_sel_ord_status_filter.py
+INFO: ✅ Indexed 30 methods from test_man_mngmnt_man_ord_src_drpdwn_clr_fil_n_cust_cols.py
+INFO: ✅ Indexed 50 methods from test_ord_n_man_ord_list_page_filters.py
+INFO: ✅ Indexed 22 methods from test_ord_n_man_ord_adv_src.py
+INFO: ✅ Indexed 35 methods from test_ord_n_man_orders_details_page_ctas.py
+INFO: ✅ Indexed 31 methods from test_monitoring_alerts.py
+INFO: ✅ Indexed 22 methods from test_monitoring_customisable_reports.py
+INFO: ✅ Indexed 4 methods from test_monitoring_standard_reports.py
+INFO: ✅ Indexed 26 methods from test_configured_gateways.py
+INFO: ✅ Indexed 26 methods from test_payment_links.py
+INFO: ✅ Indexed 113 methods from test_payment_links_bulk_payment_link_mandate.py
+INFO: ✅ Indexed 106 methods from test_payment_links_bulk_payment_link.py
+INFO: ✅ Indexed 29 methods from test_bigbasket_outages_data_validation.py
+INFO: ✅ Indexed 29 methods from test_geddit_outages_data_validation.py
+INFO: ✅ Indexed 8 methods from test_roles_management_reseller_ro_flow.py
+INFO: ✅ Indexed 29 methods from test_roles_management_reseller_checker_flow.py
+INFO: ✅ Indexed 30 methods from test_roles_management_reseller_rw_flow.py
+INFO: ✅ Indexed 29 methods from test_reseller_switch_merchant_user_creation_n_updation_rw.py
+INFO: ✅ Indexed 34 methods from test_user_management_reseller_rw_flow.py
+INFO: ✅ Indexed 0 methods from test_user_management_reseller_ro_flow.py
+INFO: ✅ Indexed 0 methods from test_user_management_reseller_checker_flow.py
+INFO: ✅ Indexed 31 methods from test_roles_management_tenant_rw_flow.py
+INFO: ✅ Indexed 44 methods from test_tenant_switch_reseller_user_creation_n_updation.py
+INFO: ✅ Indexed 41 methods from test_tenant_user_creation_n_updation.py
+INFO: ✅ Indexed 34 methods from test_tenant_switch_merchant_user_creation_n_updation.py
+INFO: ✅ Indexed 292 methods from test_payments_refunds_analytics.py
+INFO: ✅ Indexed 54 methods from test_payments_refunds_analytics_delta.py
+INFO: ✅ Indexed 83 methods from test_payments_refunds_analytics_download_raw_data.py
+INFO: ✅ Indexed 94 methods from test_payments_refunds_analytics_saved_views.py
+INFO: ✅ Indexed 190 methods from test_payments_transactions_analytics_time_comparison_and_delta.py
+INFO: ✅ Indexed 331 methods from test_payments_transactions_analytics_by_txns_mode.py
+INFO: ✅ Indexed 94 methods from test_payments_transactions_analytics_saved_views.py
+INFO: ✅ Indexed 32 methods from test_payments_transactions_analytics_error_rate_analysis.py
+INFO: ✅ Indexed 96 methods from test_payments_transactions_analytics_by_customers_mode.py
+INFO: ✅ Indexed 42 methods from test_payments_transactions_analytics_by_orders_mode.py
+INFO: ✅ Indexed 51 methods from test_payments_transactions_analytics_datepicker_and_granularity.py
+INFO: ✅ Indexed 203 methods from test_payments_transactions_analytics_download_raw_data_and_industry_sr.py
+INFO: ✅ Indexed 78 methods from test_payments_mandate_analytics_by_orders_mode.py
+INFO: Indexing page objects from: /Users/abhishek.kumar.004/PycharmProjects/data-automation-testing/src/pages/ec_dashboard
+INFO: Found 43 page object files
+INFO: ✅ Indexed 20 methods from pulse.py
+INFO: ✅ Indexed 3 methods from new_payments_batch_transactions.py
+INFO: ✅ Indexed 99 methods from onboarding_assistant.py
+INFO: ✅ Indexed 29 methods from acl_checks.py
+INFO: ✅ Indexed 66 methods from reseller_users_role_management.py
+INFO: ✅ Indexed 60 methods from users.py
+INFO: ✅ Indexed 28 methods from payments_settings_conflicts.py
+INFO: ✅ Indexed 25 methods from payments_bulk_operations.py
+INFO: ✅ Indexed 38 methods from new_settings_security.py
+INFO: ✅ Indexed 53 methods from payments_settings_webhooks.py
+INFO: ✅ Indexed 61 methods from orders_n_man_orders_v1.py
+INFO: ✅ Indexed 72 methods from scoping_module.py
+INFO: ✅ Indexed 5 methods from auto_diagnostics.py
+INFO: ✅ Indexed 4 methods from new_mandate_management_batch_mandates.py
+INFO: ✅ Indexed 27 methods from outages.py
+INFO: ✅ Indexed 53 methods from components_pages.py
+INFO: ✅ Indexed 11 methods from payments_pgcc_configured_gateways.py
+INFO: ✅ Indexed 18 methods from whats_new.py
+INFO: ✅ Indexed 8 methods from scale_up.py
+INFO: ✅ Indexed 21 methods from payments_pgcc_route_settings.py
+INFO: ✅ Indexed 6 methods from sidenavbar.py
+INFO: ✅ Indexed 24 methods from new_payments_batch_refunds.py
+INFO: ✅ Indexed 61 methods from payments_orders_n_man_orders.py
+INFO: ✅ Indexed 35 methods from payment_forms.py
+INFO: ✅ Indexed 45 methods from user_management.py
+INFO: ✅ Indexed 0 methods from info.py
+INFO: ✅ Indexed 23 methods from payments_settings_general.py
+INFO: ✅ Indexed 21 methods from payments_bulk_operations_sync.py
+INFO: ✅ Indexed 62 methods from offer_creation.py
+INFO: ✅ Indexed 12 methods from offers_emi_sync.py
+INFO: ✅ Indexed 33 methods from offers_batch_offer.py
+INFO: ✅ Indexed 199 methods from offers_offers_configuration.py
+INFO: ✅ Indexed 0 methods from offers_offers_configuration_hdfc.py
+INFO: ✅ Indexed 43 methods from payment_links.py
+INFO: ✅ Indexed 63 methods from payment_links_bulk_payment_link.py
+INFO: ✅ Indexed 11 methods from feature_marketplace.py
+INFO: ✅ Indexed 25 methods from monitoring_reports.py
+INFO: ✅ Indexed 6 methods from monitoring_alerts.py
+INFO: ✅ Indexed 1 methods from analytics_mapper.py
+INFO: ✅ Indexed 18 methods from analytics_saved_views.py
+INFO: ✅ Indexed 12 methods from analytics_error_rate_analysis.py
+INFO: ✅ Indexed 81 methods from analytics.py
+INFO: ✅ Indexed 44 methods from analytics_time_comparison_and_delta.py
+INFO: Indexing conftest.py for login and setup patterns...
+INFO: ✅ Indexed conftest.py
+INFO: 
+INFO: ================================================================================
+INFO: ✅ Vector DB Build Complete
+INFO: ================================================================================
+INFO: Test files: 4733 methods
+INFO: Page objects: 1504 methods
+INFO: Common patterns: 1 entries
+INFO: ================================================================================
+
+

@@ -2,6 +2,8 @@
 
 **One main.py. Hybrid DB + All Agents. Two modes.**
 
+> **📖 New to this project? Start here: [HOW_TO_GET_STARTED.md](./HOW_TO_GET_STARTED.md)**
+
 ---
 
 ## 🎯 What This Does

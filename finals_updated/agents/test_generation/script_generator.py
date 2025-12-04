@@ -240,7 +240,36 @@ CRITICAL REQUIREMENTS:
 1. Follow the flow steps EXACTLY as described
 2. Use ONLY the field names and selectors from the "Available Fields" list above
 3. Do NOT hallucinate field names - only use fields from the list
-4. Implement ALL steps from the flow (login, navigation, modal interactions, etc.)
+4. Implement ALL steps from the flow (login, navigation, modal interactions, etc.)"""
+
+        # Add framework-specific requirements
+        if framework == "selenium":
+            prompt += """
+5. Use proper Selenium selectors based on the selector_type:
+   - For 'name' type: By.NAME, "fieldName"
+   - For 'id' type: By.ID, "fieldId"
+   - For 'class' type: By.CLASS_NAME, "className"
+   - For 'data-testid' type: By.CSS_SELECTOR, "[data-testid='value']"
+   - For checkbox: By.CSS_SELECTOR, "input[type='checkbox'][name='fieldName']"
+6. Add XPath alternatives when available (from xpath_alternatives field)
+7. Handle modals with proper waits: WebDriverWait(driver, 10).until(EC.visibility_of_element_located((By.CSS_SELECTOR, '[role="dialog"]')))
+8. Handle dropdowns with: Select(driver.find_element(By.CSS_SELECTOR, 'selector')).select_by_visible_text('value')
+9. Add proper waits after navigation and modal interactions using WebDriverWait
+10. Verify table data after creation
+11. Compare created data with original input
+
+STRUCTURE:
+- Import pytest, selenium, WebDriverWait, EC, By, Select
+- Setup method with driver initialization
+- Test methods implementing the complete flow step by step
+- Validation tests for error cases
+- Teardown method for cleanup
+
+Return ONLY the complete Python/Selenium test code (no markdown, no explanations).
+"""
+            system_prompt = "You are an expert Selenium/Python test engineer. Generate production-ready, comprehensive E2E tests using pytest and Selenium that follow the exact flow steps provided. Use only the fields from the provided list. Do not hallucinate field names."
+        else:  # playwright
+            prompt += """
 5. Use proper Playwright selectors based on the selector_type:
    - For 'name' type: input[name="fieldName"]
    - For 'id' type: #fieldId
@@ -263,14 +292,15 @@ STRUCTURE:
 
 Return ONLY the complete TypeScript test code (no markdown, no explanations).
 """
+            system_prompt = "You are an expert Playwright test engineer. Generate production-ready, comprehensive E2E tests that follow the exact flow steps provided. Use only the fields from the provided list. Do not hallucinate field names."
 
         try:
             logger.info(f"🤖 Generating {framework} script with {len(fields)} fields and {len(flow_data.get('steps', []))} steps")
-            script = self.llm_client.query(prompt, system="You are an expert Playwright test engineer. Generate production-ready, comprehensive E2E tests that follow the exact flow steps provided. Use only the fields from the provided list. Do not hallucinate field names.")
+            script = self.llm_client.query(prompt, system=system_prompt)
 
             # NEW: Remove markdown code fences if present
             import re
-            script = re.sub(r'```typescript\s*\n', '', script)
+            script = re.sub(r'```(?:typescript|python|py)\s*\n', '', script)
             script = re.sub(r'```\s*$', '', script)
             script = re.sub(r'```\s*\n', '', script)
             script = script.strip()
