@@ -79,18 +79,24 @@ def main():
     parser.add_argument('--min-confidence', type=float, default=0.7, help='Min selector confidence')
     parser.add_argument('--use-agents', action='store_true', default=True, help='Use full agent pipeline with vector DB (default: enabled)')
     parser.add_argument('--simple-mode', action='store_true', help='Disable agents and use simple LLM mode (faster but less accurate)')
-    parser.add_argument('--frontend-repo-path', default=None, help='Frontend repo path (default: from FRONTEND_REPO_PATH env)')
+    parser.add_argument('--frontend-repo-path', default=None, help='Frontend repo path (OPTIONAL - only needed for file scanning fallback; vector DB is used by default)')
     parser.add_argument('--enable-backfeed', action='store_true', help='Enable backfeeding loop (default: disabled for speed)')
     parser.add_argument('--max-backfeed-iterations', type=int, default=None, help='Maximum backfeed iterations (default: from MAX_BACKFEED_ITERATIONS env or 3)')
-    parser.add_argument('--verify-selectors', action='store_true', help='Verify selectors in repo (default: disabled for speed)')
-    parser.add_argument('--skip-xpath-generation', action='store_true', help='Skip dynamic XPath generation from repo (default: disabled for speed)')
+    parser.add_argument('--verify-selectors', action='store_true', help='Verify selectors in repo files (OPTIONAL - requires --frontend-repo-path)')
+    parser.add_argument('--skip-xpath-generation', action='store_true', help='Skip file scanning for XPaths (uses vector DB only, recommended for speed)')
 
-    parser.add_argument('--pr-mode', action='store_true', help='PR-based mode: analyze PR and integrate into automation repo')
+    parser.add_argument('--pr-mode', action='store_true', help='PR-based mode: analyze PR changes and generate tests')
     parser.add_argument('--pr-id', type=int, help='BitBucket PR ID to analyze')
-    parser.add_argument('--integrate-mode', action='store_true', help='Integrate tests into existing automation repo instead of generating standalone')
-    parser.add_argument('--automation-repo-path', default=None, help='Data automation repo path (default: from DATA_AUTOMATION_REPO_PATH env)')
-    parser.add_argument('--automation-db-path', default='./automation_repo_vector_db', help='Automation repo vector DB path')
-    parser.add_argument('--dry-run', action='store_true', help='Dry run - do not write files, just show what would be done')
+    parser.add_argument('--integrate-mode', action='store_true',
+                       help='INTEGRATION MODE: Merge generated tests into automation repo files (reads from AUTOMATION_REPO_PATH env)')
+    parser.add_argument('--automation-repo-path', default=None,
+                       help='Data automation repo path (default: reads from AUTOMATION_REPO_PATH env)')
+    parser.add_argument('--automation-db-path', default='./automation_repo_vector_db',
+                       help='Automation repo vector DB path')
+    parser.add_argument('--dry-run', action='store_true',
+                       help='Dry run - show what would be done without modifying files')
+    parser.add_argument('--enable-test-file-agent', action='store_true',
+                       help='[LEGACY] Use agent for file identification (Phase 0.5 pre-analysis is now default)')
 
     args = parser.parse_args()
 
@@ -110,7 +116,7 @@ def main():
 
     # Get configuration from env if not provided
     frontend_repo_path = args.frontend_repo_path or os.getenv('FRONTEND_REPO_PATH')
-    automation_repo_path = args.automation_repo_path or os.getenv('DATA_AUTOMATION_REPO_PATH')
+    automation_repo_path = args.automation_repo_path or os.getenv('AUTOMATION_REPO_PATH') or os.getenv('DATA_AUTOMATION_REPO_PATH')
     max_backfeed_iterations = args.max_backfeed_iterations if args.max_backfeed_iterations is not None else int(os.getenv('MAX_BACKFEED_ITERATIONS', '3'))
 
     # PR MODE: Analyze PR and generate tests
@@ -151,7 +157,7 @@ def main():
     # INTEGRATION MODE: Check prerequisites
     if args.integrate_mode:
         if not automation_repo_path:
-            logger.error("❌ --automation-repo-path or DATA_AUTOMATION_REPO_PATH required for integration mode")
+            logger.error("❌ --automation-repo-path or AUTOMATION_REPO_PATH env variable required for integration mode")
             sys.exit(1)
 
         if not Path(args.automation_db_path).exists():
@@ -171,16 +177,19 @@ def main():
     print("="*80)
     print(f"Module: {args.module}")
     print(f"Vector DB: {args.vector_db_path}")
-    print(f"Frontend Repo: {frontend_repo_path or 'Not configured'}")
+    print(f"Frontend Repo: {frontend_repo_path or 'Not configured (using Vector DB only)'}")
     print(f"Output: {args.output}")
     print(f"Min Confidence: {args.min_confidence}")
     print(f"Agent Mode: {'ENABLED (Default)' if args.use_agents and AGENTS_AVAILABLE else 'DISABLED (Simple Mode)'}")
+    print(f"Selector Strategy:")
+    print(f"  - Vector DB (stored selectors): ✅ ENABLED (primary)")
+    print(f"  - Vector DB (code chunks): ✅ ENABLED (secondary)")
+    print(f"  - File scanning (fallback): {'✅ ENABLED' if (frontend_repo_path and not args.skip_xpath_generation) else '❌ Disabled (Vector DB only)'}")
     print(f"Quality Features:")
     print(f"  - Backfeeding: {'✅ ENABLED' if enable_backfeed else '❌ Disabled (for speed)'}")
     if enable_backfeed:
         print(f"    Iterations: {max_backfeed_iterations}")
     print(f"  - Selector Verification: {'✅ ENABLED' if verify_selectors else '❌ Disabled (for speed)'}")
-    print(f"  - Dynamic XPath Generation: {'✅ ENABLED' if (frontend_repo_path and not args.skip_xpath_generation) else '❌ Disabled (for speed)'}")
     print("="*80)
     print()
     print("📝 User Flow:")
@@ -233,6 +242,35 @@ def main():
         }
 
         logger.info(f"✅ {len(agents)} agents initialized with Hybrid DB access")
+
+    # ==========================================================================
+    # PHASE 0.5: PRE-GENERATION ANALYSIS (Integration Mode Only)
+    # ==========================================================================
+    pre_analysis_result = None
+    if args.integrate_mode:
+        phase_start = time.time()
+        print(f"\n🔍 PHASE 0.5: PRE-GENERATION ANALYSIS (Started: {datetime.now().strftime('%H:%M:%S')})")
+        print("-" * 80)
+        print("Analyzing automation repo to identify target files and existing tests...")
+        print("This will guide the generation to create ONLY what's needed.")
+        print("-" * 80)
+
+        from improvements.integration_engine import TestIntegrationEngine
+
+        integration_engine = TestIntegrationEngine(
+            automation_repo_path=automation_repo_path,
+            automation_db_path=args.automation_db_path
+        )
+
+        pre_analysis_result = integration_engine.pre_generation_analysis(
+            module_name=args.module,
+            user_summary=args.summary,
+            pr_changes=pr_analysis if args.pr_mode else None
+        )
+
+        phase_time = time.time() - phase_start
+        print(f"⏱️  Phase 0.5 (Pre-Analysis) completed in {phase_time:.2f}s")
+        print()
 
     # ==========================================================================
     # PHASE 1: FLOW ANALYSIS
@@ -334,7 +372,8 @@ Be specific and comprehensive. Extract ALL mentioned fields and actions.
                 module_name=args.module,
                 user_flow=args.summary,
                 flow_data=flow_data,
-                vector_system=hybrid_system.vector_system if use_hybrid else vector_system
+                vector_system=hybrid_system.vector_system if use_hybrid else vector_system,
+                pre_analysis=pre_analysis_result  # Pass pre-analysis context
             )
         task_time = time.time() - task_start
         logger.info(f"   ⏱️  Test case generation: {task_time:.2f}s")
@@ -520,10 +559,29 @@ Be specific and comprehensive. Extract ALL mentioned fields and actions.
     selectors_needed = sum(len(tc.get('selectors', [])) for tc in test_cases)
     print(f"✅ Selectors mapped: {selectors_found}/{selectors_needed}")
 
-    if frontend_repo_path and selectors_needed > selectors_found and not args.skip_xpath_generation:
-        print("\n🔨 GENERATING MISSING XPATHS FROM REPO")
+    # PRIORITY 1: Generate from Vector DB code chunks (ALWAYS, fast)
+    if selectors_needed > selectors_found:
+        print("\n🔨 GENERATING MISSING SELECTORS FROM VECTOR DB CODE CHUNKS")
         print("-" * 80)
-        logger.info(f"Searching repo at: {frontend_repo_path}")
+        logger.info("Using stored code chunks from vector DB (no file scanning)")
+
+        test_cases = generate_missing_xpaths_from_vectordb(
+            test_cases=test_cases,
+            vector_system=hybrid_system.vector_system if use_hybrid else vector_system,
+            module_name=args.module
+        )
+
+        generated_vdb = sum(1 for tc in test_cases for s in tc.get('selectors', []) if s.get('generated_from_vectordb'))
+        print(f"✅ Generated {generated_vdb} selectors from Vector DB")
+
+        # Update counts
+        selectors_found = sum(1 for tc in test_cases for s in tc.get('selectors', []) if s.get('selector'))
+
+    # PRIORITY 2: Generate from actual repo files (OPTIONAL, slower)
+    if frontend_repo_path and selectors_needed > selectors_found and not args.skip_xpath_generation:
+        print("\n🔨 GENERATING REMAINING XPATHS FROM REPO FILES (OPTIONAL)")
+        print("-" * 80)
+        logger.info(f"⚠️  Scanning actual files at: {frontend_repo_path} (slower)")
 
         test_cases = generate_missing_xpaths_from_repo(
             test_cases=test_cases,
@@ -531,10 +589,11 @@ Be specific and comprehensive. Extract ALL mentioned fields and actions.
             module_name=args.module
         )
 
-        generated = sum(1 for tc in test_cases for s in tc.get('selectors', []) if s.get('generated_from_repo'))
-        print(f"✅ Generated {generated} XPaths from repo")
+        generated_repo = sum(1 for tc in test_cases for s in tc.get('selectors', []) if s.get('generated_from_repo'))
+        print(f"✅ Generated {generated_repo} XPaths from repo files")
     elif args.skip_xpath_generation:
-        logger.info("⚡ Skipping XPath generation for speed")
+        logger.info("⚡ Skipping repo file scanning (using Vector DB only)")
+
     phase_time = time.time() - phase_start
     print(f"⏱️  Phase 3.5 completed in {phase_time:.2f}s")
 
@@ -717,24 +776,23 @@ Return ONLY the complete TypeScript test code, ready to run.
     test_framework = test_framework.split(',')[0].strip().lower()
     test_extension = ".spec.ts" if test_framework == "playwright" else ".py"
     test_file = output_dir / f"{args.module}_test{test_extension}"
-    with open(test_file, 'w') as f:
-        mode = "Agent Pipeline + Hybrid DB" if (args.use_agents and AGENTS_AVAILABLE) else "Simple Mode + Hybrid DB"
-        f.write(f"""/**
- * {args.module} - E2E Tests
- * Generated using: {mode}
- *
- * User Flow:
- * {args.summary}
- *
- * Pipeline:
- * - Hybrid DB Query: {'✅' if use_hybrid else '❌'}
- * - Agent Pipeline: {'✅' if (args.use_agents and AGENTS_AVAILABLE) else '❌'}
- * - Fields Found: {len(fields)}
- * - Steps: {len(flow_data.get('steps', []))}
- */
+
+    standalone_test_content = f"""# {args.module} - E2E Tests
+# Generated using: {"Agent Pipeline + Hybrid DB" if (args.use_agents and AGENTS_AVAILABLE) else "Simple Mode + Hybrid DB"}
+#
+# User Flow: {args.summary}
+#
+# Pipeline:
+# - Hybrid DB Query: {'✅' if use_hybrid else '❌'}
+# - Agent Pipeline: {'✅' if (args.use_agents and AGENTS_AVAILABLE) else '❌'}
+# - Fields Found: {len(fields)}
+# - Steps: {len(flow_data.get('steps', []))}
 
 {test_code}
-""")
+"""
+
+    with open(test_file, 'w') as f:
+        f.write(standalone_test_content)
 
     # Save test cases (NEW)
     test_cases_file = output_dir / f"{args.module}_test_cases.json"
@@ -780,6 +838,102 @@ Return ONLY the complete TypeScript test code, ready to run.
     print(f"⏱️  Phase 5 completed in {phase_time:.2f}s")
 
     # ==========================================================================
+    # PHASE 5.5: AGENT-BASED TEST FILE IDENTIFICATION (if enabled)
+    # ==========================================================================
+    test_file_recommendations = None
+    if args.enable_test_file_agent and args.integrate_mode:
+        phase_start = time.time()
+        print("\n🤖 PHASE 5.5: AGENT-BASED TEST FILE IDENTIFICATION")
+        print("-" * 80)
+
+        logger.info("Using agent to identify specific test files and page files...")
+        test_file_recommendations = identify_test_files_with_agent(
+            module_name=args.module,
+            test_cases=test_cases,
+            automation_repo_path=automation_repo_path,
+            automation_db_path=args.automation_db_path,
+            llm=llm,
+            pr_analysis=pr_analysis if args.pr_mode else None
+        )
+
+        # Check if agent found good matches
+        confidence_threshold = 0.7
+        needs_new_file = test_file_recommendations.get('new_files_needed', {}).get('test_file', False)
+
+        best_test_confidence = 0.0
+        if test_file_recommendations.get('test_files'):
+            best_test_confidence = max([tf.get('confidence', 0) for tf in test_file_recommendations['test_files']], default=0.0)
+
+        if needs_new_file or best_test_confidence < confidence_threshold:
+            print(f"\n⚠️  No good existing test file match found (confidence: {best_test_confidence:.2f})")
+            print(f"   Agent suggests creating a new test file")
+
+            suggested_name = test_file_recommendations.get('test_files', [{}])[0].get('file_path', f'test_{args.module.lower()}.py')
+            print(f"\n   Suggested: {suggested_name}")
+            print(f"\n   Options:")
+            print(f"   1. Create new file with suggested name")
+            print(f"   2. Enter custom test file path")
+            print(f"   3. Use best match anyway (confidence: {best_test_confidence:.2f})")
+
+            if not args.dry_run:
+                try:
+                    choice = input("\n   Your choice (1/2/3): ").strip()
+                except EOFError:
+                    # No terminal input available, use default option 1
+                    choice = '1'
+                    print("1")
+                    print("   (Auto-selected: Create new file with suggested name)")
+
+                if choice == '1':
+                    # Use suggested name
+                    test_file_recommendations['test_files'] = [{
+                        'file_path': suggested_name,
+                        'confidence': 1.0,
+                        'reason': 'User approved suggested new file',
+                        'create_new': True
+                    }]
+                    print(f"   ✅ Will create: {suggested_name}")
+
+                elif choice == '2':
+                    # Ask for custom path
+                    custom_path = input("   Enter test file path (relative to automation repo): ").strip()
+                    if custom_path:
+                        test_file_recommendations['test_files'] = [{
+                            'file_path': custom_path,
+                            'confidence': 1.0,
+                            'reason': 'User provided custom path',
+                            'create_new': True
+                        }]
+                        print(f"   ✅ Will create: {custom_path}")
+                    else:
+                        print(f"   ⚠️ No path provided, using suggested name")
+                        test_file_recommendations['test_files'][0]['create_new'] = True
+
+                elif choice == '3':
+                    # Use best match anyway
+                    print(f"   ✅ Using best match with low confidence")
+                else:
+                    print(f"   ⚠️ Invalid choice, using suggested name")
+                    test_file_recommendations['test_files'][0]['create_new'] = True
+            else:
+                print(f"   🔍 DRY RUN - Would prompt for file creation")
+                test_file_recommendations['test_files'][0]['create_new'] = True
+
+        print(f"\n✅ Agent identified target files:")
+        if test_file_recommendations.get('test_files'):
+            print(f"   📝 Test files to modify: {len(test_file_recommendations['test_files'])}")
+            for tf in test_file_recommendations['test_files'][:3]:
+                action = "CREATE" if tf.get('create_new') else "MODIFY"
+                print(f"      - [{action}] {tf['file_path']} (confidence: {tf.get('confidence', 0):.2f})")
+        if test_file_recommendations.get('page_files'):
+            print(f"   📄 Page files to modify: {len(test_file_recommendations['page_files'])}")
+            for pf in test_file_recommendations['page_files'][:3]:
+                action = "CREATE" if pf.get('create_new') else "MODIFY"
+                print(f"      - [{action}] {pf['file_path']} (confidence: {pf.get('confidence', 0):.2f})")
+        phase_time = time.time() - phase_start
+        print(f"⏱️  Phase 5.5 completed in {phase_time:.2f}s")
+
+    # ==========================================================================
     # PHASE 6: INTEGRATION INTO AUTOMATION REPO (if enabled)
     # ==========================================================================
     integration_result = None
@@ -788,18 +942,36 @@ Return ONLY the complete TypeScript test code, ready to run.
         print("\n🔧 PHASE 6: INTEGRATING INTO AUTOMATION REPO")
         print("-" * 80)
 
-        from improvements.test_integration_engine import TestIntegrationEngine
+        if pre_analysis_result:
+            print(f"Using pre-analysis results:")
+            print(f"   Target test file: {pre_analysis_result['target_test_file'].relative_to(Path(automation_repo_path)) if pre_analysis_result['target_test_file'] else 'TBD'}")
+            print(f"   Target page file: {pre_analysis_result['target_page_file'].relative_to(Path(automation_repo_path)) if pre_analysis_result['target_page_file'] else 'TBD'}")
+            print(f"   Will {'create NEW' if pre_analysis_result['create_new_test_file'] else 'UPDATE existing'} test file")
+            print("-" * 80)
 
-        integration_engine = TestIntegrationEngine(
-            automation_repo_path=automation_repo_path,
-            automation_db_path=args.automation_db_path
-        )
+        from improvements.integration_engine import TestIntegrationEngine
+
+        logger.info("📄 Reading generated standalone test file for parsing...")
+        with open(test_file, 'r') as f:
+            generated_test_content = f.read()
+
+        # Reuse integration engine from Phase 0.5 if available, else create new
+        if 'integration_engine' not in locals():
+            integration_engine = TestIntegrationEngine(
+                automation_repo_path=automation_repo_path,
+                automation_db_path=args.automation_db_path
+            )
 
         integration_result = integration_engine.integrate_tests(
             module_name=args.module,
             new_test_cases=test_cases,
             pr_changes=pr_analysis if args.pr_mode else None,
-            dry_run=args.dry_run
+            dry_run=args.dry_run,
+            file_recommendations=test_file_recommendations if args.enable_test_file_agent else None,
+            generated_standalone_test=generated_test_content,
+            generated_standalone_page=None,
+            llm_client=llm,
+            pre_analysis=pre_analysis_result  # Pass pre-analysis context
         )
 
         if integration_result['success']:
@@ -876,11 +1048,42 @@ def generate_high_quality_test_cases(
     module_name: str,
     user_flow: str,
     flow_data: Dict[str, Any],
-    vector_system: Any
+    vector_system: Any,
+    pre_analysis: Optional[Dict[str, Any]] = None
 ) -> List[Dict[str, Any]]:
-    """Generate high-quality test cases from flow analysis"""
+    """Generate high-quality test cases from flow analysis
+
+    Args:
+        llm: LLM client for generation
+        module_name: Module being tested
+        user_flow: User flow description
+        flow_data: Flow analysis data
+        vector_system: Vector database system
+        pre_analysis: Pre-generation analysis results (includes existing tests, gaps to fill)
+    """
 
     context = get_module_context_from_db(vector_system, module_name)
+
+    # Build context about existing tests
+    existing_context = ""
+    if pre_analysis:
+        existing_tests = pre_analysis.get('existing_test_methods', [])
+        gaps_to_fill = pre_analysis.get('gaps_to_fill', [])
+
+        if existing_tests:
+            existing_context = f"""
+EXISTING TESTS IN AUTOMATION REPO:
+{chr(10).join(f"  - {test}" for test in existing_tests[:10])}
+{'  ... and more' if len(existing_tests) > 10 else ''}
+
+IMPORTANT: Do NOT generate test cases for scenarios that already exist above.
+ONLY generate tests for NEW scenarios or GAPS identified below.
+
+GAPS TO FILL (scenarios missing from existing tests):
+{chr(10).join(f"  - {gap}" for gap in gaps_to_fill)}
+
+Focus on generating test cases that fill these gaps and complement existing tests.
+"""
 
     quality_prompt = """You are a senior QA automation expert.
 
@@ -923,7 +1126,9 @@ CONTEXT FROM DB:
 - Buttons: {len(context.get('buttons', []))}
 - Forms: {len(context.get('forms', []))}
 
-Generate 8-20 test cases covering all scenarios. Return JSON only.
+{existing_context}
+
+Generate {'ONLY NEW ' if existing_context else ''}test cases {'that fill the gaps identified above' if existing_context else 'covering all scenarios'}. Return JSON only.
 """
 
     try:
@@ -1025,12 +1230,42 @@ def map_selectors_to_test_cases(
     return test_cases
 
 
+def generate_missing_xpaths_from_vectordb(
+    test_cases: List[Dict[str, Any]],
+    vector_system: Any,
+    module_name: str
+) -> List[Dict[str, Any]]:
+    """Generate XPaths from vector DB code chunks (no file scanning)"""
+
+    logger.info("🔍 Generating missing selectors from Vector DB code chunks...")
+
+    for test_case in test_cases:
+        for selector_data in test_case.get('selectors', []):
+            if selector_data.get('needs_generation'):
+                element = selector_data['element']
+
+                # Query vector DB for code chunks containing this element
+                selector = query_selector_from_code_chunks(vector_system, element, module_name)
+
+                if selector:
+                    selector_data['selector'] = selector
+                    selector_data['generated_from_vectordb'] = True
+                    selector_data['needs_generation'] = False
+                    logger.info(f"   ✅ Generated selector for '{element}': {selector}")
+                else:
+                    logger.warning(f"   ⚠️  Could not find selector for '{element}' in vector DB")
+
+    return test_cases
+
+
 def generate_missing_xpaths_from_repo(
     test_cases: List[Dict[str, Any]],
     frontend_repo_path: str,
     module_name: str
 ) -> List[Dict[str, Any]]:
-    """Generate XPaths by searching actual repo"""
+    """Generate XPaths by searching actual repo files (OPTIONAL - slower)"""
+
+    logger.info("🔍 Scanning actual FE repo files for selectors...")
 
     for test_case in test_cases:
         for selector_data in test_case.get('selectors', []):
@@ -1043,7 +1278,7 @@ def generate_missing_xpaths_from_repo(
                     selector_data['selector'] = xpath
                     selector_data['generated_from_repo'] = True
                     selector_data['needs_generation'] = False
-                    logger.info(f"Generated XPath for '{element}': {xpath}")
+                    logger.info(f"   ✅ Generated XPath for '{element}': {xpath}")
 
     return test_cases
 
@@ -1236,16 +1471,146 @@ def query_selector_from_db(
     return None
 
 
+def query_selector_from_code_chunks(
+    vector_system: Any,
+    element: str,
+    module_name: str
+) -> Optional[str]:
+    """Query selector from vector DB code chunks (JSX, components, etc.)
+
+    Priority:
+    1. Try stored selectors first (fast)
+    2. Then search code chunks for element (slower but comprehensive)
+    """
+
+    # PRIORITY 1: Try stored selectors first (from query_selector_from_db)
+    selector_data = query_selector_from_db(vector_system, element, module_name)
+    if selector_data and selector_data.get('selector'):
+        logger.info(f"      Found in stored selectors: {selector_data['selector']}")
+        return selector_data['selector']
+
+    # PRIORITY 2: Search code chunks in vector DB collections
+    logger.info(f"      Searching code chunks for '{element}'...")
+
+    try:
+        # Search JSX elements collection for code containing this element
+        if hasattr(vector_system, 'jsx_elements_collection'):
+            results = vector_system.jsx_elements_collection.query(
+                query_texts=[f"{element} button input field"],
+                n_results=5
+            )
+
+            if results and results.get('documents') and results['documents'][0]:
+                for i, doc in enumerate(results['documents'][0]):
+                    metadata = results['metadatas'][0][i] if results.get('metadatas') else {}
+
+                    # Parse code chunk to extract selector
+                    selector = extract_selector_from_code(doc, element)
+                    if selector:
+                        logger.info(f"      Extracted from JSX code: {selector}")
+                        return selector
+
+        # Search components collection
+        if hasattr(vector_system, 'components_collection'):
+            results = vector_system.components_collection.query(
+                query_texts=[f"{module_name} {element}"],
+                n_results=3
+            )
+
+            if results and results.get('documents') and results['documents'][0]:
+                for i, doc in enumerate(results['documents'][0]):
+                    selector = extract_selector_from_code(doc, element)
+                    if selector:
+                        logger.info(f"      Extracted from component code: {selector}")
+                        return selector
+
+        # Search buttons collection
+        if hasattr(vector_system, 'buttons_collection'):
+            results = vector_system.buttons_collection.query(
+                query_texts=[element],
+                n_results=3
+            )
+
+            if results and results.get('metadatas') and results['metadatas'][0]:
+                metadata = results['metadatas'][0][0]
+                selector = metadata.get('data-testid') or metadata.get('id') or metadata.get('text')
+                if selector:
+                    logger.info(f"      Found in buttons collection: {selector}")
+                    return f"[data-testid='{selector}']" if not selector.startswith('[') else selector
+
+    except Exception as e:
+        logger.debug(f"Code chunk search failed: {e}")
+
+    return None
+
+
+def extract_selector_from_code(code_chunk: str, element: str) -> Optional[str]:
+    """Extract selector from code chunk using regex patterns"""
+
+    # Pattern 1: data-testid attribute
+    pattern1 = r'data-testid=["\']([^"\']*' + re.escape(element.lower()) + r'[^"\']*)["\']'
+    match = re.search(pattern1, code_chunk, re.IGNORECASE)
+    if match:
+        return f"[data-testid='{match.group(1)}']"
+
+    # Pattern 2: id attribute
+    pattern2 = r'id=["\']([^"\']*' + re.escape(element.lower()) + r'[^"\']*)["\']'
+    match = re.search(pattern2, code_chunk, re.IGNORECASE)
+    if match:
+        return f"#{match.group(1)}"
+
+    # Pattern 3: className
+    pattern3 = r'className=["\']([^"\']*' + re.escape(element.lower()) + r'[^"\']*)["\']'
+    match = re.search(pattern3, code_chunk, re.IGNORECASE)
+    if match:
+        return f".{match.group(1).split()[0]}"
+
+    # Pattern 4: Generic data-testid
+    pattern4 = r'data-testid=["\']([^"\']+)["\']'
+    match = re.search(pattern4, code_chunk)
+    if match:
+        return f"[data-testid='{match.group(1)}']"
+
+    return None
+
+
 def generate_xpath_from_repo(
     element: str,
     frontend_repo_path: str,
-    module_name: str  # noqa: ARG001 - available for module-scoped search
+    module_name: str
 ) -> Optional[str]:
-    """Generate XPath by searching repo"""
-    # Note: module_name available for narrowing search to specific module directory
+    """Generate XPath by searching repo - optimized with module-specific search"""
 
     if not os.path.exists(frontend_repo_path):
         return None
+
+    # Build module-specific search paths for faster search
+    search_paths = []
+
+    if module_name:
+        # Try module-specific directories first (much faster)
+        module_variations = [
+            module_name.lower(),
+            module_name,
+            module_name.replace('_', '-'),
+            module_name.replace('-', '_')
+        ]
+
+        for mod_var in module_variations:
+            potential_paths = [
+                os.path.join(frontend_repo_path, 'src', mod_var),
+                os.path.join(frontend_repo_path, 'src', 'modules', mod_var),
+                os.path.join(frontend_repo_path, 'src', 'components', mod_var),
+                os.path.join(frontend_repo_path, mod_var),
+            ]
+            search_paths.extend([p for p in potential_paths if os.path.exists(p)])
+
+    # Fallback to full repo search if no module paths found
+    if not search_paths:
+        search_paths = [frontend_repo_path]
+        logger.debug(f"No module-specific paths found, searching entire repo (may be slow)")
+    else:
+        logger.debug(f"Searching {len(search_paths)} module-specific paths for '{element}'")
 
     search_patterns = [
         f'data-testid="{element}"',
@@ -1253,20 +1618,22 @@ def generate_xpath_from_repo(
         f'id="{element}"',
     ]
 
-    for pattern in search_patterns:
-        try:
-            result = subprocess.run(
-                ['grep', '-r', '-l', pattern, frontend_repo_path],
-                capture_output=True,
-                text=True,
-                timeout=5
-            )
+    for search_path in search_paths:
+        for pattern in search_patterns:
+            try:
+                result = subprocess.run(
+                    ['grep', '-r', '-l', pattern, search_path],
+                    capture_output=True,
+                    text=True,
+                    timeout=5
+                )
 
-            if result.returncode == 0 and result.stdout.strip():
-                return f'[data-testid="{element}"]'
+                if result.returncode == 0 and result.stdout.strip():
+                    logger.info(f"✅ Found '{element}' in {search_path}")
+                    return f'[data-testid="{element}"]'
 
-        except Exception as e:
-            logger.debug(f"Repo search failed: {e}")
+            except Exception as e:
+                logger.debug(f"Repo search failed for {search_path}: {e}")
 
     return None
 
@@ -1339,6 +1706,149 @@ def count_by_priority(test_cases: List[Dict[str, Any]]) -> str:
         priorities[priority] = priorities.get(priority, 0) + 1
 
     return ', '.join(f"{p}: {c}" for p, c in priorities.items())
+
+
+def identify_test_files_with_agent(
+    module_name: str,
+    test_cases: List[Dict[str, Any]],
+    automation_repo_path: str,
+    automation_db_path: str,
+    llm: LLMClient,
+    pr_analysis: Optional[Dict[str, Any]] = None
+) -> Dict[str, Any]:
+    """Use agent to identify which test files and page files to modify"""
+
+    try:
+        from improvements.unified_enhanced_vector_store import UnifiedEnhancedVectorStore
+
+        automation_vector_store = UnifiedEnhancedVectorStore(
+            db_path=automation_db_path
+        )
+
+        logger.info("Querying automation repo vector DB...")
+
+        test_context = f"""Module: {module_name}
+Test cases to integrate: {len(test_cases)}
+
+Test scenarios:
+{json.dumps([{
+    'id': tc.get('testCaseId'),
+    'type': tc.get('testType'),
+    'description': tc.get('description')[:100]
+} for tc in test_cases[:5]], indent=2)}
+"""
+
+        if pr_analysis:
+            test_context += f"""
+PR Context:
+- Title: {pr_analysis.get('pr_details', {}).get('title', '')}
+- Changes: {len(pr_analysis.get('code_changes', []))} files
+- Modules: {', '.join(pr_analysis.get('modules_to_test', []))}
+"""
+
+        test_files_query = f"test files for {module_name} module selenium pytest"
+        page_files_query = f"page object files for {module_name} module"
+
+        try:
+            test_files_collection = automation_vector_store.client.get_collection("test_files")
+            page_objects_collection = automation_vector_store.client.get_collection("page_objects")
+        except Exception as e:
+            logger.error(f"Could not get collections: {e}")
+            return {
+                'test_files': [],
+                'page_files': [],
+                'new_files_needed': {'test_file': True, 'page_file': True, 'reason': 'Collections not found'}
+            }
+
+        test_files_results = test_files_collection.query(
+            query_texts=[test_files_query],
+            n_results=5
+        )
+
+        page_files_results = page_objects_collection.query(
+            query_texts=[page_files_query],
+            n_results=5
+        )
+
+        logger.info(f"Found {len(test_files_results.get('documents', [[]])[0])} potential test files")
+        logger.info(f"Found {len(page_files_results.get('documents', [[]])[0])} potential page files")
+
+        analysis_prompt = f"""
+You are a test automation expert analyzing an automation repository.
+
+MODULE: {module_name}
+
+TEST CASES TO INTEGRATE:
+{json.dumps([{
+    'id': tc.get('testCaseId'),
+    'description': tc.get('description'),
+    'steps': tc.get('stepsToReproduce', [])[:3]
+} for tc in test_cases[:10]], indent=2)}
+
+EXISTING TEST FILES FOUND:
+{json.dumps([{
+    'file': test_files_results['metadatas'][0][i].get('file_path', 'unknown') if test_files_results.get('metadatas') else 'unknown',
+    'content_preview': test_files_results['documents'][0][i][:200] if test_files_results.get('documents') else ''
+} for i in range(len(test_files_results.get('documents', [[]])[0]))], indent=2)}
+
+EXISTING PAGE FILES FOUND:
+{json.dumps([{
+    'file': page_files_results['metadatas'][0][i].get('file_path', 'unknown') if page_files_results.get('metadatas') else 'unknown',
+    'content_preview': page_files_results['documents'][0][i][:200] if page_files_results.get('documents') else ''
+} for i in range(len(page_files_results.get('documents', [[]])[0]))], indent=2)}
+
+Analyze which existing test files and page files should be MODIFIED to integrate the new test cases.
+
+For EACH test case, identify:
+1. Which test file it should be added to (or if a new file is needed)
+2. Which page file contains the selectors/methods it needs
+3. Confidence level (0.0 to 1.0)
+4. Reasoning for the selection
+
+Return ONLY valid JSON:
+{{
+  "test_files": [
+    {{
+      "file_path": "path/to/test_file.py",
+      "confidence": 0.95,
+      "reason": "This file already tests {module_name} module",
+      "test_cases_to_add": ["TC001", "TC002"],
+      "modifications_needed": ["Add test_new_feature method"]
+    }}
+  ],
+  "page_files": [
+    {{
+      "file_path": "path/to/page_object.py",
+      "confidence": 0.90,
+      "reason": "Contains selectors for {module_name}",
+      "methods_to_add": ["click_submit_button", "fill_form_field"],
+      "selectors_needed": ["submit_btn", "input_field"]
+    }}
+  ],
+  "new_files_needed": {{
+    "test_file": false,
+    "page_file": false,
+    "reason": ""
+  }}
+}}
+
+Be specific and accurate. Return JSON only.
+"""
+
+        response = llm.query(analysis_prompt, system="You are a test automation expert. Analyze existing test files and return accurate file recommendations as JSON.")
+
+        cleaned = re.sub(r'```(?:json)?', '', response).strip()
+        recommendations = json.loads(cleaned)
+
+        return recommendations
+
+    except Exception as e:
+        logger.error(f"Agent-based file identification failed: {e}")
+        return {
+            'test_files': [],
+            'page_files': [],
+            'new_files_needed': {'test_file': True, 'page_file': True, 'reason': 'Agent failed'}
+        }
 
 
 if __name__ == '__main__':
