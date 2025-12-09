@@ -1,0 +1,96 @@
+================================================================================
+                    DATABASE ISSUES - QUICK SUMMARY
+================================================================================
+
+PROBLEM:
+--------
+Test generation finds 0/106 selectors because database is missing 65% of
+critical frontend behavior data.
+
+CURRENT COVERAGE:
+-----------------
+✅ 35% - Basic elements (fields, components, JSX)
+❌ 65% - Missing behavior (clicks, modals, APIs, navigation, conditionals)
+
+WHY IT FAILS:
+-------------
+Test Step: "Open the LeadEditor modal"
+   ↓
+Pipeline looks for field named "LeadEditor"
+   ↓
+FAILS - No such field exists
+   ↓
+SHOULD look in event_handlers for modal triggers ← COLLECTION IS EMPTY!
+   ↓
+Result: 0 selectors found
+
+WHAT'S MISSING (16 CRITICAL SCENARIOS):
+----------------------------------------
+❌ Conditional rendering (if/else, show/hide)
+❌ Form state dependencies (field X affects field Y)
+❌ Loading states (spinners, progress)
+❌ Modal lifecycle (button → opens modal)
+❌ Dropdown options (available choices)
+❌ Pagination behavior
+❌ Tabs & wizards
+❌ Toast notifications
+❌ Search & filters
+❌ Drag & drop
+❌ Lazy loading
+❌ Error boundaries
+❌ Keyboard shortcuts
+❌ Tooltips
+❌ WebSockets/realtime
+❌ Permissions/RBAC
+
+EMPTY COLLECTIONS (9 out of 18):
+---------------------------------
+❌ event_handlers_complete (0 entries) ← CRITICAL!
+❌ api_interactions_complete (0 entries) ← CRITICAL!
+❌ validation_rules_complete (0 entries)
+❌ patterns_library_complete (0 entries)
+❌ state_patterns_complete (0 entries)
+❌ dom_snapshots_mapped (0 entries)
+❌ relationships_index (0 entries)
+❌ blocks_precise (0 entries)
+❌ lines_contextual (0 entries)
+
+QUICK FIX (30 minutes):
+-----------------------
+Create script to extract:
+  1. All data-testid attributes
+  2. onClick/onChange handlers
+  3. Button → Modal mappings
+  4. API calls (fetch/axios)
+  5. Navigation flows
+
+Expected: 0/106 → 60+/106 selectors mapped ✅
+
+COMPLETE FIX (4 hours):
+-----------------------
+Populate all 16 missing collections + enhance selectors
+Expected: 0/106 → 98+/106 selectors mapped ✅
+
+DOCUMENTS CREATED:
+------------------
+1. FRONTEND_SCENARIOS_AUDIT.md - Full audit of 16 scenarios
+2. DATABASE_ENHANCEMENT_PLAN.md - Comprehensive fix strategy
+3. IMMEDIATE_ACTION_ITEMS.md - Prioritized action items
+4. DATABASE_STRUCTURE_AND_SAMPLES.md - Current state + samples
+5. README_DATABASE_ISSUES.md - Executive summary (this summary)
+
+NEXT STEP:
+----------
+Review documents and decide:
+  Option A: Quick win script (30 min) ← RECOMMENDED
+  Option B: Complete fix (4 hours)
+  Option C: Incremental (pick top 5)
+
+================================================================================
+                        BOTTOM LINE
+================================================================================
+Database knows WHAT EXISTS but not WHAT HAPPENS.
+Need to capture: Click X → Opens Y, Form Z → Calls API /endpoint
+
+Missing 65% of frontend behavior data = Why selectors aren't found!
+================================================================================
