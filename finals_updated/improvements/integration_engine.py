@@ -1796,9 +1796,18 @@ Return ONLY valid JSON. No markdown. No explanations. No code blocks."""
             test_file = pre_analysis['target_test_file']
             page_file = pre_analysis['target_page_file']
 
+            # Ensure test_file is a Path object
+            if isinstance(test_file, str):
+                test_file = Path(test_file)
+            if isinstance(page_file, str):
+                page_file = Path(page_file) if page_file else None
+
             if not test_file:
                 logger.error(f"❌ Pre-analysis did not identify test file")
                 return result
+
+            logger.info(f"   Test file: {test_file}")
+            logger.info(f"   Page file: {page_file}")
 
             result['test_file'] = str(test_file)
             if page_file:

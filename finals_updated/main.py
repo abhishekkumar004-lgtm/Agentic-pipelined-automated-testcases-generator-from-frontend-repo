@@ -548,6 +548,10 @@ Be specific and comprehensive. Extract ALL mentioned fields and actions.
     print("-" * 80)
 
     logger.info("Retrieving selectors for test case elements...")
+    logger.debug(f"Test cases before mapping: {len(test_cases)}")
+    for i, tc in enumerate(test_cases[:2]):
+        logger.debug(f"  TC {i+1}: {tc.get('testCaseId')} - Steps: {len(tc.get('stepsToReproduce', []))}, Selectors: {len(tc.get('selectors', []))}")
+
     test_cases = map_selectors_to_test_cases(
         test_cases=test_cases,
         fields=fields,
@@ -557,7 +561,20 @@ Be specific and comprehensive. Extract ALL mentioned fields and actions.
 
     selectors_found = sum(1 for tc in test_cases for s in tc.get('selectors', []) if s.get('selector'))
     selectors_needed = sum(len(tc.get('selectors', [])) for tc in test_cases)
+
+    # Count selectors from stored Vector DB
+    stored_selectors = sum(1 for tc in test_cases for s in tc.get('selectors', [])
+                          if s.get('selector') and s.get('source') == 'stored')
+
     print(f"✅ Selectors mapped: {selectors_found}/{selectors_needed}")
+    print(f"   📊 From stored Vector DB: {stored_selectors}")
+    print(f"   📊 Missing: {selectors_needed - selectors_found}")
+
+    if selectors_needed == 0:
+        logger.warning("⚠️  No selectors needed - check if test cases have steps!")
+        logger.debug(f"Test cases: {len(test_cases)}")
+        for i, tc in enumerate(test_cases[:3]):
+            logger.debug(f"  TC {i+1}: {tc.get('testCaseId')} - Steps: {len(tc.get('stepsToReproduce', []))}")
 
     # PRIORITY 1: Generate from Vector DB code chunks (ALWAYS, fast)
     if selectors_needed > selectors_found:
@@ -572,10 +589,16 @@ Be specific and comprehensive. Extract ALL mentioned fields and actions.
         )
 
         generated_vdb = sum(1 for tc in test_cases for s in tc.get('selectors', []) if s.get('generated_from_vectordb'))
-        print(f"✅ Generated {generated_vdb} selectors from Vector DB")
+        code_chunks_selectors = sum(1 for tc in test_cases for s in tc.get('selectors', [])
+                                   if s.get('selector') and s.get('source') == 'code_chunks')
+        print(f"✅ Generated {generated_vdb} selectors from Vector DB code chunks")
+        print(f"   📊 From code chunks: {code_chunks_selectors}")
 
         # Update counts
         selectors_found = sum(1 for tc in test_cases for s in tc.get('selectors', []) if s.get('selector'))
+        stored_selectors = sum(1 for tc in test_cases for s in tc.get('selectors', [])
+                              if s.get('selector') and s.get('source') == 'stored')
+        print(f"   📊 Total now: {selectors_found}/{selectors_needed} (Stored: {stored_selectors}, Code chunks: {code_chunks_selectors})")
 
     # PRIORITY 2: Generate from actual repo files (OPTIONAL, slower)
     if frontend_repo_path and selectors_needed > selectors_found and not args.skip_xpath_generation:
@@ -1199,33 +1222,90 @@ Identify gaps and return JSON:
 
 def map_selectors_to_test_cases(
     test_cases: List[Dict[str, Any]],
-    fields: List[Dict[str, Any]],  # noqa: ARG001 - kept for API consistency
+    fields: List[Dict[str, Any]],
     vector_system: Any,
     module_name: str
 ) -> List[Dict[str, Any]]:
-    """Map selectors from DB to test case elements"""
-    # Note: fields parameter available for future enhancements
+    """Map selectors from enhanced fields to test case elements"""
+
+    total_elements = 0
+    found_in_fields = 0
+    found_in_db = 0
+
+    # Build a lookup from field names to selectors (from Phase 3 enhanced fields)
+    field_selector_map = {}
+    for field in fields:
+        field_name = field.get('field_name', '').lower()
+        primary_selector = field.get('primary_selector', {})
+        if field_name and primary_selector.get('selector'):
+            field_selector_map[field_name] = {
+                'selector': primary_selector.get('selector'),
+                'confidence': primary_selector.get('confidence', 0.0),
+                'source': 'enhanced_fields'
+            }
+
+    logger.info(f"📋 Built field selector map with {len(field_selector_map)} fields")
 
     for test_case in test_cases:
         steps = test_case.get('stepsToReproduce', [])
         selectors = []
 
+        logger.debug(f"Processing test case: {test_case.get('testCaseId')}")
+        logger.debug(f"  Steps: {len(steps)}")
+
         for step in steps:
             elements = extract_elements_from_step(step)
+            logger.debug(f"  Extracted elements from '{step[:50]}...': {elements}")
 
             for element in elements:
+                total_elements += 1
+                element_lower = element.lower()
+
+                # PRIORITY 1: Try to match against enhanced fields from Phase 3
+                if element_lower in field_selector_map:
+                    selector_data = field_selector_map[element_lower].copy()
+                    selector_data['element'] = element
+                    selectors.append(selector_data)
+                    found_in_fields += 1
+                    logger.debug(f"    ✓ Found in enhanced fields: '{element}' -> {selector_data.get('selector')}")
+                    continue
+
+                # PRIORITY 2: Try partial matching against field names
+                matched = False
+                for field_name, selector_info in field_selector_map.items():
+                    if element_lower in field_name or field_name in element_lower:
+                        selector_data = selector_info.copy()
+                        selector_data['element'] = element
+                        selectors.append(selector_data)
+                        found_in_fields += 1
+                        matched = True
+                        logger.debug(f"    ✓ Partial match in fields: '{element}' ~ '{field_name}' -> {selector_data.get('selector')}")
+                        break
+
+                if matched:
+                    continue
+
+                # PRIORITY 3: Query Vector DB directly
                 selector_data = query_selector_from_db(vector_system, element, module_name)
 
                 if selector_data:
+                    selector_data['source'] = 'stored'  # Mark as from stored Vector DB
                     selectors.append(selector_data)
+                    found_in_db += 1
+                    logger.debug(f"    ✓ Found in Vector DB: '{element}' -> {selector_data.get('selector')}")
                 else:
                     selectors.append({
                         'element': element,
                         'selector': None,
                         'needs_generation': True
                     })
+                    logger.debug(f"    ✗ No selector for '{element}' - needs generation")
 
         test_case['selectors'] = selectors
+
+    logger.info(f"📊 Selector mapping: {found_in_fields + found_in_db}/{total_elements} found")
+    logger.info(f"   From enhanced fields: {found_in_fields}")
+    logger.info(f"   From Vector DB: {found_in_db}")
 
     return test_cases
 
@@ -1239,10 +1319,16 @@ def generate_missing_xpaths_from_vectordb(
 
     logger.info("🔍 Generating missing selectors from Vector DB code chunks...")
 
+    total_missing = sum(1 for tc in test_cases for s in tc.get('selectors', []) if s.get('needs_generation'))
+    generated_count = 0
+
+    logger.info(f"   Total missing selectors: {total_missing}")
+
     for test_case in test_cases:
         for selector_data in test_case.get('selectors', []):
             if selector_data.get('needs_generation'):
                 element = selector_data['element']
+                logger.info(f"   🔍 Searching for '{element}'...")
 
                 # Query vector DB for code chunks containing this element
                 selector = query_selector_from_code_chunks(vector_system, element, module_name)
@@ -1250,10 +1336,14 @@ def generate_missing_xpaths_from_vectordb(
                 if selector:
                     selector_data['selector'] = selector
                     selector_data['generated_from_vectordb'] = True
+                    selector_data['source'] = 'code_chunks'  # Mark as from code chunks
                     selector_data['needs_generation'] = False
-                    logger.info(f"   ✅ Generated selector for '{element}': {selector}")
+                    generated_count += 1
+                    logger.info(f"      ✅ Generated selector: {selector}")
                 else:
-                    logger.warning(f"   ⚠️  Could not find selector for '{element}' in vector DB")
+                    logger.warning(f"      ⚠️  Could not find selector in vector DB")
+
+    logger.info(f"📊 Code chunks: {generated_count}/{total_missing} selectors generated")
 
     return test_cases
 
@@ -1427,18 +1517,46 @@ def extract_elements_from_step(step: str) -> List[str]:
     """Extract UI elements from step description"""
 
     patterns = [
-        r'click (?:on )?(?:the )?["\']?([^"\']+)["\']? button',
-        r'fill (?:in )?(?:the )?["\']?([^"\']+)["\']? field',
-        r'select (?:the )?["\']?([^"\']+)["\']?',
-        r'verify (?:the )?["\']?([^"\']+)["\']?',
+        # Click patterns
+        r'click (?:on )?(?:the )?["\']?([^"\']+)["\']?\s*(?:button|link|icon|element)?',
+        r'open (?:the )?["\']?([^"\']+)["\']?\s*(?:modal|dropdown|menu|editor)?',
+
+        # Fill/input patterns
+        r'fill (?:in )?(?:the )?["\']?([^"\']+)["\']?\s*(?:field|input|textbox)?',
+        r'enter (?:the )?["\']?([^"\']+)["\']?\s*(?:field|input)?',
+
+        # Select patterns
+        r'select (?:the )?["\']?([^"\']+)["\']?\s*(?:option|dropdown|status)?',
+        r'choose (?:the )?["\']?([^"\']+)["\']?',
+
+        # Navigate patterns
+        r'navigate to (?:the )?["\']?([^"\']+)["\']?\s*(?:page|view|module)?',
+        r'access (?:the )?["\']?([^"\']+)["\']?\s*(?:page|section)?',
+
+        # Verify patterns
+        r'verify (?:that )?(?:the )?["\']?([^"\']+)["\']?\s*(?:is |displays?|appears?|stage|column)?',
+        r'check (?:that )?(?:the )?["\']?([^"\']+)["\']?',
+
+        # Save patterns
+        r'save (?:the )?(?:changes )?(?:in )?(?:the )?["\']?([^"\']+)?["\']?',
+
+        # Generic action patterns
+        r'(?:the )?["\']([^"\']{3,40})["\'](?:\s+(?:stage|column|button|field|dropdown|modal|page|status))',
     ]
 
     elements = []
     for pattern in patterns:
         matches = re.findall(pattern, step, re.IGNORECASE)
-        elements.extend(matches)
+        elements.extend([m.strip() for m in matches if m and m.strip()])
 
-    return list(set(elements))[:3]
+    # Clean up elements
+    cleaned_elements = []
+    for elem in elements:
+        # Remove common words that are too generic
+        if elem.lower() not in ['the', 'a', 'an', 'in', 'on', 'at', 'to', 'for', 'changes', 'save']:
+            cleaned_elements.append(elem)
+
+    return list(set(cleaned_elements))[:5]  # Return up to 5 unique elements
 
 
 def query_selector_from_db(
@@ -1458,13 +1576,19 @@ def query_selector_from_db(
 
             if results and results.get('documents') and results['documents'][0]:
                 metadata = results['metadatas'][0][0] if results.get('metadatas') else {}
+                selector = metadata.get('data-testid') or metadata.get('id')
 
-                return {
-                    'element': element,
-                    'selector': metadata.get('data-testid') or metadata.get('id'),
-                    'confidence': 0.8,
-                    'from_db': True
-                }
+                logger.debug(f"      Query result for '{element}': metadata={metadata}, selector={selector}")
+
+                if selector:
+                    return {
+                        'element': element,
+                        'selector': selector,
+                        'confidence': 0.8,
+                        'from_db': True
+                    }
+        else:
+            logger.debug("      Vector system has no jsx_elements_collection")
     except Exception as e:
         logger.debug(f"Selector query failed: {e}")
 
