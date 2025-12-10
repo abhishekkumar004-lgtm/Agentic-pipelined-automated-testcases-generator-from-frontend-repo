@@ -832,6 +832,11 @@ class TestIntegrationEngine:
         except SyntaxError as e:
             validation['valid'] = False
             validation['errors'].append(f"Syntax error: {e}")
+            # Debug: Save the problematic content to a file for inspection
+            debug_file = test_file_path.parent / f"{test_file_path.stem}_debug_error.py"
+            with open(debug_file, 'w', encoding='utf-8') as f:
+                f.write(updated_content)
+            logger.error(f"   Debug content saved to: {debug_file}")
             return validation
 
         if 'def test_login' not in updated_content.lower():

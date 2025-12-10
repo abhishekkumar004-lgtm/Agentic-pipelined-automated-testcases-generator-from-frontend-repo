@@ -895,17 +895,22 @@ Return ONLY the complete TypeScript test code, ready to run.
     test_extension = ".spec.ts" if test_framework == "playwright" else ".py"
     test_file = output_dir / f"{args.module}_test{test_extension}"
 
+    # Format the summary as proper comments by adding # prefix to each line
+    summary_lines = args.summary.split('\n')
+    formatted_summary = '\n'.join(f"# {line}" for line in summary_lines if line.strip())
+
     standalone_test_content = f"""# {args.module} - E2E Tests
 # Generated using: {"Agent Pipeline + Hybrid DB" if (args.use_agents and AGENTS_AVAILABLE) else "Simple Mode + Hybrid DB"}
 #
-# User Flow: {args.summary}
+# User Flow:
+{formatted_summary}
 #
 # Pipeline:
 # - Hybrid DB Query: {'✅' if use_hybrid else '❌'}
 # - Agent Pipeline: {'✅' if (args.use_agents and AGENTS_AVAILABLE) else '❌'}
 # - Fields Found: {len(fields)}
 # - Steps: {len(flow_data.get('steps', []))}
-
+#
 {test_code}
 """
 
