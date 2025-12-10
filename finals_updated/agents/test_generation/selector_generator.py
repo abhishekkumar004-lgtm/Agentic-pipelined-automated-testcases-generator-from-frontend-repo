@@ -598,6 +598,126 @@ class SelectorGeneratorAgent(LayeredAgent):
 
         return xpaths[:3]  # Limit to top 3 XPath alternatives
 
+    def generate_context_aware_xpath(self, field_name: str, base_selector: str,
+                                     component_name: str, behavioral_context: Optional[Dict] = None) -> Dict[str, Any]:
+        """
+        Generate xpath scoped to component/modal context using behavioral data
+
+        Transforms generic xpaths like //input[@name='amount']
+        into context-aware xpaths like //div[@data-modal='create']//input[@name='amount']
+
+        Args:
+            field_name: Field identifier (e.g., 'amount', 'email')
+            base_selector: Base CSS or xpath selector
+            component_name: Component name for context
+            behavioral_context: Behavioral data from query_behavioral_context()
+
+        Returns:
+            Dict containing:
+            - xpath: Context-scoped xpath
+            - wait_condition: Wait condition for parent element
+            - confidence: Confidence score (0-1)
+            - scope_type: 'modal', 'component', or 'generic'
+        """
+
+        logger.info(f"  🎯 Generating context-aware xpath for: {field_name} in {component_name}")
+
+        # If no behavioral context, query it now
+        if not behavioral_context and self.hybrid_system:
+            try:
+                behavioral_context = self.hybrid_system.query_behavioral_context(
+                    component_name=component_name,
+                    field_name=field_name
+                )
+            except Exception as e:
+                logger.warning(f"  ⚠️ Failed to query behavioral context: {e}")
+                behavioral_context = {}
+
+        if not behavioral_context:
+            behavioral_context = {}
+
+        # Convert CSS to xpath if needed
+        if base_selector.startswith('//'):
+            base_xpath = base_selector
+        else:
+            # Simple CSS to xpath conversion
+            if '[name=' in base_selector:
+                name_match = re.search(r"\[name=['\"]([^'\"]+)['\"]\]", base_selector)
+                if name_match:
+                    base_xpath = f"//input[@name='{name_match.group(1)}']"
+                else:
+                    base_xpath = f"//*[contains(@class, '{base_selector}')]"
+            elif base_selector.startswith('.'):
+                base_xpath = f"//*[contains(@class, '{base_selector[1:]}')]"
+            elif base_selector.startswith('#'):
+                base_xpath = f"//*[@id='{base_selector[1:]}']"
+            else:
+                base_xpath = f"//{base_selector}"
+
+        # Check for modal context
+        modal_context = behavioral_context.get('modal_context')
+        component_data_attr = behavioral_context.get('component_data_attr')
+
+        result = {
+            'field_name': field_name,
+            'base_xpath': base_xpath,
+            'scoped_xpath': None,
+            'wait_condition': None,
+            'confidence': 0.7,  # Default
+            'scope_type': 'generic'
+        }
+
+        if modal_context:
+            # Scope to modal
+            modal_xpath = f"//div[@data-modal='{modal_context}']"
+            result['scoped_xpath'] = f"{modal_xpath}{base_xpath}"
+            result['wait_condition'] = {
+                'type': 'visibility',
+                'locator_type': 'XPATH',
+                'locator': modal_xpath,
+                'timeout': 10,
+                'description': f"Wait for {modal_context} modal to appear"
+            }
+            result['confidence'] = 0.95
+            result['scope_type'] = 'modal'
+            logger.info(f"    ✅ Scoped to modal: {modal_context}")
+
+        elif component_data_attr:
+            # Scope to component
+            comp_xpath = f"//div[{component_data_attr}]"
+            result['scoped_xpath'] = f"{comp_xpath}{base_xpath}"
+            result['wait_condition'] = {
+                'type': 'presence',
+                'locator_type': 'XPATH',
+                'locator': comp_xpath,
+                'timeout': 5,
+                'description': f"Wait for {component_name} component to be present"
+            }
+            result['confidence'] = 0.85
+            result['scope_type'] = 'component'
+            logger.info(f"    ✅ Scoped to component: {component_name}")
+
+        else:
+            # Generic xpath (no scoping)
+            result['scoped_xpath'] = base_xpath
+            result['confidence'] = 0.7
+            result['scope_type'] = 'generic'
+            logger.info(f"    ⚠️ No behavioral context found, using generic xpath")
+
+        # Add alternative xpaths using label/placeholder
+        alternatives = []
+
+        # Try label-based xpath
+        field_label = field_name.replace('_', ' ').title()
+        alternatives.append(f"//label[contains(text(), '{field_label}')]/following-sibling::input")
+
+        # Try placeholder-based xpath
+        alternatives.append(f"//input[@placeholder='{field_label}']")
+
+        result['alternative_xpaths'] = alternatives[:2]
+
+        return result
+
     def _extract_attribute_value(self, selector: str, attribute: str) -> Optional[str]:
         """Extract attribute value from CSS selector"""
 

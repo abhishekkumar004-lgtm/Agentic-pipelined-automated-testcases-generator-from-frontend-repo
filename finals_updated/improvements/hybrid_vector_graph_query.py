@@ -99,6 +99,159 @@ class HybridVectorGraphQuery:
 
         return result
 
+    def query_behavioral_context(self, component_name: str,
+                                 field_name: Optional[str] = None) -> Dict[str, Any]:
+        """
+        Query ALL behavioral data for a component/field
+
+        Returns behavioral context including:
+        - event_handlers: onClick, onChange events that trigger actions
+        - state_patterns: Modal states, loading states, toast messages
+        - validation_rules: Field validation rules and error messages
+        - api_interactions: API endpoints and response patterns
+        - parent_component: Parent component name
+        - modal_context: Modal identifier if field is in a modal
+
+        This data enables:
+        1. Context-aware xpath generation (scoped to modal/component)
+        2. Flow sequencing (knowing which button opens which modal)
+        3. Validation testing (positive + negative cases)
+        4. Wait conditions (loading states, modal visibility)
+        """
+
+        logger.info(f"🔍 Querying behavioral context for: {component_name}")
+
+        context = {
+            'event_handlers': [],
+            'state_patterns': [],
+            'validation_rules': [],
+            'api_interactions': [],
+            'parent_component': component_name,
+            'modal_context': None,
+            'component_data_attr': None
+        }
+
+        # Query event handlers
+        if self.vector_system.event_handlers:
+            try:
+                events = self.vector_system.event_handlers.query(
+                    query_texts=[component_name],
+                    n_results=20
+                )
+
+                for i, doc in enumerate(events['documents'][0]):
+                    meta = events['metadatas'][0][i]
+                    handler_data = {
+                        'event': meta.get('event_type', ''),
+                        'handler': doc[:200],
+                        'component': meta.get('component_name', ''),
+                        'file': meta.get('file_path', ''),
+                        'full_handler': doc
+                    }
+                    context['event_handlers'].append(handler_data)
+
+                logger.info(f"  ✅ Found {len(context['event_handlers'])} event handlers")
+            except Exception as e:
+                logger.warning(f"  ⚠️ Event handler query failed: {e}")
+
+        # Query state patterns
+        if self.vector_system.state_patterns:
+            try:
+                states = self.vector_system.state_patterns.query(
+                    query_texts=[component_name],
+                    n_results=20
+                )
+
+                for i, doc in enumerate(states['documents'][0]):
+                    meta = states['metadatas'][0][i]
+                    state_data = {
+                        'state': meta.get('state_name', ''),
+                        'type': meta.get('state_type', ''),
+                        'component': meta.get('component_name', ''),
+                        'pattern': doc,
+                        'file': meta.get('file_path', '')
+                    }
+                    context['state_patterns'].append(state_data)
+
+                    # Detect modal context
+                    state_type = state_data.get('type', '').lower()
+                    state_name = state_data.get('state', '').lower()
+
+                    if 'modal' in state_type or 'modal' in state_name:
+                        # Extract modal identifier
+                        if not context['modal_context']:
+                            modal_name = state_data['state'].replace('Modal', '').replace('modal', '')
+                            # Convert camelCase to kebab-case
+                            import re
+                            modal_context = re.sub('([a-z])([A-Z])', r'\1-\2', modal_name).lower()
+                            context['modal_context'] = modal_context
+                            context['component_data_attr'] = f"data-modal='{modal_context}'"
+                            logger.info(f"  🎯 Detected modal context: {modal_context}")
+
+                logger.info(f"  ✅ Found {len(context['state_patterns'])} state patterns")
+            except Exception as e:
+                logger.warning(f"  ⚠️ State pattern query failed: {e}")
+
+        # Query validation rules (if field_name provided)
+        if field_name and self.vector_system.validation_rules:
+            try:
+                validations = self.vector_system.validation_rules.query(
+                    query_texts=[field_name, component_name],
+                    n_results=10
+                )
+
+                for i, doc in enumerate(validations['documents'][0]):
+                    meta = validations['metadatas'][0][i]
+                    context['validation_rules'].append({
+                        'field': meta.get('field_name', ''),
+                        'rules': meta.get('validation_chain', ''),
+                        'error_message': meta.get('error_message', ''),
+                        'pattern': doc,
+                        'file': meta.get('file_path', '')
+                    })
+
+                logger.info(f"  ✅ Found {len(context['validation_rules'])} validation rules for {field_name}")
+            except Exception as e:
+                logger.warning(f"  ⚠️ Validation rule query failed: {e}")
+
+        # Query API interactions
+        if self.vector_system.api_interactions:
+            try:
+                apis = self.vector_system.api_interactions.query(
+                    query_texts=[component_name],
+                    n_results=10
+                )
+
+                for i, doc in enumerate(apis['documents'][0]):
+                    meta = apis['metadatas'][0][i]
+                    context['api_interactions'].append({
+                        'endpoint': meta.get('endpoint', ''),
+                        'method': meta.get('method', ''),
+                        'success_code': meta.get('success_status', ''),
+                        'pattern': doc,
+                        'component': meta.get('component_name', '')
+                    })
+
+                logger.info(f"  ✅ Found {len(context['api_interactions'])} API interactions")
+            except Exception as e:
+                logger.warning(f"  ⚠️ API interaction query failed: {e}")
+
+        # If no modal context detected but we have component name, create a data attribute
+        if not context['modal_context'] and component_name:
+            # Convert component name to data attribute format
+            import re
+            data_attr = re.sub('([a-z])([A-Z])', r'\1-\2', component_name).lower()
+            context['component_data_attr'] = f"data-component='{data_attr}'"
+
+        logger.info(f"✅ Behavioral context retrieved for {component_name}")
+        logger.info(f"   Event handlers: {len(context['event_handlers'])}")
+        logger.info(f"   State patterns: {len(context['state_patterns'])}")
+        logger.info(f"   Validation rules: {len(context['validation_rules'])}")
+        logger.info(f"   API interactions: {len(context['api_interactions'])}")
+        logger.info(f"   Modal context: {context['modal_context']}")
+
+        return context
+
     def _get_related_components(self, module_name: str) -> List[str]:
         """Get components related via imports or usage"""
         if not self.graph_available:

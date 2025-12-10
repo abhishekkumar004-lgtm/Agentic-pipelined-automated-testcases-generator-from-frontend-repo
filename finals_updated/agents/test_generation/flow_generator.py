@@ -860,6 +860,226 @@ Return ONLY the JSON, no other text."""
             correlation_id=correlation_id
         )
 
+    def generate_flow_with_behavioral_context(self, test_scenario: str, component_name: str,
+                                              behavioral_context: Optional[Dict] = None) -> List[Dict[str, Any]]:
+        """
+        Generate test flow with behavioral awareness
+
+        Uses event_handlers, state_patterns, validation_rules, and api_interactions
+        to create comprehensive test flows including:
+        1. Modal navigation (from event_handlers)
+        2. Loading state waits (from state_patterns)
+        3. Validation testing (from validation_rules)
+        4. Error/success assertions (from state_patterns)
+
+        Args:
+            test_scenario: Test description
+            component_name: Component being tested
+            behavioral_context: Behavioral data from query_behavioral_context()
+
+        Returns:
+            List of flow steps with behavioral enhancements
+        """
+
+        logger.info(f"🔄 Generating behavioral-aware flow for: {component_name}")
+
+        # If no behavioral context, query it now
+        if not behavioral_context and self.hybrid_system:
+            try:
+                behavioral_context = self.hybrid_system.query_behavioral_context(
+                    component_name=component_name
+                )
+            except Exception as e:
+                logger.warning(f"⚠️ Failed to query behavioral context: {e}")
+                behavioral_context = {}
+
+        if not behavioral_context:
+            behavioral_context = {}
+
+        flow_steps = []
+        step_number = 1
+
+        # STEP 1: Check if modal needs to be opened (from event_handlers)
+        modal_triggers = [
+            e for e in behavioral_context.get('event_handlers', [])
+            if 'modal' in e.get('handler', '').lower() or 'setmodal' in e.get('handler', '').lower()
+        ]
+
+        if modal_triggers:
+            # Add modal opening step
+            trigger = modal_triggers[0]
+            flow_steps.append({
+                'step_number': step_number,
+                'step_type': 'open_modal',
+                'action': 'click',
+                'target': trigger.get('component', 'button'),
+                'description': f"Click {trigger.get('component', 'button')} to open modal",
+                'event_handler': trigger.get('handler', ''),
+                'selector_hint': f"button containing '{trigger.get('component', '')}'"
+            })
+            step_number += 1
+
+            # Add modal wait step (from state_patterns)
+            modal_states = [
+                s for s in behavioral_context.get('state_patterns', [])
+                if 'modal' in s.get('type', '').lower() or 'modal' in s.get('state', '').lower()
+            ]
+
+            if modal_states:
+                modal_state = modal_states[0]
+                modal_context = behavioral_context.get('modal_context', 'modal')
+                flow_steps.append({
+                    'step_number': step_number,
+                    'step_type': 'wait_for_modal',
+                    'action': 'wait',
+                    'target': f"//div[@data-modal='{modal_context}']",
+                    'wait_condition': 'visibility',
+                    'timeout': 10,
+                    'description': f"Wait for {modal_context} modal to appear",
+                    'state_pattern': modal_state.get('state', '')
+                })
+                step_number += 1
+
+        # STEP 2: Add field interaction steps with validation
+        validation_rules = behavioral_context.get('validation_rules', [])
+
+        if validation_rules:
+            for rule in validation_rules[:3]:  # Limit to first 3 fields
+                field_name = rule.get('field', '')
+                rules = rule.get('rules', '')
+
+                # Add negative test step (invalid value)
+                flow_steps.append({
+                    'step_number': step_number,
+                    'step_type': 'test_validation_negative',
+                    'action': 'send_keys',
+                    'target': field_name,
+                    'value': 'INVALID',
+                    'description': f"Test validation for {field_name} with invalid value",
+                    'validation_rule': rules,
+                    'expected_error': rule.get('error_message', '')
+                })
+                step_number += 1
+
+                # Add error verification step
+                if rule.get('error_message'):
+                    flow_steps.append({
+                        'step_number': step_number,
+                        'step_type': 'verify_error',
+                        'action': 'assert',
+                        'target': '.error-toast',
+                        'expected_text': rule['error_message'],
+                        'description': f"Verify error message appears for {field_name}"
+                    })
+                    step_number += 1
+
+                # Add positive test step (valid value)
+                flow_steps.append({
+                    'step_number': step_number,
+                    'step_type': 'fill_field_positive',
+                    'action': 'send_keys',
+                    'target': field_name,
+                    'value': 'VALID_VALUE',
+                    'description': f"Fill {field_name} with valid value"
+                })
+                step_number += 1
+
+        # STEP 3: Add submit step
+        submit_handlers = [
+            e for e in behavioral_context.get('event_handlers', [])
+            if 'submit' in e.get('handler', '').lower() or 'onsubmit' in e.get('event', '').lower()
+        ]
+
+        if submit_handlers or 'create' in test_scenario.lower() or 'submit' in test_scenario.lower():
+            flow_steps.append({
+                'step_number': step_number,
+                'step_type': 'submit',
+                'action': 'click',
+                'target': 'submit_button',
+                'description': 'Click submit button',
+                'selector_hint': "button[@type='submit']"
+            })
+            step_number += 1
+
+        # STEP 4: Add loading state waits (from state_patterns)
+        loading_states = [
+            s for s in behavioral_context.get('state_patterns', [])
+            if 'loading' in s.get('state', '').lower() or 'spinner' in s.get('pattern', '').lower()
+        ]
+
+        if loading_states:
+            flow_steps.append({
+                'step_number': step_number,
+                'step_type': 'wait_for_loading',
+                'action': 'wait',
+                'target': '.loading-spinner',
+                'wait_condition': 'visibility',
+                'timeout': 5,
+                'description': 'Wait for loading spinner to appear'
+            })
+            step_number += 1
+
+            flow_steps.append({
+                'step_number': step_number,
+                'step_type': 'wait_for_api_response',
+                'action': 'wait',
+                'target': '.loading-spinner',
+                'wait_condition': 'invisibility',
+                'timeout': 10,
+                'description': 'Wait for API response (loading spinner disappears)'
+            })
+            step_number += 1
+
+        # STEP 5: Add success/error assertions (from state_patterns)
+        toast_patterns = [
+            s for s in behavioral_context.get('state_patterns', [])
+            if 'toast' in s.get('pattern', '').lower() or 'message' in s.get('pattern', '').lower()
+        ]
+
+        for toast in toast_patterns[:2]:  # Limit to first 2 toasts
+            if 'success' in toast['pattern'].lower():
+                flow_steps.append({
+                    'step_number': step_number,
+                    'step_type': 'verify_success',
+                    'action': 'assert',
+                    'target': '.success-toast',
+                    'expected_text': toast['pattern'][:50],
+                    'description': 'Verify success message appears'
+                })
+                step_number += 1
+            elif 'error' in toast['pattern'].lower():
+                flow_steps.append({
+                    'step_number': step_number,
+                    'step_type': 'verify_error_on_failure',
+                    'action': 'assert',
+                    'target': '.error-toast',
+                    'expected_text': toast['pattern'][:50],
+                    'description': 'Verify error message on failure (alternative path)'
+                })
+                step_number += 1
+
+        # STEP 6: Add modal close verification (if modal was opened)
+        if modal_triggers and behavioral_context.get('modal_context'):
+            modal_context = behavioral_context['modal_context']
+            flow_steps.append({
+                'step_number': step_number,
+                'step_type': 'verify_modal_closed',
+                'action': 'wait',
+                'target': f"//div[@data-modal='{modal_context}']",
+                'wait_condition': 'invisibility',
+                'timeout': 5,
+                'description': f'Verify {modal_context} modal closes after success'
+            })
+            step_number += 1
+
+        logger.info(f"✅ Generated {len(flow_steps)} behavioral-aware flow steps")
+        logger.info(f"   Modal navigation: {len([s for s in flow_steps if 'modal' in s['step_type']])} steps")
+        logger.info(f"   Validation testing: {len([s for s in flow_steps if 'validation' in s['step_type']])} steps")
+        logger.info(f"   Wait conditions: {len([s for s in flow_steps if s['action'] == 'wait'])} steps")
+        logger.info(f"   Assertions: {len([s for s in flow_steps if s['action'] == 'assert'])} steps")
+
+        return flow_steps
+
     def _create_error_response(self, original_message: AgentMessage, error_msg: str) -> AgentMessage:
         """Create error response message"""
         return AgentMessage(

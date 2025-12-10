@@ -60,7 +60,88 @@ class TestIntegrationEngine:
                 self.common_patterns_collection = self.client.get_collection("common_patterns")
             except:
                 self.common_patterns_collection = None
+
+        try:
+            self.module_coverage_collection = self.client.get_collection("module_coverage_map")
+        except:
+            logger.debug("module_coverage_map collection not found")
+            self.module_coverage_collection = None
+
+        try:
+            self.utilities_collection = self.client.get_collection("utilities_complete")
+        except:
+            logger.debug("utilities_complete collection not found")
+            self.utilities_collection = None
+
+        try:
+            self.xpath_patterns_collection = self.client.get_collection("xpath_patterns_library")
+        except:
+            logger.debug("xpath_patterns_library collection not found")
+            self.xpath_patterns_collection = None
+
         self.llm_client = None  # Will be set later
+
+    def suggest_utility_imports(self, test_content: str) -> List[str]:
+        """Suggest utility imports based on test content and utilities_complete collection
+
+        Analyzes test content and suggests relevant utility functions to import.
+
+        Returns:
+            List of import statements to add
+        """
+        if not self.utilities_collection:
+            return []
+
+        suggested_imports = []
+
+        try:
+            # Query for wait helpers if test has wait operations
+            if 'wait' in test_content.lower() or 'sleep' in test_content.lower():
+                results = self.utilities_collection.query(
+                    query_texts=["wait helper wait_for_element wait_for_visibility"],
+                    n_results=3
+                )
+                if results and results.get('metadatas') and results['metadatas'][0]:
+                    for metadata in results['metadatas'][0]:
+                        import_path = metadata.get('import_path', '')
+                        function_name = metadata.get('function_name', '')
+                        if import_path and function_name:
+                            suggested_imports.append(f"from {import_path} import {function_name}")
+
+            # Query for assertions if test has assert operations
+            if 'assert' in test_content.lower() or 'verify' in test_content.lower():
+                results = self.utilities_collection.query(
+                    query_texts=["assert helper assert_toast assert_element_text"],
+                    n_results=3
+                )
+                if results and results.get('metadatas') and results['metadatas'][0]:
+                    for metadata in results['metadatas'][0]:
+                        import_path = metadata.get('import_path', '')
+                        function_name = metadata.get('function_name', '')
+                        if import_path and function_name:
+                            import_stmt = f"from {import_path} import {function_name}"
+                            if import_stmt not in suggested_imports:
+                                suggested_imports.append(import_stmt)
+
+            # Query for data generators if test has form filling
+            if any(keyword in test_content.lower() for keyword in ['fill', 'input', 'form', 'data']):
+                results = self.utilities_collection.query(
+                    query_texts=["generate_test_data faker random_data"],
+                    n_results=2
+                )
+                if results and results.get('metadatas') and results['metadatas'][0]:
+                    for metadata in results['metadatas'][0]:
+                        import_path = metadata.get('import_path', '')
+                        function_name = metadata.get('function_name', '')
+                        if import_path and function_name:
+                            import_stmt = f"from {import_path} import {function_name}"
+                            if import_stmt not in suggested_imports:
+                                suggested_imports.append(import_stmt)
+
+        except Exception as e:
+            logger.debug(f"Utility import suggestion failed: {e}")
+
+        return suggested_imports
 
     def pre_generation_analysis(
         self,
@@ -111,8 +192,49 @@ class TestIntegrationEngine:
             'existing_page_methods': [],
             'test_file_structure': None,
             'page_file_structure': None,
-            'gaps_to_fill': []
+            'gaps_to_fill': [],
+            'existing_coverage': [],
+            'covered_scenarios': []
         }
+
+        # Step 0: Check module coverage map to avoid duplicate tests
+        if self.module_coverage_collection:
+            logger.info(f"\n📊 Step 0: Checking existing test coverage for '{module_name}'...")
+            try:
+                coverage_results = self.module_coverage_collection.query(
+                    query_texts=[f"{module_name} {user_summary}"],
+                    n_results=5
+                )
+
+                if coverage_results and coverage_results.get('metadatas') and coverage_results['metadatas'][0]:
+                    logger.info(f"   Found {len(coverage_results['metadatas'][0])} existing coverage entries:")
+                    for i, metadata in enumerate(coverage_results['metadatas'][0]):
+                        module_covered = metadata.get('module_name', '')
+                        scenarios = metadata.get('scenarios_covered', '').split(',')
+                        test_file = metadata.get('test_file_path', '')
+                        result['existing_coverage'].append({
+                            'module': module_covered,
+                            'scenarios': scenarios,
+                            'test_file': test_file
+                        })
+                        result['covered_scenarios'].extend(scenarios)
+                        logger.info(f"   {i+1}. {module_covered}: {len(scenarios)} scenarios in {test_file}")
+
+                    # Identify gaps
+                    user_keywords = set(user_summary.lower().split())
+                    covered_keywords = set(' '.join(result['covered_scenarios']).lower().split())
+                    gap_keywords = user_keywords - covered_keywords
+                    if gap_keywords:
+                        result['gaps_to_fill'] = list(gap_keywords)
+                        logger.info(f"   ⚠️  Gaps identified (not covered): {', '.join(list(gap_keywords)[:5])}")
+                    else:
+                        logger.info(f"   ✅ All scenarios appear to be covered")
+                else:
+                    logger.info(f"   ℹ️  No existing coverage found for {module_name}")
+            except Exception as e:
+                logger.warning(f"   ⚠️  Coverage query failed: {e}")
+        else:
+            logger.info(f"   ℹ️  Module coverage map not available (skipping duplicate check)")
 
         # Step 1: Find target test file using similarity search
         logger.info(f"\n📂 Step 1: Finding target test file for module '{module_name}'...")
@@ -1954,6 +2076,25 @@ Return ONLY valid JSON. No markdown. No explanations. No code blocks."""
             updated_page_content = None
 
         updated_content = updated_test_content
+
+        # Suggest utility imports based on test content
+        if self.utilities_collection:
+            logger.info("\n🔧 Analyzing test content for utility import suggestions...")
+            suggested_imports = self.suggest_utility_imports(updated_content)
+            if suggested_imports:
+                logger.info(f"   ✅ Suggested {len(suggested_imports)} utility imports:")
+                for imp in suggested_imports:
+                    logger.info(f"      - {imp}")
+
+                # Add imports to the beginning of file (after existing imports)
+                import_section = "\n".join(suggested_imports)
+                # Find the last import statement
+                import_lines = [line for line in updated_content.split('\n') if line.startswith(('import ', 'from '))]
+                if import_lines:
+                    last_import_idx = updated_content.rfind(import_lines[-1]) + len(import_lines[-1])
+                    updated_content = updated_content[:last_import_idx] + "\n" + import_section + updated_content[last_import_idx:]
+            else:
+                logger.info("   ℹ️  No additional utility imports needed")
 
         validation = self.validate_flow(test_file, updated_content)
         result['validation'] = validation
