@@ -220,6 +220,8 @@ Utilities: {', '.join(imports['utilities'][:5])}
 
         func_id = f"testfunc_{file_path.stem}_{func_name}_{hash(func_source[:100]) % 10000}"
 
+        imports = self._extract_all_imports(ast.parse(content), content)
+
         self.collections['test_functions'].add(
             ids=[func_id],
             documents=[f"""
@@ -238,6 +240,7 @@ Wait Conditions: {len(wait_patterns)}
             """],
             metadatas=[{
                 'function_name': func_name,
+                'test_file': file_path.name,
                 'file_name': file_path.name,
                 'file_path': str(file_path),
                 'docstring': docstring,
@@ -245,6 +248,7 @@ Wait Conditions: {len(wait_patterns)}
                 'xpaths_count': len(xpaths),
                 'assertions_count': len(assertions),
                 'page_objects': json.dumps(page_objects_called),
+                'imports': json.dumps(imports),
                 'wait_patterns': json.dumps(wait_patterns),
                 'type': 'test_function'
             }]

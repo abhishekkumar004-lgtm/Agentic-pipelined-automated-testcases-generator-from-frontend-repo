@@ -1,0 +1,866 @@
+{
+  "nodes": {},
+  "edges": [
+    {
+      "from": "testfile_test_amex_sftp_upload_66458",
+      "to": "pageobj_AmexSftp",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "AmexSftpUpload"
+      }
+    },
+    {
+      "from": "testfile_test_amex_sftp_upload_66458",
+      "to": "pageobj_AmexSftp",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "ReconDashboard"
+      }
+    },
+    {
+      "from": "testfile_test_amex_sftp_upload_66458",
+      "to": "pageobj_AmexSftp",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "AmexSftp"
+      }
+    },
+    {
+      "from": "testfile_test_amex_sftp_download_52101",
+      "to": "pageobj_AmexSftp",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "AmexSftp"
+      }
+    },
+    {
+      "from": "testfile_test_amex_sftp_download_52101",
+      "to": "pageobj_AmexSftp",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "ReconDashboard"
+      }
+    },
+    {
+      "from": "testfile_test_amex_sftp_download_52101",
+      "to": "pageobj_AmexSftp",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "AmexSftpDownload"
+      }
+    },
+    {
+      "from": "testfile_test_axis_upi_sftp_download_80693",
+      "to": "pageobj_AxisSftp",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "AxisSftp"
+      }
+    },
+    {
+      "from": "testfile_test_axis_upi_sftp_download_80693",
+      "to": "pageobj_AxisSftp",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "ReconDashboard"
+      }
+    },
+    {
+      "from": "testfile_test_axis_upi_sftp_download_80693",
+      "to": "pageobj_AxisSftp",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "AxisUpiSftpDownload"
+      }
+    },
+    {
+      "from": "testfile_test_axis_card_sftp_download_25449",
+      "to": "pageobj_AxisSftp",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "AxisSftp"
+      }
+    },
+    {
+      "from": "testfile_test_axis_card_sftp_download_25449",
+      "to": "pageobj_AxisSftp",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "ReconDashboard"
+      }
+    },
+    {
+      "from": "testfile_test_axis_card_sftp_download_25449",
+      "to": "pageobj_AxisSftp",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "AxisCardSftpDownload"
+      }
+    },
+    {
+      "from": "testfile_test_pa_payments_settings_webhooks_31006",
+      "to": "pageobj_PA_Login",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "PaPaymentsSettingsWebhooks"
+      }
+    },
+    {
+      "from": "testfile_test_pa_payments_settings_webhooks_31006",
+      "to": "pageobj_PA_Login",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "LoginPage"
+      }
+    },
+    {
+      "from": "testfile_test_pa_payments_settings_webhooks_31006",
+      "to": "pageobj_PA_Login",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "PaDashboard"
+      }
+    },
+    {
+      "from": "testfile_test_pa_sidenav_bar_module_visibility_50834",
+      "to": "pageobj_PA_Login",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "PaDashboard"
+      }
+    },
+    {
+      "from": "testfile_test_pa_sidenav_bar_module_visibility_50834",
+      "to": "pageobj_PA_Login",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "LoginPage"
+      }
+    },
+    {
+      "from": "testfile_test_pa_sidenav_bar_module_visibility_50834",
+      "to": "pageobj_PA_Login",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "PaSidenavBarModuleVisibility"
+      }
+    },
+    {
+      "from": "testfile_test_pa_payments_settings_conflicts_16275",
+      "to": "pageobj_PA_Login",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "LoginPage"
+      }
+    },
+    {
+      "from": "testfile_test_pa_payments_settings_conflicts_16275",
+      "to": "pageobj_PA_Login",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "PaPaymentsSettingsConflicts"
+      }
+    },
+    {
+      "from": "testfile_test_pa_payments_settings_conflicts_16275",
+      "to": "pageobj_PA_Login",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "PaDashboard"
+      }
+    },
+    {
+      "from": "testfile_test_pa_payments_settings_general_3411",
+      "to": "pageobj_PA_Login",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "PaDashboard"
+      }
+    },
+    {
+      "from": "testfile_test_pa_payments_settings_general_3411",
+      "to": "pageobj_OffersConfiguration",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "PaDashboard"
+      }
+    },
+    {
+      "from": "testfile_test_pa_payments_settings_general_3411",
+      "to": "pageobj_PA_Login",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "LoginPage"
+      }
+    },
+    {
+      "from": "testfile_test_pa_payments_settings_general_3411",
+      "to": "pageobj_OffersConfiguration",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "LoginPage"
+      }
+    },
+    {
+      "from": "testfile_test_pa_payments_settings_general_3411",
+      "to": "pageobj_PA_Login",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "PaPaymentsSettingsGeneral"
+      }
+    },
+    {
+      "from": "testfile_test_pa_payments_settings_general_3411",
+      "to": "pageobj_OffersConfiguration",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "PaPaymentsSettingsGeneral"
+      }
+    },
+    {
+      "from": "testfile_test_pa_payments_settings_general_3411",
+      "to": "pageobj_PA_Login",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "OffersOffersConfiguration"
+      }
+    },
+    {
+      "from": "testfile_test_pa_payments_settings_general_3411",
+      "to": "pageobj_OffersConfiguration",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "OffersOffersConfiguration"
+      }
+    },
+    {
+      "from": "testfile_test_pa_pay_ord_adv_src_sel_ord_type_n_sel_ord_status_filter_44207",
+      "to": "pageobj_PA_Login",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "LoginPage"
+      }
+    },
+    {
+      "from": "testfile_test_pa_pay_ord_adv_src_sel_ord_type_n_sel_ord_status_filter_44207",
+      "to": "pageobj_PA_Login",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "PaPayOrdAdvSrcSelOrdTypeNSelOrdStatusFilter"
+      }
+    },
+    {
+      "from": "testfile_test_pa_pay_ord_adv_src_sel_ord_type_n_sel_ord_status_filter_44207",
+      "to": "pageobj_PA_Login",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "PaDashboard"
+      }
+    },
+    {
+      "from": "testfile_test_pa_pay_ord_src_drpdwn_clr_fil_n_cust_cols_1921",
+      "to": "pageobj_PA_Login",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "LoginPage"
+      }
+    },
+    {
+      "from": "testfile_test_pa_pay_ord_src_drpdwn_clr_fil_n_cust_cols_1921",
+      "to": "pageobj_PA_Login",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "PaPayOrdSrcDrpdwnClrFilNCustCols"
+      }
+    },
+    {
+      "from": "testfile_test_pa_pay_ord_src_drpdwn_clr_fil_n_cust_cols_1921",
+      "to": "pageobj_PA_Login",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "PaDashboard"
+      }
+    },
+    {
+      "from": "testfile_test_pa_pay_ord_date_range_picker_32884",
+      "to": "pageobj_PA_Login",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "LoginPage"
+      }
+    },
+    {
+      "from": "testfile_test_pa_pay_ord_date_range_picker_32884",
+      "to": "pageobj_PA_Login",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "PaDashboard"
+      }
+    },
+    {
+      "from": "testfile_test_pa_pay_ord_date_range_picker_32884",
+      "to": "pageobj_PA_Login",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "PaPayOrdDateRangePicker"
+      }
+    },
+    {
+      "from": "testfile_test_pa_pay_ord_adv_src_n_select_currency_4351",
+      "to": "pageobj_PA_Login",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "LoginPage"
+      }
+    },
+    {
+      "from": "testfile_test_pa_pay_ord_adv_src_n_select_currency_4351",
+      "to": "pageobj_PA_Login",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "PaPayOrdAdvSrcNSelectCurrency"
+      }
+    },
+    {
+      "from": "testfile_test_pa_pay_ord_adv_src_n_select_currency_4351",
+      "to": "pageobj_PA_Login",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "PaDashboard"
+      }
+    },
+    {
+      "from": "testfile_test_pa_pay_ord_sel_ord_type_n_sel_ord_status_filter_33428",
+      "to": "pageobj_PA_Login",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "PaPayOrdSelOrdTypeNSelOrdStatusFilter"
+      }
+    },
+    {
+      "from": "testfile_test_pa_pay_ord_sel_ord_type_n_sel_ord_status_filter_33428",
+      "to": "pageobj_PA_Login",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "LoginPage"
+      }
+    },
+    {
+      "from": "testfile_test_pa_pay_ord_sel_ord_type_n_sel_ord_status_filter_33428",
+      "to": "pageobj_PA_Login",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "PaDashboard"
+      }
+    },
+    {
+      "from": "testfile_test_pa_pay_ord_high_prior_table_17740",
+      "to": "pageobj_PA_Login",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "LoginPage"
+      }
+    },
+    {
+      "from": "testfile_test_pa_pay_ord_high_prior_table_17740",
+      "to": "pageobj_PA_Login",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "PaPayOrdHighPriorTable"
+      }
+    },
+    {
+      "from": "testfile_test_pa_pay_ord_high_prior_table_17740",
+      "to": "pageobj_PA_Login",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "PaDashboard"
+      }
+    },
+    {
+      "from": "testfile_test_pa_payments_transactions_analytics_by_txns_mode_9315",
+      "to": "pageobj_PA_Login",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "PaDashboard"
+      }
+    },
+    {
+      "from": "testfile_test_pa_payments_transactions_analytics_by_txns_mode_9315",
+      "to": "pageobj_PA_Login",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "LoginPage"
+      }
+    },
+    {
+      "from": "testfile_test_pa_payments_transactions_analytics_by_txns_mode_9315",
+      "to": "pageobj_PA_Login",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "PaPaymentsTransactionsAnalyticsByTxnsMode"
+      }
+    },
+    {
+      "from": "testfile_test_pa_payments_transactions_analytics_by_orders_mode_12329",
+      "to": "pageobj_PA_Login",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "PaPaymentsTransactionsAnalyticsByOrdersMode"
+      }
+    },
+    {
+      "from": "testfile_test_pa_payments_transactions_analytics_by_orders_mode_12329",
+      "to": "pageobj_PA_Login",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "LoginPage"
+      }
+    },
+    {
+      "from": "testfile_test_pa_payments_transactions_analytics_by_orders_mode_12329",
+      "to": "pageobj_PA_Login",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "PaDashboard"
+      }
+    },
+    {
+      "from": "testfile_test_pa_payments_refunds_analytics_74266",
+      "to": "pageobj_PA_Login",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "PaDashboard"
+      }
+    },
+    {
+      "from": "testfile_test_pa_payments_refunds_analytics_74266",
+      "to": "pageobj_PA_Login",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "LoginPage"
+      }
+    },
+    {
+      "from": "testfile_test_pa_payments_refunds_analytics_74266",
+      "to": "pageobj_PA_Login",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "PaPaymentsRefundsAnalytics"
+      }
+    },
+    {
+      "from": "testfile_test_offer_configuration_update_flow_16879",
+      "to": "pageobj_OffersCreateConfiguration",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "EcDashboard"
+      }
+    },
+    {
+      "from": "testfile_test_offer_configuration_update_flow_16879",
+      "to": "pageobj_BatchOffers",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "EcDashboard"
+      }
+    },
+    {
+      "from": "testfile_test_offer_configuration_update_flow_16879",
+      "to": "pageobj_OffersCreateConfiguration",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "OfferConfigurationUpdateFlow"
+      }
+    },
+    {
+      "from": "testfile_test_offer_configuration_update_flow_16879",
+      "to": "pageobj_BatchOffers",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "OfferConfigurationUpdateFlow"
+      }
+    },
+    {
+      "from": "testfile_test_offer_configuration_update_flow_16879",
+      "to": "pageobj_OffersCreateConfiguration",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "OffersBatchOffer"
+      }
+    },
+    {
+      "from": "testfile_test_offer_configuration_update_flow_16879",
+      "to": "pageobj_BatchOffers",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "OffersBatchOffer"
+      }
+    },
+    {
+      "from": "testfile_test_offer_configuration_update_flow_16879",
+      "to": "pageobj_OffersCreateConfiguration",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "OfferCreation"
+      }
+    },
+    {
+      "from": "testfile_test_offer_configuration_update_flow_16879",
+      "to": "pageobj_BatchOffers",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "OfferCreation"
+      }
+    },
+    {
+      "from": "testfile_test_offer_configuration_duplicate_flow_29479",
+      "to": "pageobj_BatchOffers",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "EcDashboard"
+      }
+    },
+    {
+      "from": "testfile_test_offer_configuration_duplicate_flow_29479",
+      "to": "pageobj_OffersCreateConfiguration",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "EcDashboard"
+      }
+    },
+    {
+      "from": "testfile_test_offer_configuration_duplicate_flow_29479",
+      "to": "pageobj_BatchOffers",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "OfferConfigurationDuplicateFlow"
+      }
+    },
+    {
+      "from": "testfile_test_offer_configuration_duplicate_flow_29479",
+      "to": "pageobj_OffersCreateConfiguration",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "OfferConfigurationDuplicateFlow"
+      }
+    },
+    {
+      "from": "testfile_test_offer_configuration_duplicate_flow_29479",
+      "to": "pageobj_BatchOffers",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "OffersBatchOffer"
+      }
+    },
+    {
+      "from": "testfile_test_offer_configuration_duplicate_flow_29479",
+      "to": "pageobj_OffersCreateConfiguration",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "OffersBatchOffer"
+      }
+    },
+    {
+      "from": "testfile_test_offer_configuration_duplicate_flow_29479",
+      "to": "pageobj_BatchOffers",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "OfferCreation"
+      }
+    },
+    {
+      "from": "testfile_test_offer_configuration_duplicate_flow_29479",
+      "to": "pageobj_OffersCreateConfiguration",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "OfferCreation"
+      }
+    },
+    {
+      "from": "testfile_test_offers_batch_offer_37030",
+      "to": "pageobj_OffersConfiguration",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "EcDashboard"
+      }
+    },
+    {
+      "from": "testfile_test_offers_batch_offer_37030",
+      "to": "pageobj_BatchOffers",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "EcDashboard"
+      }
+    },
+    {
+      "from": "testfile_test_offers_batch_offer_37030",
+      "to": "pageobj_BatchTransaction",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "EcDashboard"
+      }
+    },
+    {
+      "from": "testfile_test_offers_batch_offer_37030",
+      "to": "pageobj_BatchRefunds",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "EcDashboard"
+      }
+    },
+    {
+      "from": "testfile_test_offers_batch_offer_37030",
+      "to": "pageobj_OffersConfiguration",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "OffersBatchOffer"
+      }
+    },
+    {
+      "from": "testfile_test_offers_batch_offer_37030",
+      "to": "pageobj_BatchOffers",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "OffersBatchOffer"
+      }
+    },
+    {
+      "from": "testfile_test_offers_batch_offer_37030",
+      "to": "pageobj_BatchTransaction",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "OffersBatchOffer"
+      }
+    },
+    {
+      "from": "testfile_test_offers_batch_offer_37030",
+      "to": "pageobj_BatchRefunds",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "OffersBatchOffer"
+      }
+    },
+    {
+      "from": "testfile_test_offers_batch_offer_37030",
+      "to": "pageobj_OffersConfiguration",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "OffersOffersConfiguration"
+      }
+    },
+    {
+      "from": "testfile_test_offers_batch_offer_37030",
+      "to": "pageobj_BatchOffers",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "OffersOffersConfiguration"
+      }
+    },
+    {
+      "from": "testfile_test_offers_batch_offer_37030",
+      "to": "pageobj_BatchTransaction",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "OffersOffersConfiguration"
+      }
+    },
+    {
+      "from": "testfile_test_offers_batch_offer_37030",
+      "to": "pageobj_BatchRefunds",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "OffersOffersConfiguration"
+      }
+    },
+    {
+      "from": "testfile_test_offers_configuration_create_flow_30151",
+      "to": "pageobj_OffersCreateConfiguration",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "OffersBatchOffer"
+      }
+    },
+    {
+      "from": "testfile_test_offers_configuration_create_flow_30151",
+      "to": "pageobj_BatchOffers",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "OffersBatchOffer"
+      }
+    },
+    {
+      "from": "testfile_test_offers_configuration_create_flow_30151",
+      "to": "pageobj_OffersCreateConfiguration",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "EcDashboard"
+      }
+    },
+    {
+      "from": "testfile_test_offers_configuration_create_flow_30151",
+      "to": "pageobj_BatchOffers",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "EcDashboard"
+      }
+    },
+    {
+      "from": "testfile_test_offers_configuration_create_flow_30151",
+      "to": "pageobj_OffersCreateConfiguration",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "OfferCreation"
+      }
+    },
+    {
+      "from": "testfile_test_offers_configuration_create_flow_30151",
+      "to": "pageobj_BatchOffers",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "OfferCreation"
+      }
+    },
+    {
+      "from": "testfile_test_offers_configuration_create_flow_30151",
+      "to": "pageobj_OffersCreateConfiguration",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "OffersConfigurationCreateFlow"
+      }
+    },
+    {
+      "from": "testfile_test_offers_configuration_create_flow_30151",
+      "to": "pageobj_BatchOffers",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "OffersConfigurationCreateFlow"
+      }
+    },
+    {
+      "from": "testfile_test_monitoring_alerts_77934",
+      "to": "pageobj_MonitoringAlerts",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "MonitoringAlerts"
+      }
+    },
+    {
+      "from": "testfile_test_monitoring_alerts_77934",
+      "to": "pageobj_MonitoringReports",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "MonitoringAlerts"
+      }
+    },
+    {
+      "from": "testfile_test_monitoring_alerts_77934",
+      "to": "pageobj_PageSizeNPagination",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "MonitoringAlerts"
+      }
+    },
+    {
+      "from": "testfile_test_monitoring_alerts_77934",
+      "to": "pageobj_MonitoringAlerts",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "EcDashboard"
+      }
+    },
+    {
+      "from": "testfile_test_monitoring_alerts_77934",
+      "to": "pageobj_MonitoringReports",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "EcDashboard"
+      }
+    },
+    {
+      "from": "testfile_test_monitoring_alerts_77934",
+      "to": "pageobj_PageSizeNPagination",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "EcDashboard"
+      }
+    },
+    {
+      "from": "testfile_test_monitoring_alerts_77934",
+      "to": "pageobj_MonitoringAlerts",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "MonitoringReports"
+      }
+    },
+    {
+      "from": "testfile_test_monitoring_alerts_77934",
+      "to": "pageobj_MonitoringReports",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "MonitoringReports"
+      }
+    },
+    {
+      "from": "testfile_test_monitoring_alerts_77934",
+      "to": "pageobj_PageSizeNPagination",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "MonitoringReports"
+      }
+    },
+    {
+      "from": "testfile_test_monitoring_customisable_reports_44860",
+      "to": "pageobj_MonitoringReports",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "MonitoringReports"
+      }
+    },
+    {
+      "from": "testfile_test_monitoring_customisable_reports_44860",
+      "to": "pageobj_MonitoringReports",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "MonitoringCustomisableReports"
+      }
+    },
+    {
+      "from": "testfile_test_monitoring_customisable_reports_44860",
+      "to": "pageobj_MonitoringReports",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "EcDashboard"
+      }
+    },
+    {
+      "from": "testfile_test_monitoring_standard_reports_69244",
+      "to": "pageobj_MonitoringReports",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "MonitoringStandardReports"
+      }
+    },
+    {
+      "from": "testfile_test_monitoring_standard_reports_69244",
+      "to": "pageobj_MonitoringReports",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "EcDashboard"
+      }
+    },
+    {
+      "from": "testfile_test_monitoring_standard_reports_69244",
+      "to": "pageobj_MonitoringReports",
+      "type": "uses_page_object",
+      "metadata": {
+        "module": "MonitoringReports"
+      }
+    }
+  ],
+  "indexes": {
+    "by_type": {},
+    "by_module": {},
+    "by_page": {}
+  }
+}
