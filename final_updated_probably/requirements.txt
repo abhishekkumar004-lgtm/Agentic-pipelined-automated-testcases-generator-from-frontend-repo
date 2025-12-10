@@ -1,0 +1,24 @@
+# Core LLM dependencies
+anthropic
+python-dotenv
+pathlib
+google-cloud-aiplatform
+
+# Database dependencies
+chromadb>=0.4.0
+neo4j>=5.0.0
+psycopg2-binary>=2.9.0
+
+# Additional utilities
+numpy
+pandas
+asyncio
+concurrent.futures
+logging
+dataclasses
+hashlib
+json
+uuid
+datetime
+typing
+os

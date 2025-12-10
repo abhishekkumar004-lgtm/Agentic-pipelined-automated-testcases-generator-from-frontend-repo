@@ -1,0 +1,36 @@
+{
+  "vector_db": {
+    "type": "chromadb",
+    "path": "./data_updated/vector/chroma_data",
+    "collections": 15,
+    "status": "ready"
+  },
+  "automation_db": {
+    "type": "chromadb",
+    "path": "./data_updated/automation/chroma_data",
+    "status": "ready"
+  },
+  "graph_db": {
+    "type": "neo4j",
+    "uri": "bolt://localhost:7687",
+    "username": "neo4j",
+    "password": "password",
+    "path": "./data_updated/graph/chroma_data",
+    "status": "ready"
+  },
+  "postgres_db": {
+    "type": "postgresql",
+    "host": "localhost",
+    "port": 5432,
+    "database": "teststore",
+    "username": "postgres",
+    "password": "password",
+    "status": "ready"
+  },
+  "repository": {
+    "path": "/Users/abhishek.kumar.004/Desktop/text-to-sql-powerhouse/final_updated_probably",
+    "indexed": false
+  },
+  "created_at": "2025-12-10T00:00:00.000000",
+  "version": "3.0"
+}
