@@ -218,6 +218,22 @@ def main():
         vector_system = ComprehensiveVectorGraphSystem(vector_db_path=args.vector_db_path)
         use_hybrid = False
 
+    # Initialize AUTOMATION DATABASE (for proven selectors, patterns, utilities)
+    automation_db = None
+    if Path(args.automation_db_path).exists():
+        try:
+            import chromadb
+            from chromadb.config import Settings
+            automation_db = chromadb.PersistentClient(
+                path=args.automation_db_path,
+                settings=Settings(anonymized_telemetry=False)
+            )
+            logger.info("✅ Automation Vector DB loaded (for proven selectors)")
+        except Exception as e:
+            logger.warning(f"⚠️ Automation DB not available: {e}")
+    else:
+        logger.info("ℹ️  Automation DB not found (proven selectors unavailable)")
+
     # Initialize AGENTS if requested
     agents = {}
     if args.use_agents and AGENTS_AVAILABLE:
@@ -289,13 +305,49 @@ def main():
         print(f"✅ Test Plan: {test_plan.get('estimated_steps', 0)} steps, {test_plan.get('complexity', 'unknown')} complexity")
         print(f"   Context from DB: {test_plan.get('components_found', 0)} components, {test_plan.get('fields_found', 0)} fields")
 
-        # Use Flow Generator Agent WITH HYBRID DB QUERY
-        logger.info("🤖 AGENT: Flow Generator - Querying hybrid DB for flow patterns...")
-        flow_data = agents['flow_generator'].generate_flow(
-            module_name=args.module,
-            user_flow=args.summary,
-            test_plan=test_plan
-        )
+        # Use Flow Generator Agent WITH HYBRID DB QUERY + BEHAVIORAL CONTEXT
+        logger.info("🤖 AGENT: Flow Generator - Querying hybrid DB for flow patterns + behavioral data...")
+
+        # Query behavioral context for the module
+        behavioral_context = None
+        if use_hybrid:
+            try:
+                logger.info("   🔍 Querying behavioral context (event handlers, state patterns, validation rules)...")
+                behavioral_context = hybrid_system.query_behavioral_context(
+                    component_name=args.module,
+                    field_name=None
+                )
+                logger.info(f"   ✅ Behavioral context: {len(behavioral_context.get('event_handlers', []))} event handlers, "
+                          f"{len(behavioral_context.get('state_patterns', []))} state patterns, "
+                          f"{len(behavioral_context.get('validation_rules', []))} validation rules")
+            except Exception as e:
+                logger.warning(f"   ⚠️ Could not query behavioral context: {e}")
+
+        # Try behavioral-aware flow generation first
+        if behavioral_context and hasattr(agents['flow_generator'], 'generate_flow_with_behavioral_context'):
+            logger.info("   Using behavioral-aware flow generation")
+            flow_steps = agents['flow_generator'].generate_flow_with_behavioral_context(
+                test_scenario=args.summary,
+                component_name=args.module,
+                behavioral_context=behavioral_context
+            )
+            # Convert flow steps to flow_data format
+            flow_data = {
+                'flow_name': f"{args.module} - {args.summary[:50]}",
+                'steps': flow_steps,
+                'fields_to_extract': [],
+                'jsx_elements_found': len(behavioral_context.get('event_handlers', [])),
+                'buttons_found': sum(1 for e in behavioral_context.get('event_handlers', []) if 'click' in e.get('event', '').lower())
+            }
+        else:
+            print("Fallback to standard flow generation")
+            # Fallback to standard flow generation
+            flow_data = agents['flow_generator'].generate_flow(
+                module_name=args.module,
+                user_flow=args.summary,
+                test_plan=test_plan
+            )
+
         print(f"   Flow enriched with: {flow_data.get('jsx_elements_found', 0)} JSX elements, {flow_data.get('buttons_found', 0)} buttons")
     else:
         # Simple LLM-based flow analysis
@@ -530,12 +582,54 @@ Be specific and comprehensive. Extract ALL mentioned fields and actions.
         print(f"✅ Navigation: {navigation_insights.get('navigation_steps', 0)} steps, {navigation_insights.get('transitions', 0)} transitions")
         print(f"✅ Failure Scenarios: {len(failure_scenarios)} added")
 
-        logger.info("🤖 AGENT: Selector Generator - Querying verified selectors from DB...")
-        fields = agents['selector_generator'].enhance_selectors(
-            fields=fields,
-            navigation_context=navigation_insights,
-            module_name=args.module
-        )
+        logger.info("🤖 AGENT: Selector Generator - Querying verified selectors from DB + behavioral context...")
+
+        # Enhance selectors with behavioral context if available
+        if use_hybrid and behavioral_context:
+            logger.info("   Using behavioral context for context-aware xpath generation")
+            # First enhance with standard method
+            fields = agents['selector_generator'].enhance_selectors(
+                fields=fields,
+                navigation_context=navigation_insights,
+                module_name=args.module
+            )
+
+            # Then apply behavioral context-aware xpath generation
+            if hasattr(agents['selector_generator'], 'generate_context_aware_xpath'):
+                logger.info("   Applying context-aware xpath scoping (modal/component)...")
+                enhanced_count = 0
+                for field in fields:
+                    field_name = field.get('field_name', '')
+                    base_selector = field.get('primary_selector', {}).get('selector', '')
+
+                    if field_name and base_selector:
+                        try:
+                            context_xpath = agents['selector_generator'].generate_context_aware_xpath(
+                                field_name=field_name,
+                                base_selector=base_selector,
+                                component_name=args.module,
+                                behavioral_context=behavioral_context
+                            )
+
+                            # Update field with context-aware xpath if confidence is higher
+                            if context_xpath.get('confidence', 0) > field.get('primary_selector', {}).get('confidence', 0):
+                                field['primary_selector']['selector'] = context_xpath.get('scoped_xpath', base_selector)
+                                field['primary_selector']['confidence'] = context_xpath.get('confidence', field.get('primary_selector', {}).get('confidence', 0.8))
+                                field['primary_selector']['scope_type'] = context_xpath.get('scope_type', 'generic')
+                                field['wait_condition'] = context_xpath.get('wait_condition')
+                                enhanced_count += 1
+                        except Exception as e:
+                            logger.debug(f"   Could not apply behavioral context to {field_name}: {e}")
+
+                logger.info(f"   ✅ Enhanced {enhanced_count}/{len(fields)} fields with behavioral context")
+        else:
+            # Standard enhancement without behavioral context
+            fields = agents['selector_generator'].enhance_selectors(
+                fields=fields,
+                navigation_context=navigation_insights,
+                module_name=args.module
+            )
+
         print(f"✅ Selectors Enhanced: {len(fields)} fields with confidence scores")
         phase_time = time.time() - phase_start
         print(f"⏱️  Phase 3 completed in {phase_time:.2f}s (3 agents in parallel)")
@@ -556,7 +650,8 @@ Be specific and comprehensive. Extract ALL mentioned fields and actions.
         test_cases=test_cases,
         fields=fields,
         vector_system=hybrid_system.vector_system if use_hybrid else vector_system,
-        module_name=args.module
+        module_name=args.module,
+        automation_db=automation_db
     )
 
     selectors_found = sum(1 for tc in test_cases for s in tc.get('selectors', []) if s.get('selector'))
@@ -1224,7 +1319,8 @@ def map_selectors_to_test_cases(
     test_cases: List[Dict[str, Any]],
     fields: List[Dict[str, Any]],
     vector_system: Any,
-    module_name: str
+    module_name: str,
+    automation_db: Any = None
 ) -> List[Dict[str, Any]]:
     """Map selectors from enhanced fields to test case elements"""
 
@@ -1253,8 +1349,12 @@ def map_selectors_to_test_cases(
         logger.debug(f"Processing test case: {test_case.get('testCaseId')}")
         logger.debug(f"  Steps: {len(steps)}")
 
+        logger.debug(f"Processing test case: {test_case.get('testCaseId')}")
+        logger.debug(f"  Steps: {len(steps)}")
+
         for step in steps:
             elements = extract_elements_from_step(step)
+            logger.debug(f"  Extracted elements from '{step[:50]}...': {elements}")
             logger.debug(f"  Extracted elements from '{step[:50]}...': {elements}")
 
             for element in elements:
@@ -1562,11 +1662,43 @@ def extract_elements_from_step(step: str) -> List[str]:
 def query_selector_from_db(
     vector_system: Any,
     element: str,
-    module_name: str  # noqa: ARG001 - available for scoped queries
+    module_name: str,
+    automation_db: Any = None
 ) -> Optional[Dict[str, Any]]:
-    """Query selector from vector DB"""
-    # Note: module_name available for module-specific selector filtering
+    """Query selector from vector DB
 
+    Priority:
+    1. automation_selectors (proven selectors from existing tests) - 0.99 confidence
+    2. Frontend vector DB selectors (jsx_elements) - 0.8 confidence
+    """
+
+    # PRIORITY 1: Check automation_selectors for proven selectors
+    if automation_db:
+        try:
+            automation_selectors_collection = automation_db.get_collection("automation_selectors")
+            if automation_selectors_collection:
+                results = automation_selectors_collection.query(
+                    query_texts=[f"{module_name} {element}"],
+                    n_results=1
+                )
+
+                if results and results.get('metadatas') and results['metadatas'][0]:
+                    metadata = results['metadatas'][0][0]
+                    selector = metadata.get('selector') or metadata.get('xpath')
+
+                    if selector:
+                        logger.debug(f"      ✅ Found PROVEN selector from automation_selectors: {selector}")
+                        return {
+                            'element': element,
+                            'selector': selector,
+                            'confidence': 0.99,
+                            'from_db': True,
+                            'source': 'automation_proven'
+                        }
+        except Exception as e:
+            logger.debug(f"Automation selector query failed: {e}")
+
+    # PRIORITY 2: Frontend vector DB selectors
     try:
         if hasattr(vector_system, 'jsx_elements_collection'):
             results = vector_system.jsx_elements_collection.query(
@@ -1578,17 +1710,12 @@ def query_selector_from_db(
                 metadata = results['metadatas'][0][0] if results.get('metadatas') else {}
                 selector = metadata.get('data-testid') or metadata.get('id')
 
-                logger.debug(f"      Query result for '{element}': metadata={metadata}, selector={selector}")
-
-                if selector:
-                    return {
-                        'element': element,
-                        'selector': selector,
-                        'confidence': 0.8,
-                        'from_db': True
-                    }
-        else:
-            logger.debug("      Vector system has no jsx_elements_collection")
+                return {
+                    'element': element,
+                    'selector': metadata.get('data-testid') or metadata.get('id'),
+                    'confidence': 0.8,
+                    'from_db': True
+                }
     except Exception as e:
         logger.debug(f"Selector query failed: {e}")
 
@@ -1598,17 +1725,19 @@ def query_selector_from_db(
 def query_selector_from_code_chunks(
     vector_system: Any,
     element: str,
-    module_name: str
+    module_name: str,
+    automation_db: Any = None
 ) -> Optional[str]:
     """Query selector from vector DB code chunks (JSX, components, etc.)
 
     Priority:
-    1. Try stored selectors first (fast)
-    2. Then search code chunks for element (slower but comprehensive)
+    1. Try automation_selectors (proven in tests)
+    2. Try stored selectors (frontend DB)
+    3. Then search code chunks for element (slower but comprehensive)
     """
 
-    # PRIORITY 1: Try stored selectors first (from query_selector_from_db)
-    selector_data = query_selector_from_db(vector_system, element, module_name)
+    # PRIORITY 1: Try automation + stored selectors first (from query_selector_from_db)
+    selector_data = query_selector_from_db(vector_system, element, module_name, automation_db)
     if selector_data and selector_data.get('selector'):
         logger.info(f"      Found in stored selectors: {selector_data['selector']}")
         return selector_data['selector']

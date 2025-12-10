@@ -27,6 +27,8 @@ from dataclasses import dataclass, asdict
 import chromadb
 from chromadb.config import Settings
 
+from improvements.extended_graph_relationships import ExtendedGraphRelationships
+
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
@@ -61,7 +63,7 @@ class SelectorCandidate:
     match_count: int = 0
 
 
-class ComprehensiveVectorGraphSystem:
+class ComprehensiveVectorGraphSystem(ExtendedGraphRelationships):
     """
     Ultra-comprehensive vector + graph DB system
 
@@ -255,7 +257,7 @@ class ComprehensiveVectorGraphSystem:
 
         # Save graph to disk for persistent use
         logger.info("💾 Persisting graph database to disk...")
-        graph_file = Path(self.client.settings.persist_directory) / "relationship_graph.json"
+        graph_file = Path(self.vector_db_path) / "relationship_graph.json"
         with open(graph_file, 'w') as f:
             json.dump(self.graph, f, indent=2)
         logger.info(f"✅ Graph saved to: {graph_file}")
@@ -1137,15 +1139,365 @@ class ComprehensiveVectorGraphSystem:
         self.stats["total_relationships"] += 1
 
     def _build_complete_relationship_graph(self):
-        """Build complete relationship graph with expanded imports"""
-        logger.info("🔗 Building complete relationship graph...")
+        """Build complete relationship graph with 23+ relationship types"""
+        logger.info("🔗 Building COMPREHENSIVE relationship graph with 23+ relationship types...")
 
-        # Expand import relationships
-        # Match imports to actual components
-        # Build component hierarchy
-        # etc.
+        relationship_count = {
+            # Core structural relationships
+            'IMPORTS': 0,
+            'USES': 0,
+            'CONTAINS': 0,
+            'EXPORTS': 0,
+            'EXTENDS': 0,
 
-        pass
+            # Event & behavioral relationships
+            'TRIGGERS': 0,
+            'LISTENS_TO': 0,
+            'HANDLES': 0,
+            'EMITS': 0,
+
+            # Data & state relationships
+            'VALIDATES': 0,
+            'DEPENDS_ON': 0,
+            'UPDATES': 0,
+            'READS': 0,
+            'WRITES': 0,
+
+            # Rendering relationships
+            'RENDERS': 0,
+            'CONDITIONALLY_RENDERS': 0,
+            'LOOPS_OVER': 0,
+
+            # API & network relationships
+            'FETCHES': 0,
+            'POSTS_TO': 0,
+            'SUBSCRIBES_TO': 0,
+
+            # Selector & testing relationships
+            'TARGETS': 0,
+            'HAS_SELECTOR': 0,
+
+            # Function relationships
+            'CALLS': 0,
+            'INVOKES': 0
+        }
+
+        try:
+            # GROUP 1: CORE STRUCTURAL RELATIONSHIPS
+            logger.info("📦 GROUP 1: Building core structural relationships...")
+            self._build_import_relationships(relationship_count)
+            self._build_export_relationships(relationship_count)
+            self._build_component_relationships(relationship_count)
+
+            # GROUP 2: EVENT & BEHAVIORAL RELATIONSHIPS
+            logger.info("⚡ GROUP 2: Building event & behavioral relationships...")
+            self._build_trigger_relationships(relationship_count)
+            self._build_event_handler_relationships(relationship_count)
+
+            # GROUP 3: DATA & STATE RELATIONSHIPS
+            logger.info("💾 GROUP 3: Building data & state relationships...")
+            self._build_validation_relationships(relationship_count)
+            self._build_state_dependency_relationships(relationship_count)
+
+            # GROUP 4: RENDERING RELATIONSHIPS
+            logger.info("🎨 GROUP 4: Building rendering relationships...")
+            self._build_render_relationships(relationship_count)
+            self._build_conditional_render_relationships(relationship_count)
+
+            # GROUP 5: API & NETWORK RELATIONSHIPS
+            logger.info("🌐 GROUP 5: Building API & network relationships...")
+            self._build_fetch_relationships(relationship_count)
+            self._build_api_post_relationships(relationship_count)
+
+            # GROUP 6: SELECTOR & TESTING RELATIONSHIPS
+            logger.info("🎯 GROUP 6: Building selector & testing relationships...")
+            self._build_selector_relationships(relationship_count)
+
+            # GROUP 7: FUNCTION RELATIONSHIPS
+            logger.info("🔧 GROUP 7: Building function call relationships...")
+            self._build_function_call_relationships(relationship_count)
+
+            total = sum(relationship_count.values())
+            logger.info(f"✅ COMPREHENSIVE graph built: {total:,} total relationships across {len([c for c in relationship_count.values() if c > 0])} types")
+            logger.info("📊 Relationship breakdown:")
+            for rel_type, count in sorted(relationship_count.items(), key=lambda x: x[1], reverse=True):
+                if count > 0:
+                    logger.info(f"   {rel_type}: {count:,}")
+
+        except Exception as e:
+            logger.warning(f"Graph building failed: {e}")
+
+    def _build_import_relationships(self, counts: Dict):
+        """Build IMPORTS relationships from imports_complete_graph collection"""
+        try:
+            imports_collection = self.client.get_collection("imports_complete_graph")
+            all_imports = imports_collection.get()
+
+            if all_imports and all_imports.get('metadatas'):
+                for metadata in all_imports['metadatas']:
+                    source_file = metadata.get('file_path', '')
+                    imported_module = metadata.get('imported_module', '')
+
+                    if source_file and imported_module:
+                        source_id = f"file:{source_file}"
+                        target_id = f"module:{imported_module}"
+
+                        # Add nodes if not exist
+                        if source_id not in self.graph["nodes"]:
+                            self._add_graph_node(source_id, "File", {"path": source_file})
+                        if target_id not in self.graph["nodes"]:
+                            self._add_graph_node(target_id, "Module", {"name": imported_module})
+
+                        # Add IMPORTS edge
+                        self._add_relationship(source_id, "IMPORTS", target_id, {
+                            "import_type": metadata.get('import_type', 'default')
+                        })
+                        counts['IMPORTS'] += 1
+
+        except Exception as e:
+            logger.debug(f"IMPORTS relationship building failed: {e}")
+
+    def _build_trigger_relationships(self, counts: Dict):
+        """Build TRIGGERS relationships from event handlers"""
+        try:
+            handlers_collection = self.client.get_collection("event_handlers_complete")
+            all_handlers = handlers_collection.get()
+
+            if all_handlers and all_handlers.get('metadatas'):
+                for metadata in all_handlers['metadatas']:
+                    component = metadata.get('component', '')
+                    event_type = metadata.get('event', '')
+                    handler_action = metadata.get('handler', '')
+
+                    if component and event_type and handler_action:
+                        source_id = f"component:{component}"
+
+                        # Extract target from handler (e.g., "setIsModalOpen" -> "modal")
+                        target = self._extract_trigger_target(handler_action)
+                        if target:
+                            target_id = f"action:{target}"
+
+                            # Add nodes
+                            if source_id not in self.graph["nodes"]:
+                                self._add_graph_node(source_id, "Component", {"name": component})
+                            if target_id not in self.graph["nodes"]:
+                                self._add_graph_node(target_id, "Action", {"name": target})
+
+                            # Add TRIGGERS edge
+                            self._add_relationship(source_id, "TRIGGERS", target_id, {
+                                "event": event_type,
+                                "handler": handler_action
+                            })
+                            counts['TRIGGERS'] += 1
+
+        except Exception as e:
+            logger.debug(f"TRIGGERS relationship building failed: {e}")
+
+    def _build_validation_relationships(self, counts: Dict):
+        """Build VALIDATES relationships from validation rules"""
+        try:
+            validation_collection = self.client.get_collection("validation_rules_complete")
+            all_validations = validation_collection.get()
+
+            if all_validations and all_validations.get('metadatas'):
+                for metadata in all_validations['metadatas']:
+                    field_name = metadata.get('field', '')
+                    component = metadata.get('component', '')
+                    validation_rule = metadata.get('rule', '')
+
+                    if field_name and component:
+                        field_id = f"field:{component}:{field_name}"
+                        validator_id = f"validator:{component}"
+
+                        # Add nodes
+                        if field_id not in self.graph["nodes"]:
+                            self._add_graph_node(field_id, "Field", {
+                                "name": field_name,
+                                "component": component
+                            })
+                        if validator_id not in self.graph["nodes"]:
+                            self._add_graph_node(validator_id, "Validator", {"component": component})
+
+                        # Add VALIDATES edge
+                        self._add_relationship(validator_id, "VALIDATES", field_id, {
+                            "rule": validation_rule
+                        })
+                        counts['VALIDATES'] += 1
+
+        except Exception as e:
+            logger.debug(f"VALIDATES relationship building failed: {e}")
+
+    def _build_render_relationships(self, counts: Dict):
+        """Build RENDERS relationships from state patterns"""
+        try:
+            state_collection = self.client.get_collection("state_patterns_complete")
+            all_states = state_collection.get()
+
+            if all_states and all_states.get('metadatas'):
+                for metadata in all_states['metadatas']:
+                    component = metadata.get('component', '')
+                    state_name = metadata.get('state', '')
+                    state_type = metadata.get('type', '')
+
+                    if component and state_name and state_type in ['modal', 'conditional', 'loading']:
+                        component_id = f"component:{component}"
+                        rendered_id = f"ui:{component}:{state_name}"
+
+                        # Add nodes
+                        if component_id not in self.graph["nodes"]:
+                            self._add_graph_node(component_id, "Component", {"name": component})
+                        if rendered_id not in self.graph["nodes"]:
+                            self._add_graph_node(rendered_id, "UIElement", {
+                                "state": state_name,
+                                "type": state_type
+                            })
+
+                        # Add RENDERS edge
+                        self._add_relationship(component_id, "RENDERS", rendered_id, {
+                            "condition": state_name,
+                            "type": state_type
+                        })
+                        counts['RENDERS'] += 1
+
+        except Exception as e:
+            logger.debug(f"RENDERS relationship building failed: {e}")
+
+    def _build_fetch_relationships(self, counts: Dict):
+        """Build FETCHES relationships from API interactions"""
+        try:
+            api_collection = self.client.get_collection("api_interactions_complete")
+            all_apis = api_collection.get()
+
+            if all_apis and all_apis.get('metadatas'):
+                for metadata in all_apis['metadatas']:
+                    component = metadata.get('component', '')
+                    endpoint = metadata.get('endpoint', '')
+                    method = metadata.get('method', 'GET')
+
+                    if component and endpoint:
+                        component_id = f"component:{component}"
+                        api_id = f"api:{endpoint}"
+
+                        # Add nodes
+                        if component_id not in self.graph["nodes"]:
+                            self._add_graph_node(component_id, "Component", {"name": component})
+                        if api_id not in self.graph["nodes"]:
+                            self._add_graph_node(api_id, "API", {"endpoint": endpoint})
+
+                        # Add FETCHES edge
+                        self._add_relationship(component_id, "FETCHES", api_id, {
+                            "method": method,
+                            "endpoint": endpoint
+                        })
+                        counts['FETCHES'] += 1
+
+        except Exception as e:
+            logger.debug(f"FETCHES relationship building failed: {e}")
+
+    def _build_component_relationships(self, counts: Dict):
+        """Build USES and CONTAINS relationships from components"""
+        try:
+            components_collection = self.client.get_collection("components_detailed")
+            all_components = components_collection.get()
+
+            if all_components and all_components.get('metadatas'):
+                for i, metadata in enumerate(all_components['metadatas']):
+                    component_name = metadata.get('component_name', '')
+                    file_path = metadata.get('file_path', '')
+
+                    # Get component content to analyze relationships
+                    if i < len(all_components.get('documents', [])):
+                        content = all_components['documents'][i]
+
+                        if component_name:
+                            component_id = f"component:{component_name}"
+
+                            # Add component node
+                            if component_id not in self.graph["nodes"]:
+                                self._add_graph_node(component_id, "Component", {
+                                    "name": component_name,
+                                    "file": file_path
+                                })
+
+                            # Extract USES relationships (component uses other components)
+                            used_components = self._extract_used_components(content, component_name)
+                            for used in used_components:
+                                used_id = f"component:{used}"
+                                if used_id not in self.graph["nodes"]:
+                                    self._add_graph_node(used_id, "Component", {"name": used})
+
+                                self._add_relationship(component_id, "USES", used_id, {})
+                                counts['USES'] += 1
+
+                            # Extract CONTAINS relationships (parent contains children)
+                            child_elements = self._extract_child_elements(content)
+                            for child in child_elements:
+                                child_id = f"element:{component_name}:{child}"
+                                if child_id not in self.graph["nodes"]:
+                                    self._add_graph_node(child_id, "Element", {
+                                        "name": child,
+                                        "parent": component_name
+                                    })
+
+                                self._add_relationship(component_id, "CONTAINS", child_id, {})
+                                counts['CONTAINS'] += 1
+
+        except Exception as e:
+            logger.debug(f"Component relationship building failed: {e}")
+
+    def _extract_trigger_target(self, handler: str) -> Optional[str]:
+        """Extract target from event handler"""
+        # Common patterns: setIsModalOpen -> modal, handleSubmit -> submit, etc.
+        handler_lower = handler.lower()
+
+        if 'modal' in handler_lower:
+            return 'modal'
+        elif 'submit' in handler_lower:
+            return 'submit'
+        elif 'delete' in handler_lower or 'remove' in handler_lower:
+            return 'delete'
+        elif 'save' in handler_lower or 'update' in handler_lower:
+            return 'save'
+        elif 'create' in handler_lower or 'add' in handler_lower:
+            return 'create'
+        elif 'close' in handler_lower:
+            return 'close'
+        elif 'open' in handler_lower:
+            return 'open'
+
+        return None
+
+    def _extract_used_components(self, content: str, current_component: str) -> List[str]:
+        """Extract components that this component uses"""
+        used = []
+
+        # Look for JSX component usage: <ComponentName ... />
+        import re
+        component_pattern = r'<([A-Z][a-zA-Z0-9_]*)'
+        matches = re.findall(component_pattern, content)
+
+        for match in matches:
+            if match != current_component and match not in used:
+                used.append(match)
+
+        return used[:10]  # Limit to top 10
+
+    def _extract_child_elements(self, content: str) -> List[str]:
+        """Extract child elements/fields from component"""
+        children = []
+
+        # Look for common HTML elements and inputs
+        import re
+
+        # Extract input names: name="fieldName"
+        name_pattern = r'name=["\']([^"\']+)["\']'
+        matches = re.findall(name_pattern, content)
+
+        for match in matches:
+            if match not in children:
+                children.append(match)
+
+        return children[:20]  # Limit to top 20
 
     def _update_system_stats(self, ingestion_stats: Dict):
         """Update system statistics"""
