@@ -43,9 +43,23 @@ class TestIntegrationEngine:
             settings=Settings(anonymized_telemetry=False)
         )
 
-        self.test_files_collection = self.client.get_collection("test_files")
-        self.page_objects_collection = self.client.get_collection("page_objects")
-        self.common_patterns_collection = self.client.get_collection("common_patterns")
+        try:
+            self.test_files_collection = self.client.get_collection("test_files_complete")
+        except:
+            self.test_files_collection = self.client.get_collection("test_files")
+
+        try:
+            self.page_objects_collection = self.client.get_collection("page_objects_complete")
+        except:
+            self.page_objects_collection = self.client.get_collection("page_objects")
+
+        try:
+            self.common_patterns_collection = self.client.get_collection("code_chunks_reusable")
+        except:
+            try:
+                self.common_patterns_collection = self.client.get_collection("common_patterns")
+            except:
+                self.common_patterns_collection = None
         self.llm_client = None  # Will be set later
 
     def pre_generation_analysis(
