@@ -186,13 +186,36 @@ class ComprehensiveVectorGraphSystem(ExtendedGraphRelationships):
     def _load_graph_from_disk(self):
         """Load graph from disk if it exists"""
         try:
-            graph_file = Path(self.vector_db_path) / "relationship_graph.json"
+            # Prefer dedicated graph directory, fallback to vector path
+            graph_dir = Path("./data_updated/graph")
+            graph_file = graph_dir / "relationship_graph.json"
+
+            if not graph_file.exists():
+                # Try fallback location
+                graph_file = Path(self.vector_db_path) / "relationship_graph.json"
+
             if graph_file.exists():
                 with open(graph_file, 'r') as f:
                     self.graph = json.load(f)
                 logger.info(f"✅ Loaded graph from disk: {len(self.graph['nodes'])} nodes, {len(self.graph['edges'])} edges")
+                logger.info(f"📁 Graph loaded from: {graph_file}")
         except Exception as e:
             logger.warning(f"Could not load graph from disk: {e}")
+
+    def _save_graph_intermediate(self, files_processed: int):
+        """Save intermediate graph state to prevent data loss"""
+        try:
+            graph_dir = Path("./data_updated/graph")
+            graph_dir.mkdir(parents=True, exist_ok=True)
+            graph_file = graph_dir / f"relationship_graph_intermediate_{files_processed}.json"
+
+            with open(graph_file, 'w') as f:
+                json.dump(self.graph, f, indent=2)
+
+            logger.info(f"💾 Intermediate graph checkpoint saved: {len(self.graph['nodes'])} nodes, {len(self.graph['edges'])} edges")
+
+        except Exception as e:
+            logger.warning(f"Could not save intermediate graph: {e}")
 
     def ingest_repository_comprehensive(self, repo_path: str,
                                        target_modules: Optional[List[str]] = None) -> Dict[str, Any]:
@@ -247,6 +270,10 @@ class ComprehensiveVectorGraphSystem(ExtendedGraphRelationships):
                 if (ingestion_stats["files_processed"] % 10 == 0):
                     logger.info(f"📊 Progress: {ingestion_stats['files_processed']}/{len(files)} files")
 
+                    # Periodic saving every 100 files to prevent data loss
+                    if (ingestion_stats["files_processed"] % 100 == 0):
+                        self._save_graph_intermediate(ingestion_stats["files_processed"])
+
             except Exception as e:
                 logger.error(f"❌ Error ingesting {file_path}: {e}")
                 ingestion_stats["errors"].append({"file": file_path, "error": str(e)})
@@ -257,10 +284,23 @@ class ComprehensiveVectorGraphSystem(ExtendedGraphRelationships):
 
         # Save graph to disk for persistent use
         logger.info("💾 Persisting graph database to disk...")
-        graph_file = Path(self.vector_db_path) / "relationship_graph.json"
+        graph_dir = Path("./data_updated/graph")
+        graph_dir.mkdir(parents=True, exist_ok=True)
+        graph_file = graph_dir / "relationship_graph.json"
+
+        # Also save to backup location in vector db path
+        backup_file = Path(self.vector_db_path) / "relationship_graph.json"
+
+        # Save to primary location
         with open(graph_file, 'w') as f:
             json.dump(self.graph, f, indent=2)
+
+        # Save backup copy
+        with open(backup_file, 'w') as f:
+            json.dump(self.graph, f, indent=2)
+
         logger.info(f"✅ Graph saved to: {graph_file}")
+        logger.info(f"💾 Backup saved to: {backup_file}")
 
         # Calculate final stats
         duration = (datetime.now() - start_time).total_seconds()
@@ -468,13 +508,17 @@ class ComprehensiveVectorGraphSystem(ExtendedGraphRelationships):
 
     def _store_component_comprehensive(self, component: Dict, file_id: str) -> str:
         """Store component with complete metadata"""
+        comp_name = component.get("name", "Unknown")
         comp_hash = hashlib.md5(component["content"].encode()).hexdigest()
-        comp_id = f"comp_{component['name']}_{comp_hash[:12]}"
+        comp_id = f"comp_{comp_name}_{comp_hash[:12]}"
+        file_path = component["file_path"]
 
         metadata = {
             "component_id": comp_id,
-            "component_name": component["name"],
-            "file_path": component["file_path"],
+            "component_name": comp_name,
+            "name": comp_name,  # FIX: Add missing 'name' field for queries
+            "file_path": file_path,
+            "file_name": Path(file_path).name,  # FIX: Extract filename
             "file_id": file_id,
             "start_line": component["start_line"],
             "end_line": component["end_line"],
@@ -761,11 +805,79 @@ class ComprehensiveVectorGraphSystem(ExtendedGraphRelationships):
         field_type = field['type']
         context = field['context']
 
-        # Strategy 1: name attribute (highest priority for ReScript)
+        # REDESIGNED PRIORITY: Favor stable selectors over name attributes
+
+        # Strategy 1: data-* attributes (HIGHEST PRIORITY - most stable)
+        for attr in ['data-testid', 'data-field', 'data-cy', 'data-test', 'data-name', 'data-element']:
+            attr_match = re.search(rf'{attr}=["\']([^"\']+)["\']', context)
+            if attr_match:
+                candidates.append(SelectorCandidate(
+                    selector=f'[{attr}="{attr_match.group(1)}"]',
+                    selector_type=f"data_{attr.replace('-', '_')}",
+                    confidence=0.98,
+                    element_type=field_type,
+                    field_name=field_name,
+                    component_name=component['name'],
+                    file_path=field['file_path'],
+                    line_number=field['line_number'],
+                    context_lines=context
+                ))
+
+        # Strategy 2: id attribute (HIGH PRIORITY - stable)
+        id_match = re.search(r'id=["\']([^"\']+)["\']', context)
+        if id_match:
+            candidates.append(SelectorCandidate(
+                selector=f'#{id_match.group(1)}',
+                selector_type="id_attribute",
+                confidence=0.95,
+                element_type=field_type,
+                field_name=field_name,
+                component_name=component['name'],
+                file_path=field['file_path'],
+                line_number=field['line_number'],
+                context_lines=context
+            ))
+
+        # Strategy 3: Relative XPath combinations (VERY ROBUST)
+        # XPath combination with surrounding context
+        parent_match = re.search(r'<([a-zA-Z][a-zA-Z0-9]*)[^>]*>([^<]*<input[^>]*name=["\']?' + re.escape(field_name) + r'["\']?[^>]*>[^<]*)</\1>', context)
+        if parent_match:
+            parent_tag = parent_match.group(1)
+            candidates.append(SelectorCandidate(
+                selector=f'//{parent_tag}[@*[contains(local-name(), "data")] or @id]//input[@name="{field_name}"]',
+                selector_type="xpath_data_parent",
+                confidence=0.92,
+                element_type=field_type,
+                field_name=field_name,
+                component_name=component['name'],
+                file_path=field['file_path'],
+                line_number=field['line_number'],
+                context_lines=context
+            ))
+
+        # Strategy 4: CSS class combinations (context-specific)
+        class_match = re.search(r'class=["\']([^"\']+)["\']', context)
+        if class_match:
+            classes = class_match.group(1).split()
+            if len(classes) >= 2:  # Prefer combinations
+                selector = '.'.join(f'.{cls}' for cls in classes[:2])
+                candidates.append(SelectorCandidate(
+                    selector=selector,
+                    selector_type="class_combo",
+                    confidence=0.88,
+                    element_type=field_type,
+                    field_name=field_name,
+                    component_name=component['name'],
+                    file_path=field['file_path'],
+                    line_number=field['line_number'],
+                    context_lines=context
+                ))
+
+        # Strategy 5: name attribute (LOWEST PRIORITY - can change)
         candidates.append(SelectorCandidate(
             selector=f'input[name="{field_name}"]',
             selector_type="name_attribute",
-            confidence=0.95,
+            confidence=0.85,
             element_type=field_type,
             field_name=field_name,
             component_name=component['name'],
@@ -773,36 +885,6 @@ class ComprehensiveVectorGraphSystem(ExtendedGraphRelationships):
             line_number=field['line_number'],
             context_lines=context
         ))
-
-        # Strategy 2: data-testid (if present)
-        testid_match = re.search(r'data-testid=["\']([^"\']+)["\']', context)
-        if testid_match:
-            candidates.append(SelectorCandidate(
-                selector=f'[data-testid="{testid_match.group(1)}"]',
-                selector_type="data_testid",
-                confidence=0.98,
-                element_type=field_type,
-                field_name=field_name,
-                component_name=component['name'],
-                file_path=field['file_path'],
-                line_number=field['line_number'],
-                context_lines=context
-            ))
-
-        # Strategy 3: id attribute
-        id_match = re.search(r'id=["\']([^"\']+)["\']', context)
-        if id_match:
-            candidates.append(SelectorCandidate(
-                selector=f'#{id_match.group(1)}',
-                selector_type="id_attribute",
-                confidence=0.90,
-                element_type=field_type,
-                field_name=field_name,
-                component_name=component['name'],
-                file_path=field['file_path'],
-                line_number=field['line_number'],
-                context_lines=context
-            ))
 
         # Strategy 4: type + name combo
         if field_type != "text":

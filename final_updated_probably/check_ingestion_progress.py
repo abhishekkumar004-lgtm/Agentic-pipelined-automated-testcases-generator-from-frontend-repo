@@ -29,7 +29,7 @@ def get_process_runtime(pid):
         pass
     return None
 
-def parse_log_file(log_path='enhanced_ingestion_progress.log'):
+def parse_log_file(log_path='enhanced_ingestion.log'):
     """Parse log file to get current progress"""
     log_file = Path(log_path)
 

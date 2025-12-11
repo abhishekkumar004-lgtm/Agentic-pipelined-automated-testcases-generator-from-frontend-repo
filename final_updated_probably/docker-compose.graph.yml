@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  graph-persistent:
+    build:
+      context: .
+      dockerfile: Dockerfile.graph
+    volumes:
+      - ./data_updated/graph:/app/data_updated/graph
+      - ./data_updated/vector:/app/data_updated/vector
+      - ./data_updated/automation:/app/data_updated/automation
+    environment:
+      - GRAPH_DATA_PATH=/app/data_updated/graph
+      - VECTOR_DB_PATH=/app/data_updated/vector/chroma_data
+      - AUTOMATION_DB_PATH=/app/data_updated/automation/chroma_data
+    command: python graph_data_management.py stats
+    profiles:
+      - graph
+
+  neo4j-backup:
+    image: neo4j:latest
+    volumes:
+      - neo4j_data:/data
+      - ./data_updated/graph:/import/graph_data
+    environment:
+      - NEO4J_AUTH=neo4j/password
+      - NEO4J_PLUGINS=["apoc"]
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    profiles:
+      - neo4j-backup
+
+volumes:
+  neo4j_data:
+    driver: local

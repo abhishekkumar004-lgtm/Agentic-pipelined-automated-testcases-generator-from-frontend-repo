@@ -162,7 +162,7 @@ def main():
 
         if not Path(args.automation_db_path).exists():
             logger.error(f"❌ Automation repo vector DB not found at {args.automation_db_path}")
-            logger.error("   Run: python build_automation_repo_db.py first")
+            logger.error("   Run: python run_automation_repo_migration.py first")
             sys.exit(1)
 
     # Validate required args for non-PR mode

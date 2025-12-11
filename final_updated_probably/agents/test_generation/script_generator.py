@@ -180,11 +180,11 @@ class ScriptGeneratorAgent(LayeredAgent):
             xpath_selectors = f.get('xpath_selectors', [])
 
             field_entry = {
-                'name': f.get('field_name'),
-                'type': f.get('field_type'),
-                'selector': selector_info.get('selector'),
-                'selector_type': selector_info.get('selector_type'),
-                'component': f.get('component_name'),
+                'name': f.get('field_name', 'Unknown'),
+                'type': f.get('field_type', 'text'),
+                'selector': selector_info.get('selector', '') if selector_info else '',
+                'selector_type': selector_info.get('selector_type', 'unknown') if selector_info else 'unknown',
+                'component': f.get('component_name', 'Unknown'),
                 'file': f.get('file_path', '').split('/')[-1] if f.get('file_path') else ''
             }
 

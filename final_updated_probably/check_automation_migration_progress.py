@@ -31,7 +31,7 @@ def get_process_runtime(pid):
     return None
 
 
-def parse_log_file(log_path='automation_migration_progress.log'):
+def parse_log_file(log_path='automation_migration.log'):
     """Parse log file to get progress"""
     log_file = Path(log_path)
 
