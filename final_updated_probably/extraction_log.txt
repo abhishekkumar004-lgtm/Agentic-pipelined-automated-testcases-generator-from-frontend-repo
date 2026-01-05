@@ -1,0 +1,5 @@
+usage: llm_pattern_extractor_anthropic.py [-h] --repo REPO
+                                          [--modules MODULES [MODULES ...]]
+                                          [--output OUTPUT]
+                                          [--max-files MAX_FILES]
+llm_pattern_extractor_anthropic.py: error: unrecognized arguments:    

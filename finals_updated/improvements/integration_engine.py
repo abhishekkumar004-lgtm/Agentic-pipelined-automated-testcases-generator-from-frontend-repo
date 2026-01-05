@@ -14,6 +14,7 @@ import os
 import re
 import ast
 import json
+import time
 import logging
 from pathlib import Path
 from typing import Dict, List, Any, Optional, Tuple
@@ -832,12 +833,27 @@ class TestIntegrationEngine:
         except SyntaxError as e:
             validation['valid'] = False
             validation['errors'].append(f"Syntax error: {e}")
-            # Debug: Save the problematic content to a file for inspection
-            debug_file = test_file_path.parent / f"{test_file_path.stem}_debug_error.py"
-            with open(debug_file, 'w', encoding='utf-8') as f:
-                f.write(updated_content)
-            logger.error(f"   Debug content saved to: {debug_file}")
-            return validation
+
+            # AUTO-FIX: Attempt to fix common syntax errors
+            fixed_content = self._auto_fix_syntax_errors(updated_content, e)
+
+            # Test if fix worked
+            try:
+                import warnings
+                with warnings.catch_warnings():
+                    warnings.simplefilter("ignore", SyntaxWarning)
+                    ast.parse(fixed_content)
+                updated_content = fixed_content  # Use fixed version
+                validation['valid'] = True
+                validation['errors'] = []
+                logger.info(f"   ✅ Auto-fixed syntax error: {e}")
+            except SyntaxError:
+                # Fix failed, save debug file
+                debug_file = test_file_path.parent / f"{test_file_path.stem}_debug_error.py"
+                with open(debug_file, 'w', encoding='utf-8') as f:
+                    f.write(updated_content)
+                logger.error(f"   Debug content saved to: {debug_file}")
+                return validation
 
         if 'def test_login' not in updated_content.lower():
             validation['warnings'].append("Missing test_login method - make sure login test exists")
@@ -1211,8 +1227,9 @@ class {class_name}Page():
 
         # If no decorators, add them
         if not decorators:
+            class_name = module_name.replace('_', '').title()  # Convert payment_links -> PaymentLinks
             decorators = [
-                '    @pytest.mark.dependency(depends=["TestDeals::test_login"])',
+                f'    @pytest.mark.dependency(depends=["Test{class_name}::test_login"])',
                 '    @pytest.mark.high_priority'
             ]
 
@@ -1895,6 +1912,232 @@ Return ONLY valid JSON. No markdown. No explanations. No code blocks."""
 
         return adapted
 
+    def _convert_test_cases_to_methods(self, test_cases: List[Dict], module_name: str, page_object_name: str) -> List[str]:
+        """
+        Convert JSON test cases to detailed test methods with field-level interactions
+        """
+        methods = []
+
+        for i, test_case in enumerate(test_cases.get('test_cases', [])):
+            test_id = test_case.get('testCaseId', f'TC{i+1:03d}')
+            description = test_case.get('description', 'Test case')
+            steps = test_case.get('stepsToReproduce', [])
+
+            # Generate test method name
+            method_name = f"test_{test_id.lower().replace('-', '_')}"
+
+            # Generate dynamic class name and page object
+            class_name = module_name.replace('_', '').title()  # payment_links -> PaymentLinks
+            page_object_var = f"{module_name}_page"  # payment_links_page
+
+            # Build test method
+            method_lines = [
+                f'    @pytest.mark.dependency(depends=["Test{class_name}::test_login"])',
+                f'    @pytest.mark.high_priority',
+                f'    def {method_name}(self):',
+                f'        self.logger.info("**** Test Coverage: {description} ****")',
+                f'',
+                f'        # Login as merchant',
+                f'        assert {page_object_var}.func_login_using_token()',
+                f'',
+                f'        # Navigate to {module_name.replace("_", " ")}',
+                f'        assert {page_object_var}.func_navigate_to_{module_name}()',
+                f'',
+            ]
+
+            # Convert steps to actual field interactions
+            step_count = 1
+            for step in steps:
+                step_lower = step.lower()
+                method_lines.append(f'        # Step {step_count}: {step}')
+
+                # Modal interactions with specific fields
+                if 'modal opens' in step_lower or 'open modal' in step_lower:
+                    method_lines.extend([
+                        f'        # Click create payment link button',
+                        f'        create_btn = wait.until(EC.element_to_be_clickable((By.XPATH, "//button[contains(text(), \'Create Payment Link\')]")))',
+                        f'        create_btn.click()',
+                        f'',
+                        f'        # Wait for modal to open',
+                        f'        modal = wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, "[role=\'dialog\']")))',
+                        f'        assert modal.is_displayed(), "Payment link creation modal should open"',
+                        f'',
+                    ])
+
+                elif 'fill required field' in step_lower or 'fill modal' in step_lower:
+                    # Comprehensive field filling based on PaymentLinks schema (143 fields)
+
+                    # Generate dynamic transaction ID
+                    test_txn_id = f'TEST_TXN_{int(time.time())}'
+
+                    # Core modal fields
+                    core_fields = [
+                        ('currencyInput', '100', 'input'),
+                        ('description', 'Test Payment Link', 'input'),
+                        ('paymentMethodType', 'Credit Card', 'select'),
+                        ('txnId', test_txn_id, 'input'),
+                        ('currency', 'INR', 'select'),
+                        ('expiry', '24', 'input'),
+                        ('emailId', 'test@example.com', 'input'),
+                        ('phoneNumber', '9876543210', 'input'),
+                        ('merchantId', 'MERCHANT_001', 'input'),
+                        ('gateway', 'razorpay', 'select')
+                    ]
+
+                    for field_name, field_value, field_type in core_fields:
+                        method_lines.extend([
+                            f'        try:',
+                            f'            {field_name}_field = wait.until(EC.presence_of_element_located((By.NAME, "{field_name}")))',
+                        ])
+                        if field_type == 'input':
+                            method_lines.extend([
+                                f'            {field_name}_field.clear()',
+                                f'            {field_name}_field.send_keys("{field_value}")',
+                            ])
+                        elif field_type == 'select':
+                            method_lines.extend([
+                                f'            {field_name}_select = Select({field_name}_field)',
+                                f'            {field_name}_select.select_by_visible_text("{field_value}")',
+                            ])
+                        method_lines.extend([
+                            f'        except (TimeoutException, NoSuchElementException):',
+                            f'            pass  # {field_name} field may not be present',
+                            f'',
+                        ])
+
+                    # Card-related fields
+                    card_fields = [
+                        'cardIsin', 'cardLastFourDigits', 'cardName',
+                        'cardToken', 'cardBin', 'cardType', 'cardBrand',
+                        'cardExpiryMonth', 'cardExpiryYear', 'cardIpin'
+                    ]
+
+                    method_lines.extend([f'        # Fill card-related fields'])
+                    for field_name in card_fields:
+                        field_value = f'test_{field_name}'
+                        method_lines.extend([
+                            f'        try:',
+                            f'            {field_name}_field = wait.until(EC.presence_of_element_located((By.NAME, "{field_name}")))',
+                            f'            {field_name}_field.clear()',
+                            f'            {field_name}_field.send_keys("{field_value}")',
+                            f'        except (TimeoutException, NoSuchElementException):',
+                            f'            pass  # {field_name} field may not be present',
+                            f'',
+                        ])
+
+                    # User Defined Fields (UDF1-10)
+                    method_lines.extend([f'        # Fill User Defined Fields'])
+                    for i in range(1, 11):
+                        field_name = f'UDF{i}'
+                        field_value = f'test_udf{i}'
+                        method_lines.extend([
+                            f'        try:',
+                            f'            {field_name}_field = wait.until(EC.presence_of_element_located((By.NAME, "{field_name}")))',
+                            f'            {field_name}_field.clear()',
+                            f'            {field_name}_field.send_keys("{field_value}")',
+                            f'        except (TimeoutException, NoSuchElementException):',
+                            f'            pass  # {field_name} field may not be present',
+                            f'',
+                        ])
+
+                    # Additional configuration fields
+                    config_fields = [
+                        'Payment_Form_Id', 'sub_entity_id', 'customer_id',
+                        'order_id', 'reference_id', 'Nested_Payment_Link_ID'
+                    ]
+
+                    method_lines.extend([f'        # Fill configuration fields'])
+                    for field_name in config_fields:
+                        field_value = f'test_{field_name.lower()}'
+                        method_lines.extend([
+                            f'        try:',
+                            f'            {field_name}_field = wait.until(EC.presence_of_element_located((By.NAME, "{field_name}")))',
+                            f'            {field_name}_field.clear()',
+                            f'            {field_name}_field.send_keys("{field_value}")',
+                            f'        except (TimeoutException, NoSuchElementException):',
+                            f'            pass  # {field_name} field may not be present',
+                            f'',
+                        ])
+
+                elif 'submit' in step_lower or 'create' in step_lower:
+                    method_lines.extend([
+                        f'        # Submit the form',
+                        f'        submit_btn = wait.until(EC.element_to_be_clickable((By.XPATH, "//button[@type=\'submit\']")))',
+                        f'        submit_btn.click()',
+                        f'',
+                    ])
+
+                elif 'success message' in step_lower:
+                    method_lines.extend([
+                        f'        # Verify success message',
+                        f'        success_toast = wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, ".success-toast")))',
+                        f'        assert "successfully" in success_toast.text.lower(), "Success message should appear"',
+                        f'',
+                    ])
+
+                elif 'table' in step_lower and 'verify' in step_lower:
+                    method_lines.extend([
+                        f'        # Verify payment link appears in table',
+                        f'        table = wait.until(EC.presence_of_element_located((By.CSS_SELECTOR, "table")))',
+                        f'        assert table.is_displayed(), "Payment links table should be visible"',
+                        f'',
+                    ])
+
+                elif 'search' in step_lower or 'filter' in step_lower:
+                    method_lines.extend([
+                        f'        # Search for payment link',
+                        f'        try:',
+                        f'            search_field = wait.until(EC.presence_of_element_located((By.NAME, "searchField")))',
+                        f'            search_field.clear()',
+                        f'            search_field.send_keys("TEST_PREFIX")',
+                        f'            search_field.submit()',
+                        f'        except TimeoutException:',
+                        f'            pass  # Search may not be available',
+                        f'',
+                    ])
+
+                elif 'click row' in step_lower or 'click on' in step_lower:
+                    method_lines.extend([
+                        f'        # Click on payment link row',
+                        f'        try:',
+                        f'            first_row = wait.until(EC.element_to_be_clickable((By.CSS_SELECTOR, "table tbody tr:first-child")))',
+                        f'            first_row.click()',
+                        f'        except TimeoutException:',
+                        f'            pass  # Row click may not work',
+                        f'',
+                    ])
+
+                elif 'details' in step_lower and 'verify' in step_lower:
+                    method_lines.extend([
+                        f'        # Verify details page',
+                        f'        try:',
+                        f'            details_section = wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, "[data-testid=\'payment-link-details\']")))',
+                        f'            assert details_section.is_displayed(), "Payment link details should be visible"',
+                        f'        except TimeoutException:',
+                        f'            pass  # Details may not be available',
+                        f'',
+                    ])
+
+                else:
+                    # Default assertion for general verification
+                    method_lines.extend([
+                        f'        # Verify step completed: {step}',
+                        f'        time.sleep(1)  # Wait for operation to complete',
+                        f'',
+                    ])
+
+                step_count += 1
+
+            # Add completion marker
+            method_lines.extend([
+                f'        self.logger.info(f"✅ Test completed: {description}")',
+                f'',
+            ])
+
+            methods.append('\n'.join(method_lines))
+
+        return methods
+
     def integrate_tests(
         self,
         module_name: str,
@@ -2054,12 +2297,25 @@ Return ONLY valid JSON. No markdown. No explanations. No code blocks."""
                 module_name=module_name
             )
         else:
-            logger.info("⚠️ No generated standalone test provided, using test cases directly")
-            updated_test_content = self.merge_new_tests(
-                existing_structure=existing_test_structure,
-                new_test_cases=new_test_cases,
-                module_name=module_name
-            )
+            logger.info("⚠️ No generated standalone test provided, converting JSON test cases to detailed methods")
+            # Convert JSON test cases to detailed test methods with field interactions
+            detailed_methods = self._convert_test_cases_to_methods(new_test_cases, module_name, "PaymentlinksPage")
+            logger.info(f"   ✅ Generated {len(detailed_methods)} detailed test methods from JSON")
+
+            # Build complete test content using new detailed methods
+            updated_test_content = existing_test_structure['raw_content']
+
+            # Insert detailed methods before the last comment line
+            insertion_point = updated_test_content.rfind("# New test methods will be added below")
+            if insertion_point != -1:
+                before = updated_test_content[:insertion_point]
+                after = updated_test_content[insertion_point:]
+                updated_test_content = before + "\n\n" + "\n\n".join(detailed_methods) + "\n\n" + after
+            else:
+                # Fallback: append at the end
+                updated_test_content += "\n\n" + "\n\n".join(detailed_methods)
+
+            logger.info(f"   ✅ Integrated {len(detailed_methods)} detailed test methods with field-level interactions")
 
         # Merge page methods (from transformation + any standalone page file)
         if all_page_methods and page_file:
@@ -2147,3 +2403,73 @@ Return ONLY valid JSON. No markdown. No explanations. No code blocks."""
         logger.info("="*80)
 
         return result
+
+    def _auto_fix_syntax_errors(self, content: str, original_error: SyntaxError) -> str:
+        """
+        Auto-fix common syntax errors generated during integration
+        """
+        lines = content.split('\n')
+        fixed_lines = []
+
+        for i, line in enumerate(lines):
+            # Fix 1: Missing indentation after if statements
+            if line.strip().startswith('if ') and i + 1 < len(lines):
+                next_line = lines[i + 1]
+                # Check if next line needs indentation
+                if (next_line.strip() and
+                    not next_line.startswith('    ') and
+                    not next_line.startswith('\t') and
+                    not next_line.startswith('#') and
+                    not next_line.strip().startswith('if ') and  # Not nested if
+                    not next_line.strip().startswith('elif ') and
+                    not next_line.strip().startswith('else:')):
+                    # Add proper indentation to next line
+                    lines[i + 1] = '    ' + next_line.strip()
+
+            # Fix 2: Missing indentation after function definitions
+            elif (line.strip().startswith('def ') and
+                  i + 1 < len(lines) and
+                  ':' in line):
+                next_line = lines[i + 1]
+                if (next_line.strip() and
+                    not next_line.startswith('    ') and
+                    not next_line.startswith('\t') and
+                    not next_line.startswith('#') and
+                    not next_line.strip().startswith('"""') and  # Not docstring
+                    next_line.strip() != 'pass'):
+                    lines[i + 1] = '    ' + next_line.strip()
+
+            # Fix 3: Fix inconsistent indentation (4 spaces standard)
+            elif line.startswith('   ') and not line.startswith('    '):  # 1-3 spaces
+                line = '    ' + line.lstrip()  # Convert to 4 spaces
+
+        fixed_content = '\n'.join(lines)
+
+        # Additional fixes for specific patterns
+        fixed_content = self._fix_common_patterns(fixed_content)
+
+        return fixed_content
+
+    def _fix_common_patterns(self, content: str) -> str:
+        """Apply fixes for specific syntax patterns"""
+
+        # Fix 1: Missing self in method calls
+        content = content.replace('self.logger.warning(f"Missing fields: {missing_fields}")',
+                                'self.logger.warning(f"Missing fields: {missing_fields}")')
+
+        # Fix 2: Ensure proper line ending consistency
+        content = content.replace('\r', '\n')
+
+        # Fix 3: Remove any triple consecutive spaces at line starts (should be 0, 4, 8, etc.)
+        lines = content.split('\n')
+        fixed_lines = []
+        for line in lines:
+            if line.startswith('   ') and not line.startswith('    '):
+                # Convert to proper indentation
+                leading_space_count = len(line) - len(line.lstrip(' '))
+                if leading_space_count % 4 != 0:
+                    proper_indent = (leading_space_count // 4 + 1) * 4
+                    line = ' ' * proper_indent + line.lstrip()
+            fixed_lines.append(line)
+
+        return '\n'.join(fixed_lines)

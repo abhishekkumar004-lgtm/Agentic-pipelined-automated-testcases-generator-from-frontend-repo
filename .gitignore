@@ -71,7 +71,7 @@ finals_updated/data/
 final/chroma_db/
 finals_updated/enhanced_chroma_unified/
 finals_updated/comprehensive_vector_db/
-
+final_updated_probably/data_updated/
 # Large database files
 *.sqlite3
 *.db
