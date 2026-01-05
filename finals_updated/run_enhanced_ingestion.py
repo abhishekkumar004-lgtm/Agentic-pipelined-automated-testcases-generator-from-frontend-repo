@@ -21,11 +21,16 @@ This script extends the working base ingestion with 16 additional frontend scena
 16. Realtime/WebSocket events
 
 Usage:
+    # Standard mode (hardcoded patterns)
     python run_enhanced_ingestion.py --repo /path/to/your/rescript/repo
     python run_enhanced_ingestion.py --repo /path/to/your/rescript/repo --module PaymentLinks
+
+    # LLM mode (use patterns from JSON)
+    python run_enhanced_ingestion.py --repo /path/to/repo --patterns-json patterns_and_relationships.json
 """
 
 import sys
+import os
 import argparse
 import logging
 import json
@@ -43,6 +48,193 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 
+class LLMEnhancedIngestionSystem(EnhancedComprehensiveSystem):
+    """
+    Enhanced ingestion system that can use LLM-discovered patterns from JSON
+
+    When patterns_json is provided, it loads patterns from JSON instead of hardcoded regex.
+    When not provided, it falls back to standard hardcoded patterns.
+    """
+
+    def __init__(self,
+                 vector_db_path: str = "./enhanced_vector_db",
+                 patterns_json_path: str = None,
+                 graph_db_config: dict = None):
+        """
+        Initialize with optional LLM-discovered patterns
+
+        Args:
+            vector_db_path: Path to vector database
+            patterns_json_path: Path to patterns_and_relationships.json (optional)
+            graph_db_config: Neo4j configuration
+        """
+        super().__init__(vector_db_path, graph_db_config)
+
+        self.patterns_json_path = Path(patterns_json_path) if patterns_json_path else None
+        self.llm_patterns = None
+
+        if self.patterns_json_path and self.patterns_json_path.exists():
+            self.llm_patterns = self._load_llm_patterns()
+            logger.info(f"🧠 LLM patterns loaded from: {self.patterns_json_path}")
+            logger.info(f"   Patterns: {len(self.llm_patterns.get('patterns', {}))}")
+            logger.info(f"   Relationships: {len(self.llm_patterns.get('relationships', {}))}")
+            logger.info(f"   Selectors: {len(self.llm_patterns.get('selectors', {}))}")
+        elif self.patterns_json_path:
+            logger.warning(f"⚠️  Patterns JSON not found: {self.patterns_json_path}")
+            logger.warning("   Falling back to hardcoded patterns")
+
+    def _load_llm_patterns(self) -> dict:
+        """Load patterns from JSON file"""
+        try:
+            with open(self.patterns_json_path, 'r') as f:
+                data = json.load(f)
+            return data
+        except Exception as e:
+            logger.error(f"Error loading patterns JSON: {e}")
+            return {}
+
+    def _get_repository_files(self, repo_path: str, target_modules: list = None) -> list:
+        """Get all ReScript files from repository"""
+        repo_path = Path(repo_path)
+        rescript_files = []
+
+        for root, dirs, files in os.walk(repo_path):
+            for file in files:
+                if file.endswith(('.res', '.resi')):
+                    full_path = Path(root) / file
+                    if not any(skip in str(full_path) for skip in ['node_modules', '.git', 'build', 'dist']):
+                        if target_modules:
+                            if any(module in str(full_path) for module in target_modules):
+                                rescript_files.append(str(full_path))
+                        else:
+                            rescript_files.append(str(full_path))
+
+        return rescript_files
+
+    def _extract_components_comprehensive(self, content: str, file_path: str, file_id: str) -> list:
+        """
+        Extract components using LLM-discovered patterns if available, otherwise fallback to standard
+
+        Args:
+            content: File content
+            file_path: Path to file
+            file_id: File ID
+
+        Returns:
+            List of components
+        """
+        components = super()._extract_components_comprehensive(content, file_path, file_id)
+
+        # If LLM patterns are loaded, enhance with them
+        if self.llm_patterns:
+            llm_enhanced_components = []
+
+            for pattern_id, pattern_data in self.llm_patterns.get('patterns', {}).items():
+                if pattern_data.get('file_path') != file_path:
+                    continue
+
+                regex_pattern = pattern_data.get('regex_pattern', '')
+                if not regex_pattern:
+                    continue
+
+                try:
+                    import re
+                    matches = list(re.finditer(regex_pattern, content, re.MULTILINE | re.DOTALL))
+
+                    for match in matches:
+                        line_num = content[:match.start()].count('\n') + 1
+
+                        component = {
+                            'name': pattern_data.get('description', 'Unknown'),
+                            'content': match.group(),
+                            'file_path': file_path,
+                            'start_line': line_num,
+                            'end_line': line_num + match.group().count('\n'),
+                            'pattern_id': pattern_id,
+                            'pattern_importance': pattern_data.get('importance', 'MEDIUM'),
+                            'pattern_category': pattern_data.get('category', 'custom'),
+                            'regex_pattern': regex_pattern
+                        }
+
+                        llm_enhanced_components.append(component)
+
+                except re.error as e:
+                    logger.warning(f"Invalid regex in pattern {pattern_id}: {e}")
+                    continue
+
+            logger.debug(f"Found {len(llm_enhanced_components)} LLM-enhanced components in {file_path}")
+            return components + llm_enhanced_components
+
+        return components
+
+    def ingest_with_llm_patterns(self, repo_path: str, target_modules: list = None) -> dict:
+        """
+        Ingest repository using LLM-discovered patterns if available
+
+        Args:
+            repo_path: Path to ReScript repository
+            target_modules: Optional list of modules to process
+
+        Returns:
+            Ingestion statistics
+        """
+        logger.info("=" * 80)
+        logger.info("🧠 LLM-ENHANCED INGESTION")
+        logger.info("=" * 80)
+        logger.info(f"Repository: {repo_path}")
+        logger.info(f"Target modules: {target_modules or 'ALL'}")
+        logger.info(f"Using LLM patterns: {self.llm_patterns is not None}")
+        logger.info("=" * 80)
+
+        # Get all ReScript files
+        rescript_files = self._get_repository_files(repo_path, target_modules)
+        logger.info(f"📁 Processing {len(rescript_files)} ReScript files")
+
+        stats = {
+            'files_processed': 0,
+            'components_extracted': 0,
+            'llm_patterns_used': 0,
+            'relationships_created': 0,
+            'selectors_stored': 0,
+            'errors': []
+        }
+
+        start_time = datetime.now()
+
+        for i, file_path in enumerate(rescript_files):
+            try:
+                if i % 10 == 0:
+                    logger.info(f"Progress: {i+1}/{len(rescript_files)} files")
+
+                file_stats = self._ingest_file_comprehensive(file_path)
+                stats['files_processed'] += 1
+                stats['components_extracted'] += file_stats.get('components_extracted', 0)
+
+                if self.llm_patterns:
+                    for pattern_id, pattern_data in self.llm_patterns.get('patterns', {}).items():
+                        if pattern_data.get('file_path') == str(file_path):
+                            stats['llm_patterns_used'] += 1
+
+            except Exception as e:
+                logger.error(f"Error processing {file_path}: {e}")
+                stats['errors'].append({'file': str(file_path), 'error': str(e)})
+
+        duration = (datetime.now() - start_time).total_seconds()
+
+        logger.info("\n" + "=" * 80)
+        logger.info("✅ LLM-ENHANCED INGESTION COMPLETE")
+        logger.info("=" * 80)
+        logger.info(f"⏱️  Duration: {duration:.2f}s")
+        logger.info(f"📁 Files processed: {stats['files_processed']}")
+        logger.info(f"🧩 Components: {stats['components_extracted']}")
+        logger.info(f"🎯 LLM patterns used: {stats['llm_patterns_used']}")
+        logger.info(f"❌ Errors: {len(stats['errors'])}")
+        logger.info("=" * 80)
+
+        stats['duration_seconds'] = duration
+        return stats
+
+
 def main():
     parser = argparse.ArgumentParser(description='Run ENHANCED comprehensive repository ingestion')
 
@@ -52,6 +244,8 @@ def main():
                        help='Target modules (e.g., PaymentLinks Merchants). Leave empty for all.')
     parser.add_argument('--vector-db-path', type=str, default='./data_updated/vector/chroma_data',
                        help='Path to store vector database')
+    parser.add_argument('--patterns-json', type=str,
+                       help='Path to patterns_and_relationships.json from LLM extraction (optional)')
     parser.add_argument('--min-confidence', type=float, default=0.7,
                        help='Minimum selector confidence threshold')
     parser.add_argument('--output-report', type=str, default='./enhanced_ingestion_report.json',
@@ -65,25 +259,32 @@ def main():
     logger.info(f"Repository: {args.repo}")
     logger.info(f"Target modules: {args.module or 'ALL'}")
     logger.info(f"Vector DB path: {args.vector_db_path}")
+    logger.info(f"Patterns JSON: {args.patterns_json or 'Not using (hardcoded patterns)'}")
     logger.info(f"Min confidence: {args.min_confidence}")
     logger.info("=" * 80)
-    logger.info("\n✨ NEW FEATURES:")
-    logger.info("  ✅ Event handlers extraction")
-    logger.info("  ✅ API interactions tracking")
-    logger.info("  ✅ Modal lifecycle patterns")
-    logger.info("  ✅ Navigation flows")
-    logger.info("  ✅ Conditional rendering")
-    logger.info("  ✅ Dropdown options")
-    logger.info("  ✅ Notification/toast mappings")
-    logger.info("  ✅ Loading states")
-    logger.info("  ✅ State dependencies")
-    logger.info("  ✅ Validation rules")
-    logger.info("  ✅ Search/filter configs")
-    logger.info("  ✅ Pagination configs")
-    logger.info("  ✅ Tabs/wizards")
-    logger.info("  ✅ Keyboard shortcuts")
-    logger.info("  ✅ Permission-based UI")
-    logger.info("  ✅ Realtime/WebSocket events")
+
+    if args.patterns_json:
+        logger.info("🧠 LLM MODE: Using patterns from JSON")
+    else:
+        logger.info("⚙️  STANDARD MODE: Using hardcoded patterns")
+        logger.info("\n✨ NEW FEATURES:")
+        logger.info("  ✅ Event handlers extraction")
+        logger.info("  ✅ API interactions tracking")
+        logger.info("  ✅ Modal lifecycle patterns")
+        logger.info("  ✅ Navigation flows")
+        logger.info("  ✅ Conditional rendering")
+        logger.info("  ✅ Dropdown options")
+        logger.info("  ✅ Notification/toast mappings")
+        logger.info("  ✅ Loading states")
+        logger.info("  ✅ State dependencies")
+        logger.info("  ✅ Validation rules")
+        logger.info("  ✅ Search/filter configs")
+        logger.info("  ✅ Pagination configs")
+        logger.info("  ✅ Tabs/wizards")
+        logger.info("  ✅ Keyboard shortcuts")
+        logger.info("  ✅ Permission-based UI")
+        logger.info("  ✅ Realtime/WebSocket events")
+
     logger.info("=" * 80)
 
     repo_path = Path(args.repo)
@@ -93,8 +294,15 @@ def main():
 
     logger.info(f"✅ Repository found: {args.repo}")
 
-    logger.info("🔧 Initializing ENHANCED comprehensive vector+graph system...")
-    system = EnhancedComprehensiveSystem(vector_db_path=args.vector_db_path)
+    if args.patterns_json:
+        logger.info("🔧 Initializing LLM-Enhanced ingestion system...")
+        system = LLMEnhancedIngestionSystem(
+            vector_db_path=args.vector_db_path,
+            patterns_json_path=args.patterns_json
+        )
+    else:
+        logger.info("🔧 Initializing ENHANCED comprehensive system...")
+        system = EnhancedComprehensiveSystem(vector_db_path=args.vector_db_path)
 
     logger.info("🚀 Starting ENHANCED comprehensive ingestion...")
     logger.info("⚠️  This may take a while and create a large database (10GB+ is normal)")

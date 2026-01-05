@@ -46,7 +46,7 @@ class Config:
         self.GOOGLE_CLOUD_REGION = os.getenv('GOOGLE_CLOUD_REGION', 'us-east5')
 
         # Model settings
-        self.AI_MODEL = os.getenv('AI_MODEL', 'claude-sonnet-4-5')
+        self.AI_MODEL = os.getenv('AI_MODEL', 'glm-latest')
         self.AI_TEMPERATURE = float(os.getenv('AI_TEMPERATURE', '0.3'))
         self.AI_MAX_TOKENS = int(os.getenv('AI_MAX_TOKENS', '64000'))
 

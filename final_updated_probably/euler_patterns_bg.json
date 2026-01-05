@@ -1,0 +1,1490 @@
+{
+  "metadata": {
+    "version": "1.0",
+    "created_at": "2026-01-02T15:49:57.817267",
+    "relationship_types": [
+      "NAVIGATES_TO",
+      "IMPORTS",
+      "CONTAINS",
+      "TRIGGERS",
+      "VALIDATES",
+      "RENDERS",
+      "FETCHES",
+      "USES",
+      "WAITS_FOR",
+      "OPENS_MODAL",
+      "CLOSES_MODAL",
+      "DISABLES_BUTTON",
+      "ENABLES_BUTTON",
+      "REQUIRES_FIELD",
+      "SUBMITS_FORM",
+      "SELECTOR",
+      "SHOWS_NOTIFICATION"
+    ],
+    "total_files_processed": 8,
+    "total_patterns": 54,
+    "total_relationships": 46,
+    "total_selectors": 12,
+    "last_updated": "2026-01-02T16:10:24.756067"
+  },
+  "patterns": {
+    "pattern_8a7b3c2d": {
+      "pattern_id": "pattern_8a7b3c2d",
+      "regex_pattern": "EntryPointUtils\\.renderDashboardApp\\s*\\(",
+      "description": "Application entry point rendering the main dashboard app with nested provider/wrapper components",
+      "category": "ui",
+      "importance": "HIGH",
+      "examples": [
+        "EntryPointUtils.renderDashboardApp(\n  <UpiVersionUpdate>\n    <UpiAuthWrapper>\n      <UserPrefContext>\n        <UpiDashboardApp />\n      </UserPrefContext>\n    </UpiAuthWrapper>\n  </UpiVersionUpdate>,\n)"
+      ],
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/UpiEntry.res",
+      "line_number": 1,
+      "occurrence_count": 2,
+      "files_found": [
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/UpiEntry.res",
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/infra/src/InfraEntry.res"
+      ],
+      "first_found_at": "2026-01-02T15:50:59.158113"
+    },
+    "pattern_9e4f5a6b": {
+      "pattern_id": "pattern_9e4f5a6b",
+      "regex_pattern": "<([A-Z][a-zA-Z0-9_]*)>\\s*<([A-Z][a-zA-Z0-9_]*)>",
+      "description": "Nested component composition pattern with wrapper/provider hierarchy",
+      "category": "state",
+      "importance": "HIGH",
+      "examples": [
+        "<UpiVersionUpdate>\n  <UpiAuthWrapper>\n    <UserPrefContext>\n      <UpiDashboardApp />\n    </UserPrefContext>\n  </UpiAuthWrapper>\n</UpiVersionUpdate>"
+      ],
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/UpiEntry.res",
+      "line_number": 2,
+      "occurrence_count": 1,
+      "files_found": [
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/UpiEntry.res"
+      ],
+      "first_found_at": "2026-01-02T15:50:59.158130"
+    },
+    "pattern_1c2d3e4f": {
+      "pattern_id": "pattern_1c2d3e4f",
+      "regex_pattern": "<UpiVersionUpdate>",
+      "description": "Version update wrapper component at the top level",
+      "category": "ui",
+      "importance": "MEDIUM",
+      "examples": [
+        "<UpiVersionUpdate>"
+      ],
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/UpiEntry.res",
+      "line_number": 2,
+      "occurrence_count": 1,
+      "files_found": [
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/UpiEntry.res"
+      ],
+      "first_found_at": "2026-01-02T15:50:59.158133"
+    },
+    "pattern_5g6h7i8j": {
+      "pattern_id": "pattern_5g6h7i8j",
+      "regex_pattern": "<UpiAuthWrapper>",
+      "description": "Authentication wrapper component providing auth context",
+      "category": "state",
+      "importance": "HIGH",
+      "examples": [
+        "<UpiAuthWrapper>"
+      ],
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/UpiEntry.res",
+      "line_number": 3,
+      "occurrence_count": 1,
+      "files_found": [
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/UpiEntry.res"
+      ],
+      "first_found_at": "2026-01-02T15:50:59.158134"
+    },
+    "pattern_9k0l1m2n": {
+      "pattern_id": "pattern_9k0l1m2n",
+      "regex_pattern": "<UserPrefContext>",
+      "description": "User preference context provider component",
+      "category": "state",
+      "importance": "MEDIUM",
+      "examples": [
+        "<UserPrefContext>"
+      ],
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/UpiEntry.res",
+      "line_number": 4,
+      "occurrence_count": 1,
+      "files_found": [
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/UpiEntry.res"
+      ],
+      "first_found_at": "2026-01-02T15:50:59.158136"
+    },
+    "pattern_3o4p5q6r": {
+      "pattern_id": "pattern_3o4p5q6r",
+      "regex_pattern": "<UpiDashboardApp\\s*/>",
+      "description": "Main dashboard application component",
+      "category": "ui",
+      "importance": "HIGH",
+      "examples": [
+        "<UpiDashboardApp />"
+      ],
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/UpiEntry.res",
+      "line_number": 5,
+      "occurrence_count": 1,
+      "files_found": [
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/UpiEntry.res"
+      ],
+      "first_found_at": "2026-01-02T15:50:59.158137"
+    },
+    "pattern_8a3f2c1d": {
+      "pattern_id": "pattern_8a3f2c1d",
+      "regex_pattern": "@react\\.component\\s+let make = \\(~[^)]+\\) => \\{",
+      "description": "React functional component definition with props",
+      "category": "ui",
+      "importance": "HIGH",
+      "examples": [
+        "@react.component\n  let make = (~onClose: _ => unit, ~chatHistory: array<chat>) => {"
+      ],
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusUI.res",
+      "line_number": 44,
+      "occurrence_count": 2,
+      "files_found": [
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusUI.res",
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusAIButton.res"
+      ],
+      "first_found_at": "2026-01-02T15:54:45.098472"
+    },
+    "pattern_4b7e9a2f": {
+      "pattern_id": "pattern_4b7e9a2f",
+      "regex_pattern": "React\\.useContext\\([^)]+\\)",
+      "description": "React context consumption for accessing shared state",
+      "category": "state",
+      "importance": "HIGH",
+      "examples": [
+        "let (authStatus, _) = React.useContext(UpiAuthInfoProvider.authStatusContext)"
+      ],
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusUI.res",
+      "line_number": 45,
+      "occurrence_count": 2,
+      "files_found": [
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusUI.res",
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusAIButton.res"
+      ],
+      "first_found_at": "2026-01-02T15:54:45.098526"
+    },
+    "pattern_1c5d8e3b": {
+      "pattern_id": "pattern_1c5d8e3b",
+      "regex_pattern": "React\\.useRef\\(Nullable\\.null\\)",
+      "description": "React ref creation for DOM element references",
+      "category": "state",
+      "importance": "HIGH",
+      "examples": [
+        "let iframeRef = React.useRef(Nullable.null)",
+        "let loadCountRef = React.useRef(0)"
+      ],
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusUI.res",
+      "line_number": 52,
+      "occurrence_count": 1,
+      "files_found": [
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusUI.res"
+      ],
+      "first_found_at": "2026-01-02T15:54:45.098527"
+    },
+    "pattern_7f4a2c9e": {
+      "pattern_id": "pattern_7f4a2c9e",
+      "regex_pattern": "React\\.useEffect0\\(\\(\\) => \\{",
+      "description": "React useEffect hook for side effects with cleanup",
+      "category": "state",
+      "importance": "HIGH",
+      "examples": [
+        "React.useEffect0(() => {"
+      ],
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusUI.res",
+      "line_number": 56,
+      "occurrence_count": 1,
+      "files_found": [
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusUI.res"
+      ],
+      "first_found_at": "2026-01-02T15:54:45.098528"
+    },
+    "pattern_3d8f5a1c": {
+      "pattern_id": "pattern_3d8f5a1c",
+      "regex_pattern": "postMessage\\([^)]+\\)",
+      "description": "Cross-window communication via postMessage API",
+      "category": "api",
+      "importance": "HIGH",
+      "examples": [
+        "iframeEl->contentWindow->postMessage(payload->objToJson, \"*\")"
+      ],
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusUI.res",
+      "line_number": 107,
+      "occurrence_count": 1,
+      "files_found": [
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusUI.res"
+      ],
+      "first_found_at": "2026-01-02T15:54:45.098529"
+    },
+    "pattern_9e2b4f7a": {
+      "pattern_id": "pattern_9e2b4f7a",
+      "regex_pattern": "addEventListener\\([^)]+\\)",
+      "description": "DOM event listener registration",
+      "category": "ui",
+      "importance": "HIGH",
+      "examples": [
+        "iframeEl->Webapi.Dom.Element.addEventListener(\"load\", handleIframeLoad)",
+        "Window.addEventListener(\"message\", handleMessage)"
+      ],
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusUI.res",
+      "line_number": 148,
+      "occurrence_count": 1,
+      "files_found": [
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusUI.res"
+      ],
+      "first_found_at": "2026-01-02T15:54:45.098530"
+    },
+    "pattern_6a1c8e3d": {
+      "pattern_id": "pattern_6a1c8e3d",
+      "regex_pattern": "removeEventListener\\([^)]+\\)",
+      "description": "DOM event listener cleanup",
+      "category": "ui",
+      "importance": "MEDIUM",
+      "examples": [
+        "iframeEl->Webapi.Dom.Element.removeEventListener(\"load\", handleIframeLoad)",
+        "Window.removeEventListener(\"message\", handleMessage)"
+      ],
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusUI.res",
+      "line_number": 153,
+      "occurrence_count": 1,
+      "files_found": [
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusUI.res"
+      ],
+      "first_found_at": "2026-01-02T15:54:45.098531"
+    },
+    "pattern_2c7f9a4e": {
+      "pattern_id": "pattern_2c7f9a4e",
+      "regex_pattern": "LocalStorage\\.getItem\\([^)]+\\)",
+      "description": "LocalStorage data retrieval",
+      "category": "state",
+      "importance": "MEDIUM",
+      "examples": [
+        "let sessionId = LocalStorage.getItem(\"chatSessionId\")->Nullable.toOption->Option.getOr(\"\")"
+      ],
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusUI.res",
+      "line_number": 54,
+      "occurrence_count": 1,
+      "files_found": [
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusUI.res"
+      ],
+      "first_found_at": "2026-01-02T15:54:45.098532"
+    },
+    "pattern_5e8b3c1f": {
+      "pattern_id": "pattern_5e8b3c1f",
+      "regex_pattern": "JSON\\.parseExn",
+      "description": "JSON parsing with exception handling",
+      "category": "api",
+      "importance": "MEDIUM",
+      "examples": [
+        "let parsedPayload = generatedPayloadStr->JSON.parseExn->getDictFromJsonObject"
+      ],
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusUI.res",
+      "line_number": 78,
+      "occurrence_count": 1,
+      "files_found": [
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusUI.res"
+      ],
+      "first_found_at": "2026-01-02T15:54:45.098533"
+    },
+    "pattern_8f4d2a6c": {
+      "pattern_id": "pattern_8f4d2a6c",
+      "regex_pattern": "setTimeout\\(\\(\\) => \\{",
+      "description": "Delayed execution with setTimeout",
+      "category": "custom",
+      "importance": "MEDIUM",
+      "examples": [
+        "setTimeout(() => {"
+      ],
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusUI.res",
+      "line_number": 62,
+      "occurrence_count": 1,
+      "files_found": [
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusUI.res"
+      ],
+      "first_found_at": "2026-01-02T15:54:45.098534"
+    },
+    "pattern_1a9e5f3b": {
+      "pattern_id": "pattern_1a9e5f3b",
+      "regex_pattern": "switch\\s+\\w+\\s+\\{\\s*\\|\\s*LoggedIn\\(info\\)\\s*=>",
+      "description": "Pattern matching on auth status",
+      "category": "validation",
+      "importance": "HIGH",
+      "examples": [
+        "let (token, username) = switch authStatus {\n    | LoggedIn(info) => (info.token, info.username)\n    | _ => (\"\", \"\")\n    }"
+      ],
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusUI.res",
+      "line_number": 46,
+      "occurrence_count": 1,
+      "files_found": [
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusUI.res"
+      ],
+      "first_found_at": "2026-01-02T15:54:45.098535"
+    },
+    "pattern_4c2f8e7a": {
+      "pattern_id": "pattern_4c2f8e7a",
+      "regex_pattern": "Array\\.forEach\\(\\s*\\w+\\s*=>\\s*\\{",
+      "description": "Array iteration with forEach",
+      "category": "custom",
+      "importance": "MEDIUM",
+      "examples": [
+        "chatHistory->Array.forEach(\n                  chat => {"
+      ],
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusUI.res",
+      "line_number": 69,
+      "occurrence_count": 1,
+      "files_found": [
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusUI.res"
+      ],
+      "first_found_at": "2026-01-02T15:54:45.098535"
+    },
+    "pattern_7b3a1f9d": {
+      "pattern_id": "pattern_7b3a1f9d",
+      "regex_pattern": "onClose\\(\\)",
+      "description": "Callback invocation for closing modal/component",
+      "category": "modal",
+      "importance": "HIGH",
+      "examples": [
+        "onClose()",
+        "onClose()"
+      ],
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusUI.res",
+      "line_number": 127,
+      "occurrence_count": 1,
+      "files_found": [
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusUI.res"
+      ],
+      "first_found_at": "2026-01-02T15:54:45.098536"
+    },
+    "pattern_3e6c9a2f": {
+      "pattern_id": "pattern_3e6c9a2f",
+      "regex_pattern": "Some\\(\\(\\)\\s*=>\\s*\\{",
+      "description": "Cleanup function return in useEffect",
+      "category": "state",
+      "importance": "MEDIUM",
+      "examples": [
+        "Some(\n        () =>\n          switch iframeRef.current->Nullable.toOption {"
+      ],
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusUI.res",
+      "line_number": 150,
+      "occurrence_count": 1,
+      "files_found": [
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusUI.res"
+      ],
+      "first_found_at": "2026-01-02T15:54:45.098537"
+    },
+    "pattern_9a4d2e8b": {
+      "pattern_id": "pattern_9a4d2e8b",
+      "regex_pattern": "<iframe\\s+[^>]*className=\"[^\"]+\"[^>]*>",
+      "description": "Iframe element rendering with className",
+      "category": "ui",
+      "importance": "HIGH",
+      "examples": [
+        "<iframe\n      {...DOMUtils.domProps({\"allow\": \"microphone; microphone self *; autoplay\"})}\n      ref={iframeRef->ReactDOM.Ref.domRef}\n      src=\"https://genius.juspay.in/api/v3/voice/\"\n      className=\"w-full h-full p-3\"\n    />"
+      ],
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusUI.res",
+      "line_number": 167,
+      "occurrence_count": 1,
+      "files_found": [
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusUI.res"
+      ],
+      "first_found_at": "2026-01-02T15:54:45.098538"
+    },
+    "pattern_2f8b5c1e": {
+      "pattern_id": "pattern_2f8b5c1e",
+      "regex_pattern": "switch\\s+eventData->JSON\\.Decode\\.object\\s+\\{",
+      "description": "Message event data parsing and type checking",
+      "category": "validation",
+      "importance": "HIGH",
+      "examples": [
+        "switch eventData->JSON.Decode.object {\n        | Some(data) => {"
+      ],
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusUI.res",
+      "line_number": 158,
+      "occurrence_count": 1,
+      "files_found": [
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusUI.res"
+      ],
+      "first_found_at": "2026-01-02T15:54:45.098539"
+    },
+    "pattern_6c3e9a4f": {
+      "pattern_id": "pattern_6c3e9a4f",
+      "regex_pattern": "\\|\\s*Some\\(\"CLOSE_IFRAME\"\\)\\s*\\|\\s*Some\\(\"BACK_BUTTON\"\\)\\s*\\|\\s*Some\\(\"GENIUS_CLOSE\"\\)\\s*=>\\s*onClose\\(\\)",
+      "description": "Message type pattern matching for close actions",
+      "category": "modal",
+      "importance": "HIGH",
+      "examples": [
+        "| Some(\"CLOSE_IFRAME\") | Some(\"BACK_BUTTON\") | Some(\"GENIUS_CLOSE\") => onClose()"
+      ],
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusUI.res",
+      "line_number": 161,
+      "occurrence_count": 1,
+      "files_found": [
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusUI.res"
+      ],
+      "first_found_at": "2026-01-02T15:54:45.098540"
+    },
+    "pattern_1a2b3c4d": {
+      "pattern_id": "pattern_1a2b3c4d",
+      "regex_pattern": "let\\s+(downloadImage|onClickDownload|downloadCSV)\\s*=.*?=>\\s*\\{",
+      "description": "Download functionality functions that trigger file downloads (image, chart, CSV)",
+      "category": "custom",
+      "importance": "HIGH",
+      "examples": [
+        "let downloadImage = (~fileName, ~uri, ~imageType: imageType) => {",
+        "let onClickDownload = (~id, ~fileName) => {",
+        "let downloadCSV = (fileName: string, data: array<JSON.t>) => {"
+      ],
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiChatComponentWrapperNew.res",
+      "line_number": 18,
+      "occurrence_count": 1,
+      "files_found": [
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiChatComponentWrapperNew.res"
+      ],
+      "first_found_at": "2026-01-02T15:58:21.604117"
+    },
+    "pattern_5e6f7g8h": {
+      "pattern_id": "pattern_5e6f7g8h",
+      "regex_pattern": "Webapi\\.Dom\\.document->Webapi\\.Dom\\.Document\\.(getElementById|createElement)\\(",
+      "description": "DOM element lookup and creation for download operations",
+      "category": "ui",
+      "importance": "HIGH",
+      "examples": [
+        "Webapi.Dom.document->Webapi.Dom.Document.getElementById(id)",
+        "Webapi.Dom.document->Webapi.Dom.Document.createElement(\"a\")"
+      ],
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiChatComponentWrapperNew.res",
+      "line_number": 19,
+      "occurrence_count": 1,
+      "files_found": [
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiChatComponentWrapperNew.res"
+      ],
+      "first_found_at": "2026-01-02T15:58:21.604445"
+    },
+    "pattern_9i0j1k2l": {
+      "pattern_id": "pattern_9i0j1k2l",
+      "regex_pattern": "Webapi\\.Dom\\.Element\\.(querySelector|setAttribute|removeAttribute)\\(",
+      "description": "DOM element manipulation for styling and attribute changes",
+      "category": "ui",
+      "importance": "MEDIUM",
+      "examples": [
+        "downloadContainer->Webapi.Dom.Element.querySelector(`[componentname=\"highchart-parent\"]`)",
+        "downloadContainer->Webapi.Dom.Element.setAttribute(\"style\", \"background: white; padding: 30px;\")"
+      ],
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiChatComponentWrapperNew.res",
+      "line_number": 33,
+      "occurrence_count": 1,
+      "files_found": [
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiChatComponentWrapperNew.res"
+      ],
+      "first_found_at": "2026-01-02T15:58:21.604447"
+    },
+    "pattern_3m4n5o6p": {
+      "pattern_id": "pattern_3m4n5o6p",
+      "regex_pattern": "HtmlToImage\\.toPng\\(.*?\\)->Promise\\.then\\(",
+      "description": "Async HTML to image conversion with promise handling",
+      "category": "api",
+      "importance": "HIGH",
+      "examples": [
+        "HtmlToImage.toPng(~node=downloadContainer, ~options=HtmlToImage.T.options())->Promise.then(uri => {"
+      ],
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiChatComponentWrapperNew.res",
+      "line_number": 38,
+      "occurrence_count": 1,
+      "files_found": [
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiChatComponentWrapperNew.res"
+      ],
+      "first_found_at": "2026-01-02T15:58:21.604448"
+    },
+    "pattern_7q8r9s0t": {
+      "pattern_id": "pattern_7q8r9s0t",
+      "regex_pattern": "let\\s+(jsonToResponseType|jsonToAgentResponse)\\s*=\\s*\\(json:\\s*JSON\\.t\\)\\s*=>\\s*\\{",
+      "description": "JSON parsing and type conversion functions for API responses",
+      "category": "api",
+      "importance": "HIGH",
+      "examples": [
+        "let jsonToResponseType = (json: JSON.t) => {",
+        "let jsonToAgentResponse = (json: JSON.t) => {"
+      ],
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiChatComponentWrapperNew.res",
+      "line_number": 73,
+      "occurrence_count": 1,
+      "files_found": [
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiChatComponentWrapperNew.res"
+      ],
+      "first_found_at": "2026-01-02T15:58:21.604449"
+    },
+    "pattern_1u2v3w4x": {
+      "pattern_id": "pattern_1u2v3w4x",
+      "regex_pattern": "DownloadUtils\\.downloadOld\\(~fileName=.*?~content=.*?\\)",
+      "description": "External utility call for downloading CSV files",
+      "category": "custom",
+      "importance": "MEDIUM",
+      "examples": [
+        "DownloadUtils.downloadOld(~fileName=`${fileName}.csv`, ~content=csv)"
+      ],
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiChatComponentWrapperNew.res",
+      "line_number": 68,
+      "occurrence_count": 1,
+      "files_found": [
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiChatComponentWrapperNew.res"
+      ],
+      "first_found_at": "2026-01-02T15:58:21.604450"
+    },
+    "pattern_5y6z7a8b": {
+      "pattern_id": "pattern_5y6z7a8b",
+      "regex_pattern": "a->clickElement",
+      "description": "Programmatic click trigger on DOM element to initiate download",
+      "category": "ui",
+      "importance": "HIGH",
+      "examples": [
+        "a->clickElement"
+      ],
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiChatComponentWrapperNew.res",
+      "line_number": 27,
+      "occurrence_count": 1,
+      "files_found": [
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiChatComponentWrapperNew.res"
+      ],
+      "first_found_at": "2026-01-02T15:58:21.604451"
+    },
+    "pattern_9c0d1e2f": {
+      "pattern_id": "pattern_9c0d1e2f",
+      "regex_pattern": "type\\s+(featureType|responseType|agentResponse)\\s*=",
+      "description": "Type definitions for data structures used in chat responses",
+      "category": "state",
+      "importance": "MEDIUM",
+      "examples": [
+        "type featureType =",
+        "type responseType = {",
+        "type agentResponse = {"
+      ],
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiChatComponentWrapperNew.res",
+      "line_number": 55,
+      "occurrence_count": 1,
+      "files_found": [
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiChatComponentWrapperNew.res"
+      ],
+      "first_found_at": "2026-01-02T15:58:21.604452"
+    },
+    "pattern_3g4h5i6j": {
+      "pattern_id": "pattern_3g4h5i6j",
+      "regex_pattern": "let\\s+getDescriptionString\\s*=\\s*\\(",
+      "description": "Complex description string generation from payload data with filtering and formatting",
+      "category": "custom",
+      "importance": "MEDIUM",
+      "examples": [
+        "let getDescriptionString = ("
+      ],
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiChatComponentWrapperNew.res",
+      "line_number": 103,
+      "occurrence_count": 1,
+      "files_found": [
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiChatComponentWrapperNew.res"
+      ],
+      "first_found_at": "2026-01-02T15:58:21.604453"
+    },
+    "pattern_7k8l9m0n": {
+      "pattern_id": "pattern_7k8l9m0n",
+      "regex_pattern": "Promise\\.catch\\(_error\\s*=>\\s*\\{",
+      "description": "Error handling for async operations with cleanup",
+      "category": "api",
+      "importance": "MEDIUM",
+      "examples": [
+        "->Promise.catch(_error => {"
+      ],
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiChatComponentWrapperNew.res",
+      "line_number": 43,
+      "occurrence_count": 1,
+      "files_found": [
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiChatComponentWrapperNew.res"
+      ],
+      "first_found_at": "2026-01-02T15:58:21.604454"
+    },
+    "pattern_1c6d8e3b": {
+      "pattern_id": "pattern_1c6d8e3b",
+      "regex_pattern": "MatchMedia\\.use(MobileChecker|IsSmallDesktop)\\(\\)",
+      "description": "Responsive design hooks for detecting viewport size",
+      "category": "ui",
+      "importance": "MEDIUM",
+      "examples": [
+        "let isMobileView = MatchMedia.useMobileChecker()",
+        "let isSmallDesktop = MatchMedia.useIsSmallDesktop()"
+      ],
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusAIButton.res",
+      "line_number": 49,
+      "occurrence_count": 1,
+      "files_found": [
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusAIButton.res"
+      ],
+      "first_found_at": "2026-01-02T16:02:31.607627"
+    },
+    "pattern_7f4a2c9d": {
+      "pattern_id": "pattern_7f4a2c9d",
+      "regex_pattern": "React\\.useEffect\\(\\(\\)\\s*=>\\s*\\{[^}]*addEventListener\\(\\\"scroll\\\"",
+      "description": "Scroll event listener setup with cleanup in useEffect",
+      "category": "state",
+      "importance": "MEDIUM",
+      "examples": [
+        "React.useEffect(() => {\n    switch Webapi.Dom.Document.getElementById(document, \"EulerParentId\") {\n    | Some(ele) =>\n      ele->Webapi.Dom.Element.addEventListener(\"scroll\", fn)"
+      ],
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusAIButton.res",
+      "line_number": 60,
+      "occurrence_count": 1,
+      "files_found": [
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusAIButton.res"
+      ],
+      "first_found_at": "2026-01-02T16:02:31.607712"
+    },
+    "pattern_3e8b5f1a": {
+      "pattern_id": "pattern_3e8b5f1a",
+      "regex_pattern": "UIUtils\\.RenderIf\\s*condition=\\{[^}]*\\}",
+      "description": "Conditional rendering utility component",
+      "category": "ui",
+      "importance": "MEDIUM",
+      "examples": [
+        "<UIUtils.RenderIf condition={isMobileView && showGeniusChatModal}>",
+        "<UIUtils.RenderIf condition={!showGeniusChatModal && isScroll}>"
+      ],
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusAIButton.res",
+      "line_number": 5,
+      "occurrence_count": 1,
+      "files_found": [
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusAIButton.res"
+      ],
+      "first_found_at": "2026-01-02T16:02:31.607716"
+    },
+    "pattern_9d2c4e6f": {
+      "pattern_id": "pattern_9d2c4e6f",
+      "regex_pattern": "FloatingElement\\.BottomRight",
+      "description": "Floating positioning wrapper component",
+      "category": "ui",
+      "importance": "MEDIUM",
+      "examples": [
+        "<FloatingElement.BottomRight\n      customPaddingClass=\"pb-1.875r pr-1.875r smDesktopN:pb-1.4286r smDesktopN:pl-1.4286r z-100\"\n      zIndex=11>"
+      ],
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusAIButton.res",
+      "line_number": 70,
+      "occurrence_count": 1,
+      "files_found": [
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusAIButton.res"
+      ],
+      "first_found_at": "2026-01-02T16:02:31.607718"
+    },
+    "pattern_5a1f8c3d": {
+      "pattern_id": "pattern_5a1f8c3d",
+      "regex_pattern": "onCloseClick=\\{\\(\\)\\s*=>\\s*\\{[^}]*setShowGeniusChatModal\\(_\\s*=>\\s*false\\)",
+      "description": "Modal close handler that sets state to false",
+      "category": "modal",
+      "importance": "HIGH",
+      "examples": [
+        "onCloseClick={() => {\n            setShowGeniusChatModal(_ => false)\n          }}"
+      ],
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusAIButton.res",
+      "line_number": 8,
+      "occurrence_count": 1,
+      "files_found": [
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusAIButton.res"
+      ],
+      "first_found_at": "2026-01-02T16:02:31.607720"
+    },
+    "pattern_2b7f9e4a": {
+      "pattern_id": "pattern_2b7f9e4a",
+      "regex_pattern": "id=\\\"EulerParentId\\\"",
+      "description": "Element ID selector for the main button container",
+      "category": "ui",
+      "importance": "HIGH",
+      "examples": [
+        "id=\"EulerParentId\""
+      ],
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusAIButton.res",
+      "line_number": 75,
+      "occurrence_count": 1,
+      "files_found": [
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusAIButton.res"
+      ],
+      "first_found_at": "2026-01-02T16:02:31.607722"
+    },
+    "pattern_6c4d1f8b": {
+      "pattern_id": "pattern_6c4d1f8b",
+      "regex_pattern": "BottomModal|Modal",
+      "description": "Modal component rendering based on viewport",
+      "category": "modal",
+      "importance": "HIGH",
+      "examples": [
+        "<BottomModal",
+        "<Modal"
+      ],
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusAIButton.res",
+      "line_number": 6,
+      "occurrence_count": 1,
+      "files_found": [
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusAIButton.res"
+      ],
+      "first_found_at": "2026-01-02T16:02:31.607725"
+    },
+    "pattern_8e3a5c1d": {
+      "pattern_id": "pattern_8e3a5c1d",
+      "regex_pattern": "src=\\\"/icons/geniusLogo_Sparkle\\.svg\\\"",
+      "description": "Genius AI logo image source",
+      "category": "ui",
+      "importance": "LOW",
+      "examples": [
+        "src=\"/icons/geniusLogo_Sparkle.svg\""
+      ],
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusAIButton.res",
+      "line_number": 92,
+      "occurrence_count": 1,
+      "files_found": [
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusAIButton.res"
+      ],
+      "first_found_at": "2026-01-02T16:02:31.607727"
+    },
+    "pattern_8f434346": {
+      "pattern_id": "pattern_8f434346",
+      "regex_pattern": "EntryPointUtils\\.renderDashboardApp\\s*\\(",
+      "description": "Application entry point that renders the dashboard app with authentication wrapper",
+      "category": "custom",
+      "importance": "HIGH",
+      "examples": [
+        "EntryPointUtils.renderDashboardApp(\n  <NoAuthAuthWrapper>\n    <ABConfigDashboardApp />\n  </NoAuthAuthWrapper>,\n)"
+      ],
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/abConfig/src/ABConfigEntry.res",
+      "line_number": 1,
+      "occurrence_count": 2,
+      "files_found": [
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/abConfig/src/ABConfigEntry.res",
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/mettle-2.0/src/MettleTwoEntry.res"
+      ],
+      "first_found_at": "2026-01-02T16:05:41.984734"
+    },
+    "pattern_3c5e8cd2": {
+      "pattern_id": "pattern_3c5e8cd2",
+      "regex_pattern": "<NoAuthAuthWrapper>",
+      "description": "Authentication wrapper component that wraps the dashboard app without requiring authentication",
+      "category": "custom",
+      "importance": "HIGH",
+      "examples": [
+        "<NoAuthAuthWrapper>\n    <ABConfigDashboardApp />\n  </NoAuthAuthWrapper>"
+      ],
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/abConfig/src/ABConfigEntry.res",
+      "line_number": 2,
+      "occurrence_count": 1,
+      "files_found": [
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/abConfig/src/ABConfigEntry.res"
+      ],
+      "first_found_at": "2026-01-02T16:05:41.985144"
+    },
+    "pattern_a87ff679": {
+      "pattern_id": "pattern_a87ff679",
+      "regex_pattern": "<ABConfigDashboardApp\\s*/>",
+      "description": "Main AB configuration dashboard application component",
+      "category": "ui",
+      "importance": "HIGH",
+      "examples": [
+        "<ABConfigDashboardApp />"
+      ],
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/abConfig/src/ABConfigEntry.res",
+      "line_number": 3,
+      "occurrence_count": 1,
+      "files_found": [
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/abConfig/src/ABConfigEntry.res"
+      ],
+      "first_found_at": "2026-01-02T16:05:41.985151"
+    },
+    "pattern_1a79a4d6": {
+      "pattern_id": "pattern_1a79a4d6",
+      "regex_pattern": "<(\\w+)>(\\s*<\\w+\\s*/>\\s*)<\\/\\1>",
+      "description": "JSX component wrapper pattern where parent component wraps a child component",
+      "category": "ui",
+      "importance": "MEDIUM",
+      "examples": [
+        "<Mettle2AuthWrapper>\n    <MettleTwoApp />\n  </Mettle2AuthWrapper>"
+      ],
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/mettle-2.0/src/MettleTwoEntry.res",
+      "line_number": 2,
+      "occurrence_count": 1,
+      "files_found": [
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/mettle-2.0/src/MettleTwoEntry.res"
+      ],
+      "first_found_at": "2026-01-02T16:06:46.763694"
+    },
+    "pattern_c9f0f895": {
+      "pattern_id": "pattern_c9f0f895",
+      "regex_pattern": "<Mettle2AuthWrapper>",
+      "description": "Authentication wrapper component that likely handles authentication logic before rendering children",
+      "category": "custom",
+      "importance": "HIGH",
+      "examples": [
+        "<Mettle2AuthWrapper>"
+      ],
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/mettle-2.0/src/MettleTwoEntry.res",
+      "line_number": 2,
+      "occurrence_count": 1,
+      "files_found": [
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/mettle-2.0/src/MettleTwoEntry.res"
+      ],
+      "first_found_at": "2026-01-02T16:06:46.763774"
+    },
+    "pattern_45c48cce": {
+      "pattern_id": "pattern_45c48cce",
+      "regex_pattern": "<MettleTwoApp\\s*/>",
+      "description": "Main application component that renders the core dashboard functionality",
+      "category": "ui",
+      "importance": "HIGH",
+      "examples": [
+        "<MettleTwoApp />"
+      ],
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/mettle-2.0/src/MettleTwoEntry.res",
+      "line_number": 3,
+      "occurrence_count": 1,
+      "files_found": [
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/mettle-2.0/src/MettleTwoEntry.res"
+      ],
+      "first_found_at": "2026-01-02T16:06:46.763775"
+    },
+    "pattern_4e9f1a2b": {
+      "pattern_id": "pattern_4e9f1a2b",
+      "regex_pattern": "<NoAuthAuthWrapper>",
+      "description": "Authentication wrapper component that wraps the app without requiring authentication",
+      "category": "custom",
+      "importance": "HIGH",
+      "examples": [
+        "<NoAuthAuthWrapper>"
+      ],
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/infra/src/InfraEntry.res",
+      "line_number": 2,
+      "occurrence_count": 1,
+      "files_found": [
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/infra/src/InfraEntry.res"
+      ],
+      "first_found_at": "2026-01-02T16:08:04.632089"
+    },
+    "pattern_6c5d8e7f": {
+      "pattern_id": "pattern_6c5d8e7f",
+      "regex_pattern": "<ReactSuspenseWrapper>",
+      "description": "React Suspense boundary wrapper that handles loading states for lazy-loaded components",
+      "category": "state",
+      "importance": "MEDIUM",
+      "examples": [
+        "<ReactSuspenseWrapper>"
+      ],
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/infra/src/InfraEntry.res",
+      "line_number": 3,
+      "occurrence_count": 1,
+      "files_found": [
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/infra/src/InfraEntry.res"
+      ],
+      "first_found_at": "2026-01-02T16:08:04.632128"
+    },
+    "pattern_2b4a6c8d": {
+      "pattern_id": "pattern_2b4a6c8d",
+      "regex_pattern": "<InfraDashboardAppLazy\\s*/>",
+      "description": "Lazy-loaded dashboard app component that is dynamically imported and rendered",
+      "category": "ui",
+      "importance": "MEDIUM",
+      "examples": [
+        "<InfraDashboardAppLazy />"
+      ],
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/infra/src/InfraEntry.res",
+      "line_number": 4,
+      "occurrence_count": 1,
+      "files_found": [
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/infra/src/InfraEntry.res"
+      ],
+      "first_found_at": "2026-01-02T16:08:04.632129"
+    },
+    "pattern_9f3e7b1a": {
+      "pattern_id": "pattern_9f3e7b1a",
+      "regex_pattern": "<[A-Z][a-zA-Z]*>[\\s\\S]*?</[A-Z][a-zA-Z]*>",
+      "description": "Nested component wrapping pattern where parent components contain child components",
+      "category": "ui",
+      "importance": "MEDIUM",
+      "examples": [
+        "<NoAuthAuthWrapper>\n    <ReactSuspenseWrapper>\n      <InfraDashboardAppLazy />\n    </ReactSuspenseWrapper>\n  </NoAuthAuthWrapper>"
+      ],
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/infra/src/InfraEntry.res",
+      "line_number": 2,
+      "occurrence_count": 1,
+      "files_found": [
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/infra/src/InfraEntry.res"
+      ],
+      "first_found_at": "2026-01-02T16:08:04.632130"
+    },
+    "pattern_8f4a2c1b": {
+      "pattern_id": "pattern_8f4a2c1b",
+      "regex_pattern": "EntryPointUtils\\.renderDashboardApp\\s*\\(",
+      "description": "Entry point function that renders the dashboard application",
+      "category": "ui",
+      "importance": "HIGH",
+      "examples": [
+        "EntryPointUtils.renderDashboardApp("
+      ],
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/bbps/src/BbpsEntry.res",
+      "line_number": 1,
+      "occurrence_count": 1,
+      "files_found": [
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/bbps/src/BbpsEntry.res"
+      ],
+      "first_found_at": "2026-01-02T16:10:24.755246"
+    },
+    "pattern_3d7e9f4a": {
+      "pattern_id": "pattern_3d7e9f4a",
+      "regex_pattern": "<BbpsAuthWrapper>",
+      "description": "Authentication wrapper component that wraps the dashboard app",
+      "category": "custom",
+      "importance": "HIGH",
+      "examples": [
+        "<BbpsAuthWrapper>"
+      ],
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/bbps/src/BbpsEntry.res",
+      "line_number": 2,
+      "occurrence_count": 1,
+      "files_found": [
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/bbps/src/BbpsEntry.res"
+      ],
+      "first_found_at": "2026-01-02T16:10:24.755379"
+    },
+    "pattern_6b2c8d1e": {
+      "pattern_id": "pattern_6b2c8d1e",
+      "regex_pattern": "<BbpsDashboardApp\\s*/>",
+      "description": "Main dashboard application component",
+      "category": "ui",
+      "importance": "HIGH",
+      "examples": [
+        "<BbpsDashboardApp />"
+      ],
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/bbps/src/BbpsEntry.res",
+      "line_number": 3,
+      "occurrence_count": 1,
+      "files_found": [
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/bbps/src/BbpsEntry.res"
+      ],
+      "first_found_at": "2026-01-02T16:10:24.755384"
+    }
+  },
+  "relationships": {
+    "rel_a1b2c3d4": {
+      "relationship_id": "rel_a1b2c3d4",
+      "type": "RENDERS",
+      "source_pattern_id": "pattern_8a7b3c2d",
+      "target_pattern_id": "pattern_4e9f1a2b",
+      "condition": "When the entry point renders the dashboard app",
+      "cross_file": false,
+      "source_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/infra/src/InfraEntry.res",
+      "target_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/infra/src/InfraEntry.res",
+      "description": "Tests should verify that renderDashboardApp successfully renders the NoAuthAuthWrapper component",
+      "discovered_at": "2026-01-02T16:08:04.632137"
+    },
+    "rel_e5f6g7h8": {
+      "relationship_id": "rel_e5f6g7h8",
+      "type": "CONTAINS",
+      "source_pattern_id": "pattern_4e9f1a2b",
+      "target_pattern_id": "pattern_6c5d8e7f",
+      "condition": "When NoAuthAuthWrapper is rendered",
+      "cross_file": false,
+      "source_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/infra/src/InfraEntry.res",
+      "target_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/infra/src/InfraEntry.res",
+      "description": "Tests should verify that NoAuthAuthWrapper contains ReactSuspenseWrapper as a child",
+      "discovered_at": "2026-01-02T16:08:04.632144"
+    },
+    "rel_i9j0k1l2": {
+      "relationship_id": "rel_i9j0k1l2",
+      "type": "CONTAINS",
+      "source_pattern_id": "pattern_6c5d8e7f",
+      "target_pattern_id": "pattern_2b4a6c8d",
+      "condition": "When ReactSuspenseWrapper is rendered",
+      "cross_file": false,
+      "source_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/infra/src/InfraEntry.res",
+      "target_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/infra/src/InfraEntry.res",
+      "description": "Tests should verify that ReactSuspenseWrapper contains InfraDashboardAppLazy as a child",
+      "discovered_at": "2026-01-02T16:08:04.632145"
+    },
+    "rel_m3n4o5p6": {
+      "relationship_id": "rel_m3n4o5p6",
+      "type": "WAITS_FOR",
+      "source_pattern_id": "pattern_6c5d8e7f",
+      "target_pattern_id": "pattern_2b4a6c8d",
+      "condition": "During initial render while lazy component is loading",
+      "cross_file": false,
+      "source_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/infra/src/InfraEntry.res",
+      "target_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/infra/src/InfraEntry.res",
+      "description": "Tests should wait for the lazy-loaded InfraDashboardAppLazy to resolve within the Suspense boundary",
+      "discovered_at": "2026-01-02T16:08:04.632146"
+    },
+    "rel_q7r8s9t0": {
+      "relationship_id": "rel_q7r8s9t0",
+      "type": "USES",
+      "source_pattern_id": "pattern_8a7b3c2d",
+      "target_pattern_id": "pattern_2b4a6c8d",
+      "condition": "When the dashboard app is initialized",
+      "cross_file": false,
+      "source_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/infra/src/InfraEntry.res",
+      "target_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/infra/src/InfraEntry.res",
+      "description": "Tests should verify lazy loading behavior - the app uses lazy loading for InfraDashboardAppLazy",
+      "discovered_at": "2026-01-02T16:08:04.632147"
+    },
+    "rel_u1v2w3x4": {
+      "relationship_id": "rel_u1v2w3x4",
+      "type": "WAITS_FOR",
+      "source_pattern_id": "pattern_3m4n5o6p",
+      "target_pattern_id": "pattern_7k8l9m0n",
+      "condition": "When HtmlToImage.toPng promise resolves or rejects",
+      "cross_file": false,
+      "source_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiChatComponentWrapperNew.res",
+      "target_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiChatComponentWrapperNew.res",
+      "description": "Promise chain waits for either successful conversion or error handling",
+      "discovered_at": "2026-01-02T15:58:21.604697"
+    },
+    "rel_b2c3d4e5": {
+      "relationship_id": "rel_b2c3d4e5",
+      "type": "RENDERS",
+      "source_pattern_id": "pattern_8a3f2c1d",
+      "target_pattern_id": "pattern_9a4d2e8b",
+      "condition": "When component renders",
+      "cross_file": false,
+      "source_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusUI.res",
+      "target_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusUI.res",
+      "description": "GeniusAudioIframe component renders an iframe element",
+      "discovered_at": "2026-01-02T15:54:45.098552"
+    },
+    "rel_c3d4e5f6": {
+      "relationship_id": "rel_c3d4e5f6",
+      "type": "USES",
+      "source_pattern_id": "pattern_7f4a2c9e",
+      "target_pattern_id": "pattern_1c5d8e3b",
+      "condition": "When useEffect runs and needs to access iframe element",
+      "cross_file": false,
+      "source_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusUI.res",
+      "target_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusUI.res",
+      "description": "useEffect hook uses iframeRef to access DOM element",
+      "discovered_at": "2026-01-02T15:54:45.098553"
+    },
+    "rel_d4e5f6a7": {
+      "relationship_id": "rel_d4e5f6a7",
+      "type": "TRIGGERS",
+      "source_pattern_id": "pattern_9e2b4f7a",
+      "target_pattern_id": "pattern_3d8f5a1c",
+      "condition": "When iframe load event fires",
+      "cross_file": false,
+      "source_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusUI.res",
+      "target_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusUI.res",
+      "description": "Iframe load event triggers postMessage to send auth data",
+      "discovered_at": "2026-01-02T15:54:45.098554"
+    },
+    "rel_e5f6a7b8": {
+      "relationship_id": "rel_e5f6a7b8",
+      "type": "WAITS_FOR",
+      "source_pattern_id": "pattern_8f4d2a6c",
+      "target_pattern_id": "pattern_3d8f5a1c",
+      "condition": "After 1000ms delay before sending postMessage",
+      "cross_file": false,
+      "source_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusUI.res",
+      "target_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusUI.res",
+      "description": "setTimeout waits before executing postMessage",
+      "discovered_at": "2026-01-02T15:54:45.098555"
+    },
+    "rel_f6a7b8c9": {
+      "relationship_id": "rel_f6a7b8c9",
+      "type": "CLOSES_MODAL",
+      "source_pattern_id": "pattern_6c3e9a4f",
+      "target_pattern_id": "pattern_7b3a1f9d",
+      "condition": "When message type is CLOSE_IFRAME, BACK_BUTTON, or GENIUS_CLOSE",
+      "cross_file": false,
+      "source_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusUI.res",
+      "target_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusUI.res",
+      "description": "Message handler triggers onClose callback when receiving close message types",
+      "discovered_at": "2026-01-02T15:54:45.098556"
+    },
+    "rel_a7b8c9d0": {
+      "relationship_id": "rel_a7b8c9d0",
+      "type": "VALIDATES",
+      "source_pattern_id": "pattern_1a9e5f3b",
+      "target_pattern_id": "pattern_3d8f5a1c",
+      "condition": "Before sending postMessage, validates auth status is LoggedIn",
+      "cross_file": false,
+      "source_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusUI.res",
+      "target_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusUI.res",
+      "description": "Auth status validation determines if token/username are sent in postMessage",
+      "discovered_at": "2026-01-02T15:54:45.098557"
+    },
+    "rel_b8c9d0e1": {
+      "relationship_id": "rel_b8c9d0e1",
+      "type": "USES",
+      "source_pattern_id": "pattern_4c2f8e7a",
+      "target_pattern_id": "pattern_5e8b3c1f",
+      "condition": "When processing chat history items",
+      "cross_file": false,
+      "source_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusUI.res",
+      "target_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusUI.res",
+      "description": "Array.forEach uses JSON.parseExn to parse generatedPayload",
+      "discovered_at": "2026-01-02T15:54:45.098558"
+    },
+    "rel_c9d0e1f2": {
+      "relationship_id": "rel_c9d0e1f2",
+      "type": "USES",
+      "source_pattern_id": "pattern_1a2b3c4d",
+      "target_pattern_id": "pattern_5y6z7a8b",
+      "condition": "When downloadImage is called with uri and filename",
+      "cross_file": false,
+      "source_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiChatComponentWrapperNew.res",
+      "target_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiChatComponentWrapperNew.res",
+      "description": "downloadImage uses clickElement to programmatically trigger download",
+      "discovered_at": "2026-01-02T15:58:21.604704"
+    },
+    "rel_d0e1f2a3": {
+      "relationship_id": "rel_d0e1f2a3",
+      "type": "FETCHES",
+      "source_pattern_id": "pattern_2c7f9a4e",
+      "target_pattern_id": "pattern_3d8f5a1c",
+      "condition": "On component mount, fetches sessionId from localStorage",
+      "cross_file": false,
+      "source_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusUI.res",
+      "target_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusUI.res",
+      "description": "LocalStorage.getItem retrieves sessionId used in postMessage payload",
+      "discovered_at": "2026-01-02T15:54:45.098559"
+    },
+    "rel_e1f2a3b4": {
+      "relationship_id": "rel_e1f2a3b4",
+      "type": "CLOSES_MODAL",
+      "source_pattern_id": "pattern_7f4a2c9e",
+      "target_pattern_id": "pattern_7b3a1f9d",
+      "condition": "When iframe load count reaches 2",
+      "cross_file": false,
+      "source_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusUI.res",
+      "target_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusUI.res",
+      "description": "Second iframe load event triggers onClose callback",
+      "discovered_at": "2026-01-02T15:54:45.098560"
+    },
+    "rel_y5z6a7b8": {
+      "relationship_id": "rel_y5z6a7b8",
+      "type": "RENDERS",
+      "source_pattern_id": "pattern_3g4h5i6j",
+      "target_pattern_id": "pattern_9c0d1e2f",
+      "condition": "When getDescriptionString processes payload data",
+      "cross_file": false,
+      "source_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiChatComponentWrapperNew.res",
+      "target_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiChatComponentWrapperNew.res",
+      "description": "getDescriptionString renders formatted strings based on responseType structure",
+      "discovered_at": "2026-01-02T15:58:21.604702"
+    },
+    "rel_1a2b3c4d": {
+      "relationship_id": "rel_1a2b3c4d",
+      "type": "TRIGGERS",
+      "source_pattern_id": "pattern_2b7f9e4a",
+      "target_pattern_id": "pattern_4b7e9a2f",
+      "condition": "When user clicks on the element with id 'EulerParentId'",
+      "cross_file": false,
+      "source_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusAIButton.res",
+      "target_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusAIButton.res",
+      "description": "Clicking the floating button toggles the modal visibility state",
+      "discovered_at": "2026-01-02T16:02:31.607764"
+    },
+    "rel_2b3c4d5e": {
+      "relationship_id": "rel_2b3c4d5e",
+      "type": "OPENS_MODAL",
+      "source_pattern_id": "pattern_4b7e9a2f",
+      "target_pattern_id": "pattern_6c4d1f8b",
+      "condition": "When showGeniusChatModal state changes from false to true",
+      "cross_file": false,
+      "source_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusAIButton.res",
+      "target_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusAIButton.res",
+      "description": "Setting showGeniusChatModal to true renders the modal (BottomModal for mobile, Modal for desktop)",
+      "discovered_at": "2026-01-02T16:02:31.607773"
+    },
+    "rel_3c4d5e6f": {
+      "relationship_id": "rel_3c4d5e6f",
+      "type": "CLOSES_MODAL",
+      "source_pattern_id": "pattern_5a1f8c3d",
+      "target_pattern_id": "pattern_6c4d1f8b",
+      "condition": "When user clicks the close icon in the modal",
+      "cross_file": false,
+      "source_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusAIButton.res",
+      "target_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusAIButton.res",
+      "description": "Clicking the modal close icon sets showGeniusChatModal to false, hiding the modal",
+      "discovered_at": "2026-01-02T16:02:31.607775"
+    },
+    "rel_4d5e6f7a": {
+      "relationship_id": "rel_4d5e6f7a",
+      "type": "USES",
+      "source_pattern_id": "pattern_1c6d8e3b",
+      "target_pattern_id": "pattern_6c4d1f8b",
+      "condition": "When component renders",
+      "cross_file": false,
+      "source_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusAIButton.res",
+      "target_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusAIButton.res",
+      "description": "isMobileView state determines whether BottomModal or Modal is rendered",
+      "discovered_at": "2026-01-02T16:02:31.607776"
+    },
+    "rel_5e6f7a8b": {
+      "relationship_id": "rel_5e6f7a8b",
+      "type": "RENDERS",
+      "source_pattern_id": "pattern_3e8b5f1a",
+      "target_pattern_id": "pattern_6c4d1f8b",
+      "condition": "When isMobileView is true and showGeniusChatModal is true",
+      "cross_file": false,
+      "source_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusAIButton.res",
+      "target_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusAIButton.res",
+      "description": "Conditional rendering shows BottomModal only on mobile when modal is open",
+      "discovered_at": "2026-01-02T16:02:31.607777"
+    },
+    "rel_6f7a8b9c": {
+      "relationship_id": "rel_6f7a8b9c",
+      "type": "WAITS_FOR",
+      "source_pattern_id": "pattern_7f4a2c9d",
+      "target_pattern_id": "pattern_2b7f9e4a",
+      "condition": "After component mounts",
+      "cross_file": false,
+      "source_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusAIButton.res",
+      "target_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusAIButton.res",
+      "description": "Scroll event listener waits for the EulerParentId element to exist in DOM",
+      "discovered_at": "2026-01-02T16:02:31.607780"
+    },
+    "rel_7a8b9c0d": {
+      "relationship_id": "rel_7a8b9c0d",
+      "type": "USES",
+      "source_pattern_id": "pattern_8a3f2c1d",
+      "target_pattern_id": "pattern_2b7f9e4a",
+      "condition": "When component renders",
+      "cross_file": false,
+      "source_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusAIButton.res",
+      "target_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusAIButton.res",
+      "description": "showGeniusChatModal state controls the button's expanded/collapsed styling",
+      "discovered_at": "2026-01-02T16:02:31.607781"
+    },
+    "rel_1a79a4d6": {
+      "relationship_id": "rel_1a79a4d6",
+      "type": "RENDERS",
+      "source_pattern_id": "pattern_8f434346",
+      "target_pattern_id": "pattern_3c5e8cd2",
+      "condition": "When the application entry point is called",
+      "cross_file": false,
+      "source_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/abConfig/src/ABConfigEntry.res",
+      "target_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/abConfig/src/ABConfigEntry.res",
+      "description": "Test should verify that renderDashboardApp successfully renders the NoAuthAuthWrapper component",
+      "discovered_at": "2026-01-02T16:05:41.985172"
+    },
+    "rel_c9f0f895": {
+      "relationship_id": "rel_c9f0f895",
+      "type": "CONTAINS",
+      "source_pattern_id": "pattern_3c5e8cd2",
+      "target_pattern_id": "pattern_a87ff679",
+      "condition": "When NoAuthAuthWrapper is rendered",
+      "cross_file": false,
+      "source_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/abConfig/src/ABConfigEntry.res",
+      "target_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/abConfig/src/ABConfigEntry.res",
+      "description": "Test should verify that NoAuthAuthWrapper contains and renders the ABConfigDashboardApp child component",
+      "discovered_at": "2026-01-02T16:05:41.985177"
+    },
+    "rel_45c48cce": {
+      "relationship_id": "rel_45c48cce",
+      "type": "USES",
+      "source_pattern_id": "pattern_8f434346",
+      "target_pattern_id": "EntryPointUtils",
+      "condition": "At application initialization",
+      "cross_file": true,
+      "source_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/abConfig/src/ABConfigEntry.res",
+      "target_file": "unknown",
+      "description": "Test should verify EntryPointUtils module is imported and available for rendering",
+      "discovered_at": "2026-01-02T16:05:41.985183"
+    },
+    "rel_a87ff679": {
+      "relationship_id": "rel_a87ff679",
+      "type": "RENDERS",
+      "source_pattern_id": "pattern_8f434346",
+      "target_pattern_id": "pattern_1a79a4d6",
+      "condition": "On application initialization",
+      "cross_file": false,
+      "source_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/mettle-2.0/src/MettleTwoEntry.res",
+      "target_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/mettle-2.0/src/MettleTwoEntry.res",
+      "description": "Entry point renders the wrapped component structure - tests should verify app mounts correctly",
+      "discovered_at": "2026-01-02T16:06:46.763799"
+    },
+    "rel_e4d909c2": {
+      "relationship_id": "rel_e4d909c2",
+      "type": "CONTAINS",
+      "source_pattern_id": "pattern_c9f0f895",
+      "target_pattern_id": "pattern_45c48cce",
+      "condition": "When authentication is successful",
+      "cross_file": false,
+      "source_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/mettle-2.0/src/MettleTwoEntry.res",
+      "target_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/mettle-2.0/src/MettleTwoEntry.res",
+      "description": "AuthWrapper contains the main app - tests should verify MettleTwoApp is only rendered after authentication",
+      "discovered_at": "2026-01-02T16:06:46.763800"
+    },
+    "rel_1679091c": {
+      "relationship_id": "rel_1679091c",
+      "type": "WAITS_FOR",
+      "source_pattern_id": "pattern_45c48cce",
+      "target_pattern_id": "pattern_c9f0f895",
+      "condition": "Before rendering main app content",
+      "cross_file": false,
+      "source_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/mettle-2.0/src/MettleTwoEntry.res",
+      "target_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/mettle-2.0/src/MettleTwoEntry.res",
+      "description": "Main app waits for auth wrapper to complete authentication - tests should wait for auth before interacting with app",
+      "discovered_at": "2026-01-02T16:06:46.763802"
+    },
+    "rel_1a4b7c2d": {
+      "relationship_id": "rel_1a4b7c2d",
+      "type": "RENDERS",
+      "source_pattern_id": "pattern_8f4a2c1b",
+      "target_pattern_id": "pattern_3d7e9f4a",
+      "condition": "When the entry point is initialized",
+      "cross_file": false,
+      "source_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/bbps/src/BbpsEntry.res",
+      "target_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/bbps/src/BbpsEntry.res",
+      "description": "Test should verify that the dashboard app renders with auth wrapper on application load",
+      "discovered_at": "2026-01-02T16:10:24.755412"
+    },
+    "rel_5e8f2a3b": {
+      "relationship_id": "rel_5e8f2a3b",
+      "type": "CONTAINS",
+      "source_pattern_id": "pattern_3d7e9f4a",
+      "target_pattern_id": "pattern_6b2c8d1e",
+      "condition": "When auth wrapper is rendered",
+      "cross_file": false,
+      "source_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/bbps/src/BbpsEntry.res",
+      "target_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/bbps/src/BbpsEntry.res",
+      "description": "Test should verify that BbpsDashboardApp is nested inside BbpsAuthWrapper",
+      "discovered_at": "2026-01-02T16:10:24.755417"
+    },
+    "rel_9c4d6e1f": {
+      "relationship_id": "rel_9c4d6e1f",
+      "type": "USES",
+      "source_pattern_id": "pattern_8f4a2c1b",
+      "target_pattern_id": "EntryPointUtils",
+      "condition": "When rendering the app",
+      "cross_file": true,
+      "source_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/bbps/src/BbpsEntry.res",
+      "target_file": "Unknown (EntryPointUtils module)",
+      "description": "Test should verify EntryPointUtils.renderDashboardApp is called with correct JSX structure",
+      "discovered_at": "2026-01-02T16:10:24.755426"
+    }
+  },
+  "selectors": {
+    "sel_1a2b3c4d": {
+      "selector_id": "sel_1a2b3c4d",
+      "pattern_id": "pattern_2b7f9e4a",
+      "selector_type": "CSS",
+      "selector_value": "#EulerParentId",
+      "element_type": "div",
+      "text_content": "Genius AI",
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusAIButton.res",
+      "line_number": 75,
+      "discovered_at": "2026-01-02T16:02:31.607783"
+    },
+    "sel_2b3c4d5e": {
+      "selector_id": "sel_2b3c4d5e",
+      "pattern_id": "pattern_8e3a5c1d",
+      "selector_type": "CSS",
+      "selector_value": "img[src='/icons/geniusLogo_Sparkle.svg']",
+      "element_type": "img",
+      "text_content": null,
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusAIButton.res",
+      "line_number": 92,
+      "discovered_at": "2026-01-02T16:02:31.607785"
+    },
+    "sel_3c4d5e6f": {
+      "selector_id": "sel_3c4d5e6f",
+      "pattern_id": "pattern_3e8b5f1a",
+      "selector_type": "CSS",
+      "selector_value": "#EulerParentId div:contains('Genius AI')",
+      "element_type": "div",
+      "text_content": "Genius AI",
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusAIButton.res",
+      "line_number": 96,
+      "discovered_at": "2026-01-02T16:02:31.607786"
+    },
+    "sel_5e6f7g8h": {
+      "selector_id": "sel_5e6f7g8h",
+      "pattern_id": "pattern_5e6f7g8h",
+      "selector_type": "data-attribute",
+      "selector_value": "id",
+      "element_type": "div",
+      "text_content": null,
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiChatComponentWrapperNew.res",
+      "line_number": 31,
+      "discovered_at": "2026-01-02T15:58:21.604707"
+    },
+    "sel_9i0j1k2l": {
+      "selector_id": "sel_9i0j1k2l",
+      "pattern_id": "pattern_5e6f7g8h",
+      "selector_type": "CSS",
+      "selector_value": "a",
+      "element_type": "a",
+      "text_content": null,
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiChatComponentWrapperNew.res",
+      "line_number": 19,
+      "discovered_at": "2026-01-02T15:58:21.604708"
+    },
+    "sel_4d5e6f7a": {
+      "selector_id": "sel_4d5e6f7a",
+      "pattern_id": "pattern_6c4d1f8b",
+      "selector_type": "CSS",
+      "selector_value": ".BottomModal, .Modal",
+      "element_type": "modal",
+      "text_content": null,
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusAIButton.res",
+      "line_number": 6,
+      "discovered_at": "2026-01-02T16:02:31.607787"
+    },
+    "sel_5e6f7a8b": {
+      "selector_id": "sel_5e6f7a8b",
+      "pattern_id": "pattern_5a1f8c3d",
+      "selector_type": "CSS",
+      "selector_value": ".close-icon, [class*='closeIcon']",
+      "element_type": "button",
+      "text_content": null,
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusAIButton.res",
+      "line_number": 8,
+      "discovered_at": "2026-01-02T16:02:31.607788"
+    },
+    "sel_6f7a8b9c": {
+      "selector_id": "sel_6f7a8b9c",
+      "pattern_id": "pattern_9d2c4e6f",
+      "selector_type": "CSS",
+      "selector_value": "[class*='FloatingElement']",
+      "element_type": "div",
+      "text_content": null,
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusAIButton.res",
+      "line_number": 70,
+      "discovered_at": "2026-01-02T16:02:31.607789"
+    }
+  },
+  "files_processed": [
+    "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/UpiEntry.res",
+    "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusUI.res",
+    "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiChatComponentWrapperNew.res",
+    "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/components/Chatbox/UpiGeniusAIButton.res",
+    "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/abConfig/src/ABConfigEntry.res",
+    "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/mettle-2.0/src/MettleTwoEntry.res",
+    "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/infra/src/InfraEntry.res",
+    "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/bbps/src/BbpsEntry.res"
+  ],
+  "cross_file_relationships": [
+    {
+      "relationship_id": "rel_45c48cce",
+      "type": "USES",
+      "source_pattern_id": "pattern_8f434346",
+      "target_pattern_id": "EntryPointUtils",
+      "condition": "At application initialization",
+      "cross_file": true,
+      "source_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/abConfig/src/ABConfigEntry.res",
+      "target_file": "unknown",
+      "description": "Test should verify EntryPointUtils module is imported and available for rendering"
+    },
+    {
+      "relationship_id": "rel_9c4d6e1f",
+      "type": "USES",
+      "source_pattern_id": "pattern_8f4a2c1b",
+      "target_pattern_id": "EntryPointUtils",
+      "condition": "When rendering the app",
+      "cross_file": true,
+      "source_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/bbps/src/BbpsEntry.res",
+      "target_file": "Unknown (EntryPointUtils module)",
+      "description": "Test should verify EntryPointUtils.renderDashboardApp is called with correct JSX structure"
+    }
+  ]
+}

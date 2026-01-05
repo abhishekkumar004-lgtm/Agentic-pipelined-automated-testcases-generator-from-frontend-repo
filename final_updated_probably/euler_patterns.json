@@ -1,0 +1,184 @@
+{
+  "metadata": {
+    "version": "1.0",
+    "created_at": "2026-01-02T15:43:36.651046",
+    "relationship_types": [
+      "NAVIGATES_TO",
+      "IMPORTS",
+      "CONTAINS",
+      "TRIGGERS",
+      "VALIDATES",
+      "RENDERS",
+      "FETCHES",
+      "USES",
+      "WAITS_FOR",
+      "OPENS_MODAL",
+      "CLOSES_MODAL",
+      "DISABLES_BUTTON",
+      "ENABLES_BUTTON",
+      "REQUIRES_FIELD",
+      "SUBMITS_FORM",
+      "SELECTOR",
+      "SHOWS_NOTIFICATION"
+    ],
+    "total_files_processed": 1,
+    "total_patterns": 5,
+    "total_relationships": 5,
+    "total_selectors": 0,
+    "last_updated": "2026-01-02T15:44:44.362034"
+  },
+  "patterns": {
+    "pattern_a3f8c2d1": {
+      "pattern_id": "pattern_a3f8c2d1",
+      "regex_pattern": "EntryPointUtils\\.renderDashboardApp\\s*\\(",
+      "description": "Main entry point that renders the dashboard application with nested components",
+      "category": "ui",
+      "importance": "HIGH",
+      "examples": [
+        "EntryPointUtils.renderDashboardApp(\n  <UpiVersionUpdate>...</UpiVersionUpdate>,\n)"
+      ],
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/UpiEntry.res",
+      "line_number": 1,
+      "occurrence_count": 1,
+      "files_found": [
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/UpiEntry.res"
+      ],
+      "first_found_at": "2026-01-02T15:44:44.361937"
+    },
+    "pattern_b7e4f9a3": {
+      "pattern_id": "pattern_b7e4f9a3",
+      "regex_pattern": "<UpiVersionUpdate>",
+      "description": "Version update wrapper component that wraps the entire app",
+      "category": "ui",
+      "importance": "MEDIUM",
+      "examples": [
+        "<UpiVersionUpdate>"
+      ],
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/UpiEntry.res",
+      "line_number": 2,
+      "occurrence_count": 1,
+      "files_found": [
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/UpiEntry.res"
+      ],
+      "first_found_at": "2026-01-02T15:44:44.361951"
+    },
+    "pattern_c1d8e5b2": {
+      "pattern_id": "pattern_c1d8e5b2",
+      "regex_pattern": "<UpiAuthWrapper>",
+      "description": "Authentication wrapper component that provides auth context",
+      "category": "ui",
+      "importance": "HIGH",
+      "examples": [
+        "<UpiAuthWrapper>"
+      ],
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/UpiEntry.res",
+      "line_number": 3,
+      "occurrence_count": 1,
+      "files_found": [
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/UpiEntry.res"
+      ],
+      "first_found_at": "2026-01-02T15:44:44.361953"
+    },
+    "pattern_d4f2a8c7": {
+      "pattern_id": "pattern_d4f2a8c7",
+      "regex_pattern": "<UserPrefContext>",
+      "description": "Context provider that wraps components to provide user preferences",
+      "category": "state",
+      "importance": "HIGH",
+      "examples": [
+        "<UserPrefContext>\n  <UpiDashboardApp />\n</UserPrefContext>"
+      ],
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/UpiEntry.res",
+      "line_number": 4,
+      "occurrence_count": 1,
+      "files_found": [
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/UpiEntry.res"
+      ],
+      "first_found_at": "2026-01-02T15:44:44.361954"
+    },
+    "pattern_e9b3d6f4": {
+      "pattern_id": "pattern_e9b3d6f4",
+      "regex_pattern": "<UpiDashboardApp\\s*/>",
+      "description": "Main dashboard application component",
+      "category": "ui",
+      "importance": "HIGH",
+      "examples": [
+        "<UpiDashboardApp />"
+      ],
+      "file_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/UpiEntry.res",
+      "line_number": 5,
+      "occurrence_count": 1,
+      "files_found": [
+        "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/UpiEntry.res"
+      ],
+      "first_found_at": "2026-01-02T15:44:44.361955"
+    }
+  },
+  "relationships": {
+    "rel_8f3a2c1d": {
+      "relationship_id": "rel_8f3a2c1d",
+      "type": "RENDERS",
+      "source_pattern_id": "pattern_a3f8c2d1",
+      "target_pattern_id": "pattern_e9b3d6f4",
+      "condition": "When the application initializes",
+      "cross_file": false,
+      "source_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/UpiEntry.res",
+      "target_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/UpiEntry.res",
+      "description": "Entry point renders the main dashboard app through nested wrappers - tests should verify app renders successfully",
+      "discovered_at": "2026-01-02T15:44:44.361960"
+    },
+    "rel_2b7e9f4a": {
+      "relationship_id": "rel_2b7e9f4a",
+      "type": "CONTAINS",
+      "source_pattern_id": "pattern_b7e4f9a3",
+      "target_pattern_id": "pattern_c1d8e5b2",
+      "condition": "Component hierarchy",
+      "cross_file": false,
+      "source_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/UpiEntry.res",
+      "target_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/UpiEntry.res",
+      "description": "UpiVersionUpdate wrapper contains UpiAuthWrapper - tests should verify version check runs before auth",
+      "discovered_at": "2026-01-02T15:44:44.361962"
+    },
+    "rel_5c1d8e3b": {
+      "relationship_id": "rel_5c1d8e3b",
+      "type": "CONTAINS",
+      "source_pattern_id": "pattern_c1d8e5b2",
+      "target_pattern_id": "pattern_d4f2a8c7",
+      "condition": "Component hierarchy",
+      "cross_file": false,
+      "source_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/UpiEntry.res",
+      "target_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/UpiEntry.res",
+      "description": "UpiAuthWrapper contains UserPrefContext - tests should verify auth is required before accessing user preferences",
+      "discovered_at": "2026-01-02T15:44:44.361964"
+    },
+    "rel_7d4f2a8c": {
+      "relationship_id": "rel_7d4f2a8c",
+      "type": "CONTAINS",
+      "source_pattern_id": "pattern_d4f2a8c7",
+      "target_pattern_id": "pattern_e9b3d6f4",
+      "condition": "Component hierarchy",
+      "cross_file": false,
+      "source_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/UpiEntry.res",
+      "target_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/UpiEntry.res",
+      "description": "UserPrefContext provides context to UpiDashboardApp - tests should verify user preferences are available to dashboard",
+      "discovered_at": "2026-01-02T15:44:44.361965"
+    },
+    "rel_1e9b3d6f": {
+      "relationship_id": "rel_1e9b3d6f",
+      "type": "USES",
+      "source_pattern_id": "pattern_e9b3d6f4",
+      "target_pattern_id": "pattern_d4f2a8c7",
+      "condition": "When dashboard renders",
+      "cross_file": false,
+      "source_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/UpiEntry.res",
+      "target_file": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/UpiEntry.res",
+      "description": "UpiDashboardApp uses UserPrefContext - tests should verify dashboard can access user preferences",
+      "discovered_at": "2026-01-02T15:44:44.361966"
+    }
+  },
+  "selectors": {},
+  "files_processed": [
+    "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard/app/upi/src/UpiEntry.res"
+  ],
+  "cross_file_relationships": []
+}

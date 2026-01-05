@@ -1,0 +1,76 @@
+{
+  "ingestion_stats": {
+    "files_processed": 14206,
+    "components_extracted": 20906,
+    "functions_extracted": 29146,
+    "fields_extracted": 6339,
+    "selectors_generated": 14853,
+    "relationships_mapped": 0,
+    "errors": [],
+    "duration_seconds": 27018.461336,
+    "files_per_second": 0.5257886384918452
+  },
+  "system_stats": {
+    "total_files": 14206,
+    "total_components": 20906,
+    "total_functions": 29146,
+    "total_lines": 0,
+    "total_fields": 6339,
+    "total_selectors": 14853,
+    "total_relationships": 503418,
+    "storage_size_mb": 0,
+    "collections": {
+      "files": 13949,
+      "components": 20591,
+      "functions": 26698,
+      "fields": 6339,
+      "selectors": 6440,
+      "jsx_elements": 179952
+    },
+    "graph": {
+      "total_nodes": 337136,
+      "total_edges": 503418,
+      "node_types": {
+        "File": 28347,
+        "Component": 37142,
+        "JSXElement": 180662,
+        "Function": 45724,
+        "FormField": 6339,
+        "Selector": 21293,
+        "Import": 12223,
+        "FormSection": 4,
+        "Module": 1528,
+        "Export": 9067,
+        "Element": 4264,
+        "Field": 2688
+      }
+    }
+  },
+  "configuration": {
+    "repo_path": "/Users/abhishek.kumar.004/Desktop/Rscript_Euler_Dashboard/rescript-euler-dashboard",
+    "target_modules": null,
+    "vector_db_path": "./data_updated/vector/chroma_data",
+    "min_confidence": 0.7
+  },
+  "enhanced_features": {
+    "event_handlers": 0,
+    "api_calls": 0,
+    "modals": 0,
+    "navigation": 0,
+    "conditionals": 0,
+    "dropdowns": 0,
+    "notifications": 0,
+    "loading_states": 0,
+    "state_dependencies": 0,
+    "validation_rules": 0,
+    "search_filters": 0,
+    "pagination": 0,
+    "tabs_wizards": 0,
+    "keyboard_shortcuts": 0,
+    "permission_ui": 0,
+    "websocket_events": 0,
+    "total_enhanced_items": 0
+  },
+  "timestamp": "2025-12-11T20:24:12.509926",
+  "duration_seconds": 27018.461507
+}
